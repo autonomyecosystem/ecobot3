@@ -1,0 +1,38 @@
+menu "ECOBOT-3"
+
+choice ECOBOT_BOARD
+    prompt "Motor board"
+    default ECOBOT_BOARD_MX1919_D1MINI
+    help
+        Select the GPIO mapping and motor driver style.
+
+config ECOBOT_BOARD_MOTORSHIELD_L293D
+    bool "Legacy L293D shield / ESP-12E"
+
+config ECOBOT_BOARD_D1MINI_DUAL_PWM
+    bool "D1 mini dual PWM/DIR"
+
+config ECOBOT_BOARD_MX1919_D1MINI
+    bool "D1 mini MX1919H (recommended)"
+
+endchoice
+
+config ECOBOT_DEBUG_SERIAL
+    bool "Enable serial diagnostics"
+    default n
+    help
+        When enabled, GPIO1/GPIO3 actions are disabled, matching the Arduino firmware behavior.
+
+config ECOBOT_OPEN_AUTO_GUIDE
+    bool "Open WebUI guide on first load"
+    default n
+
+config ECOBOT_EMERGENCY_STOP_PIN
+    int "Emergency stop GPIO (-1 disabled)"
+    default -1
+
+config ECOBOT_EMERGENCY_STOP_ACTIVE_LOW
+    bool "Emergency stop active low"
+    default y
+
+endmenu

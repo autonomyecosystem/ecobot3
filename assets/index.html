@@ -1,0 +1,2995 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ECOBOT-3 // CYBER CMD</title>
+
+<!-- PWA meta -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ECOBOT-3">
+<meta name="application-name" content="ECOBOT-3">
+<meta name="theme-color" content="#060a0f">
+<link rel="manifest" id="pwa-manifest">
+<link rel="apple-touch-icon" id="pwa-apple-icon">
+
+<style>
+:root{
+  --font-mono:"Courier New",Courier,"Lucida Console",monospace;
+  --font-display:"Century Gothic","Futura","Gill Sans","Trebuchet MS",system-ui,ui-sans-serif,"Roboto Condensed","Arial Narrow",sans-serif;
+  --grn:#00ff88; --grn2:#00cc66; --org:#ff6600; --red:#ff2244;
+  --bg:#060a0f; --panel:#0a1018; --border:#1a3a2a;
+  --glow:0 0 8px #00ff88,0 0 20px #00ff4488;
+  --glow-org:0 0 8px #ff6600,0 0 20px #ff660044;
+  --app-vvh:100vh;
+  --app-vvtop:0px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+html{
+  width:100%;height:100%;
+  overflow:hidden;background:var(--bg);
+  overscroll-behavior:none;touch-action:none;
+}
+body{
+  width:100%;height:100%;
+  background:var(--bg);
+  font-family:var(--font-mono);
+  color:var(--grn);
+  overflow:hidden;
+  overscroll-behavior:none;touch-action:none;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:999;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.15) 2px,rgba(0,0,0,.15) 4px);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:998;pointer-events:none;opacity:.06;
+  /* PERF #14: PNG noise rasterizzato 64×64 al posto di SVG feTurbulence.
+   * feTurbulence causa re-paint costosi su Android low-end ad ogni frame.
+   * Il PNG viene campionato dalla GPU una sola volta e tiled senza ricalcoli. */
+  background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAAAAACPAi4CAAAQS0lEQVR42gFAEL/vADkMjH1yRzQs2BAPL293DWXWcOWOA1HYro5Pbqw0L8Ixt7CHFus/wSiWuWIjF3SUKHczwo7oulO9tWuIJFd9U+wAwopwphx1EKHNiSFsoWz/yupJh0d+htvMuXBG/C4YOE5R2CDFw++ABTqIrjmW3lDoAYZbNphlTr9SAKX6CTm5nQB6HXsoK/gjQEHzVIfYbGafzL/g5z1+cyCtCnVwAyQedSIQqSR5jvhtQ/J88tBhMDHctdjS7xsyH86tN39iYeVHANhdjux/JuIyGQcveVXQ+PZtzR5UwgHHh+iS2PlPYZdvHR+gHRn0UB0pXyMieM49fhQp1qGFaKB6h8pDmeqhJQQA6jMlbYdDsiN9vZFQ4JoEmTVEhzs2T4uQa69oh/qAGi/YjRYBqkKGUuLaBDkmTBK9S9xBFZ26FLdrfzS10E95UwBa0wxbqtJ/iFE3wxPwcWbrs5x0cgxizKiOI46zzKkOO4VbhxM33rCg3zvFYYIW3wBkutwjqaA/mZ7Rp86XQWLXAMJZms8Am5Jr3KTu4uJt8lYrkasveJ5zZUsMF33zJenUY8T9zHxLAjbZcFrtGX8+6UTtouLa5FHz5oR+jfh6jOEAJ5J4i6ujKUZNdsRObSDU0Knu1B9p18cKwvQDtJjH1nD5cIvf+A7HrM9U70ENyQ0q20XsXRmFwqds6Keswo7XgQAp8Akas3IjFA9+ZgpOekDyOm/ug7xVOlOfNw2fwMtlJnw0mj0Vsdu9I64G1/o23bnrTt5aivfu34mlfSyO5nztAMKsDv2mXflstYSuj40FYSt70Pp78/vlCC+Wcc98nLzysNmptOiKnIB2PWKhPV5ibveNkDNjl3S4W5oHQIwXG5UAQPs0BpHw9eGuXhqB9DohzfslG01Mmyt/PNVzwubimNucHjJqbIcpUHpYJlAB0ebwlRB2k5DoJHeHZdk6c0yISAAkHlSdk+A/75vOi/zgKRTdpYANLnUKiRRZ8OKOXN/7LvCy0aqkNVKo0v2TzRLoLaGBpTvOAOzTG2C5/+IaaIhDAJPg+D4OelGfB9AvczrsPE7/lYvU9/F86UrEYUUjjdSuiAGQmPpM5PewqsHppGB6xHfSFqLyw8VN/RJAqTPhM+kAB0nRTybwh63LKajCovkSI3iTdC7eMjPjVZkOF6Yclre/3Ep90lxXWSjDe/5JduyC64IE7pNQJeKwmdmA6ZplxAD3NnnDt5eXC8qMBBn+knW0cGGARjEUnuERukMul6fUWWZDu4tUg/aXrTrvJkhzy7suygeHP+i8hsO+N3fxDKdxACDtmtE7RxcTm/w7MXhFxui91k/UMvrQjxC9b+PjeLkyvLcfy41hPugubAoZqnxAaSNqbneoSwGNSkKAWTgNQwcAt3mlCFmHGkDXOiDz5bk353EWmuoPH/XN2jf74yUppEshQIymw5bo3DI6btzndNOt6MzUMKDaoIK/TvIiLisv3QAxvkIeqD7Stdgak5+0NWxP9nI3s7w6jnPbDYgOXIuerbMDXEnNI0gPLm7A1uiuUL2fpisaT1AZKYvi2fji1ItuADqw3DiR+Z0XcMocA2iabEaClKc9A/7cWULCdbUkyxXfCesnoNvP1ZQ6zwqmV+u5Ld82fN/NKMqerXGqVic6Y7IAs0t4NEqDZVhOJlr87eWloU3hIvDim4wctCWe7OcTHbySJy7E7BXmYKTzTR/mNK8rWBR+4OBRur6QxtGtGqshqAAwxZGBTKopSLOeyEIrnsCoQS/YuQm5nlxtrvhic0ZPJ5czE6xDwE5TXFTgFtK6eeOR5Xd6nvBjvOHskMPWUmZGAIAa9r40P5EqUovmS98uceayDdQbyr94xSm/cg6jMqtKRhOS8Ufw5QIoCYNuTNg4k3maPhh61uogOP8Ie0mV2wAAtHvVXyu4IgrH8BbGv4EItiKwezWqRBa0rVnt9V1FIOoSlmcWZhWhnsvygRJhkrYYqYs/vN/M4cWtX/7+vIgq2QAo3FyWpDQop5ec5NpV47PkFbTejB0mz7pRD0ngEUAieLu5xBBO5r2+4ydGu8ugjn86DV//xjyGheRtkvtmPkUlAOdY4yyjsSGUmVBZuXI+Zkd5/A24vO9CLCGey/XS0SVAoiXm7rBBXULdHD9Om1RSpXOxkSiAZIxAmy9WTlesFQ4AKReHa9UP/pSa933PmOglHlDh1PftaK5JoKOwzEK9NqN77j6I5n5IMRmUxNZ/UaegYVH/7/+d/gsuyep7brQYGQCQ/fCSBDfcRIe7zrsXzRpjuZMlxeaPPEExyb+tu0llzRQXE0aq8ulMR6ejU8mZrPqZ8wi8qTjVnQ3yh3Qa9VfCAEt8EDhhCeGg1k3TaNLxH0ZqpvTAoFjrr7WH92J+jphzmJNq+qL1soyTPsLKsEqUFZMoseKD9W1niotGN3p8GXMAdxoz06nxM0YCUNDz9GaTpJIeLXYTWdVaEsv9X5QTBJg2q5Ho/ETvi2I5qVPqg18HrJdiWc/apyzNMF5H9KV/AwCFxHjkiKiaBYW4eB887p1Rz588l7xxcET0Tui/1PFvfinkuSc5H2dMVKfiO2n6LuQc6EPU6R3snQvKggFvJRfYALAgHiPxEJLRXEXXv8PlwcApRLI8W8lBcgELmO3ZwnV+67FPjWA5ENYIe2kiMxHkGH0WzeB3bxxHlHejpHmaSXEA05mMH1na/Riww6PV0UyZwF7ye3OZSe0d09VExnyCaKko5r0vYRqJwRQlYG/1aqqbB2xhPPV8aMt6pJDC7redhQC4/u4y8KNovaDTF3FKCIXVl05kqHXCff+sg/r761a0Vkf6Xh4RJhgD00Z2Ik0Eb+m/Hvf5CAPSBgiMkgjcWzYxAEx7YoG1iMsov8/rfHOZKRAvz8LB8xwEVyr/3qkwFXVs84oXJo8QW6EIaknLJ5lTe8epxEcosRsy33YmrsunD4sA5vt0tsDdX8Irl34lKolOwk7Horg2LgKd47iKNEMsX9zl0DQNLbUvpsUGldPGK3xWwlZHiZqJ/EogVd6N15n3JwC4gH79ZOo2RZsDyqrCqOGr3EWZpGb1oFrLo5X7fKbAj8m6OmZcDexr4JUj0f9Hm3uBTtjBJeX1zdYSuCs3f7VVABbMqdw2BTKEcXHkv8jtTbAM9zWX1Cs7SLKfr+lp97LzMeDnoyKZFjoLrzdUfFlRqdrsds9eX93KDmXm28cCbWkAjiA0X7umZOo6hvqgxsg6srTqWJgrRKA8epw7Xb9IxtZGxNhf+VhV+pNHX6HmG7cE+EVjxP3R+9Tj+lUqD3CVEACMc5NW6v05Oom7FeFv2TR+mBDmhrIs4Dx5a7PbVEdpaR6zj1allZSIMEXSHo1AQ39KpH7J+kiJ1MDnJi/OjrzoAPmnAS/qtyDLb9ts/YmlkaxC+K8YFzLrCD9Q4ekA22dDmlGML7iAKr5UGsqcd9suMABt9CdDc+MEBK892EP0JHUAxC00NKC8mUbDREkjBFThs21N0uJvLDNHP8Sz26FHfo0rf5ENmmlgyJcbev3FOXv/JAa4okPG17tY8SUIIgeGbgAUHsuS1NjNKk6OKp4oaE+nyCGe33odfSzeO+gcnlk9BkYFU/6xhFW+QIk8D6vbiyCGJ/7puBz/VbxQgjQ7dAEWAAZ9F/G6xExbEtZypH/Vo4onvj0aW3IXzSPukJ+nLOkEvGaVm3ztvPxkfU0D0Qx3sQSrAMCdNWl51vseSI8vFnYA077qKzBEySYf3kJ5lYWhyaei54t3JmdFN082VObuoNA9t2rnne2HPS5QmxRup0suf7bKGZmFWQ/P538w7DRHPgAGH3FCZc2+K4QmCyFl40EvqT4V7BlW3cr+D8PaWLVtX4yP5EwRfZf/0vUfLI/ERtZmfwnDt/X4sKTGilwNo3APAI8d8bd3UTN+e4gccMa1WFp5orcOtEhg/J5Z+xMuHHdwCvQAqWdCrlqlHgtLSDi6Jb/KM6yapUVQ3/miWbZyWcEAnZZBWgDIEF2icTX+SKknebGjVS2r5AWHa38is4M3ABjF4NZV0/zBs8Az9XNT5yURlgqjhTUlr1fAUiYvrfcP3ABU3lAbM6lpYdGHkJh5MRnJ+04buAHaLJb1ZjENaVeVKfI7ncvx+ocuxl69w71f5BaG4e6Gc4kfTTErsNN0H8bWAPN485koyhFLPeVYVWxiQBXYKN5nS4SjIizGy6aN6gbWOdRMSzM2M5Kw0ofE+PITWI3OSc0Tyql5GfOJvgqsm58Aj/sydESZ4qSJ1S1g4mzQ+L8cUSGfzkUOWGJmHX8Q6Rm4ZYy87cs/D3u++uRa8rOwU4QukQ7FGVNtcXNpidEKBADyQ1gEcoGcjNjAsuuBb+6ayzQDv5CYN/YgrI2mjYWYYEx7Hc6jRw3+l4TWz8YSYa9x87eZV1yWMfFBhF2rLXG1AHKd16m+hZbtPPAbJPFjPcOY0xtNRmav0epJoVwp+apaoB0C54xrVlH6LULe287b9MQCE2a/B6RhCQJ/c7CfQjQAxJxVIReYlOms3kSv+rdgVM4JdHJDbAtWP7sTwIIYGDcKGDvV48I/gfJOaQSa1zOKRtY1PJA6Nv5lZoZnt9GXUgAU/mr2qXgBBi04/EwuJjODdumXh+0ZM1kUlLig2jswFwRGV6i34Ikvvq9dOs3M6YvF9NdVOUMeUTXV9+BcwrcOAEL3+TnS4RcghaAGcq0w3X/2scVMGwVQ8P1UJvuke6mOGXLBzngo6+PlLf/koTz+CTTO0xIALptp6a66G3LoqfIAuuc6MXEBrrWVvzYXVPxH0TaCZGA9yW7qYa031Bc/5upE/wIY3fdaWEE1xqTE1n+My6+W50RG05mgb2ZrlLBDWwClO7T11ZLYBjYMw0obHGaIUpKASh+XaBC35zRyx3mTGMPG1aAbBoBn4nO8ZGOW5VomX1g9wRTbjodCUoICqe5PABROpRqa+7clonBeIlHUzi+ycW2pqbiWb/MEOrHke3wUpMM6xYOQDL/k+RaXYqQqMVUDIWtt2TVp3iRODOupEywAJRtbgCR0hNDG5s/doQjHPAMgFyW3NpSaLJDgw8oP8lBwRciXSZi/BUg/FQLJK5xrsGzTSFJecYFjOlwb7CWUIgCAMmX5qbZBeDORI2Oi+OaonE66odtWAqB+cd+NuESp9ezkt5z5N1kpj0dkhicmCQ/PbBKF8Uy7yHKURO0uy7oFAHpUR+RRW0r3txRw+XYgh713FWm4xvDoFxSlNIyGWcDBuyeAwHLPtLD59gNH4VR1J49sTF9QuTx11Kk69vX1a1IA0gt8FkFSRBRLHFWEXM8JkStu5fH2V3DSSV2HVa/oI3XBxUM3CGfWTDFa8xM8L/ZCANzXvRbbdfbDszLZRIL0dwAqkdGDYAIDPAPAaaHRuTZP2oGF2LuNy2jT91u994GdsMtGPHXkUjNtza0aUscCLkrx3i0ghnG9KBPEzZIdWf3gAAVnkmMRdlYSuHoAUCyNzLTKz2YHIy6RsrGNc2PozgKFWdA2JZauO4OA4sH3fK3q6w72O4Qiw3B1odO0BIZ/ky/ILQmwvwNr4gAAAABJRU5ErkJggg==");
+  background-size:64px 64px;
+  background-repeat:repeat;
+}
+
+/* ───────────────── HUD GRID ───────────────── */
+#hud{
+  display:grid;
+  grid-template-columns:1fr 4px 1fr;
+  grid-template-rows:28px 0 minmax(0,1fr);
+  width:100%;height:100%;
+}
+#hud.offline-alert-on{
+  grid-template-rows:28px 26px minmax(0,1fr);
+}
+#header{
+  grid-column:1/4;
+  grid-row:1;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;
+  background:linear-gradient(90deg,#0a1a10 0%,#060f0a 50%,#0a1a10 100%);
+  border-bottom:1px solid var(--grn2);
+  font-family:var(--font-display);
+  font-size:11px;letter-spacing:3px;text-transform:uppercase;
+}
+#header .logo{color:var(--grn);text-shadow:var(--glow);font-weight:900;font-size:13px;}
+#header .status{color:var(--grn2);font-size:10px;}
+#status-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--grn);margin-right:6px;
+  animation:blink 1.2s ease-in-out infinite;box-shadow:var(--glow);
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+#offline-banner{
+  grid-column:1/4;
+  grid-row:2;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  padding:0 10px;
+  background:#220810;
+  border-bottom:1px solid var(--red);
+  color:#ff6b7d;
+  font-family:var(--font-display);
+  font-size:clamp(8px,1.4vw,11px);
+  font-weight:700;
+  letter-spacing:2px;
+  text-align:center;
+  text-transform:uppercase;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:inset 0 0 18px rgba(255,34,68,.14);
+}
+#offline-banner.visible{display:flex;}
+
+#divider{
+  grid-column:2;grid-row:3;
+  background:linear-gradient(180deg,transparent,var(--grn2),var(--grn),var(--grn2),transparent);
+  box-shadow:var(--glow);
+}
+
+/* ───────────────── PANELS ───────────────── */
+.panel-label{
+  position:absolute;top:6px;left:10px;
+  font-family:var(--font-display);font-size:9px;letter-spacing:2px;
+  color:var(--grn2);opacity:.7;
+  pointer-events:none;
+}
+.corner{position:absolute;width:16px;height:16px;border-color:var(--grn2);border-style:solid;opacity:.6;pointer-events:none;}
+.corner.tl{top:4px;left:4px;border-width:2px 0 0 2px;}
+.corner.tr{top:4px;right:4px;border-width:2px 2px 0 0;}
+.corner.bl{bottom:4px;left:4px;border-width:0 0 2px 2px;}
+.corner.br{bottom:4px;right:4px;border-width:0 2px 2px 0;}
+
+/* ───────────────── LEFT PANEL: DRIVE ───────────────── */
+#left-panel{
+  grid-column:1;grid-row:3;
+  position:relative;
+  display:flex;flex-direction:column;align-items:stretch;
+  gap:0;padding:4px;
+  background:radial-gradient(ellipse at center,#0a1410 0%,var(--bg) 80%);
+  min-width:0;overflow:hidden;
+}
+
+/* Riga inferiore: barre motore + joystick */
+#joy-row{
+  flex:1;min-height:0;
+  display:flex;flex-direction:row;align-items:stretch;justify-content:stretch;
+}
+#sys-btn{
+  width:auto;height:clamp(22px,3.1vh,24px);
+  min-width:clamp(72px,9vw,92px);
+  margin-bottom:2px;
+  padding:0 clamp(9px,1.4vw,14px);
+  border:1px solid #00ff88;border-radius:4px;
+  background:linear-gradient(180deg,#123a28 0%,#0b2419 100%);
+  color:#dffff0;
+  font-family:var(--font-mono);
+  font-size:clamp(10px,1.2vw,12px);letter-spacing:1px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(0,255,136,.18),0 4px 10px rgba(0,0,0,.35);
+  transition:background .15s,border-color .15s,box-shadow .15s,transform .15s;
+  outline:none;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;z-index:10;flex-shrink:0;
+}
+#sys-btn .sys-icon{font-size:clamp(13px,2vw,16px);line-height:1;color:#7dffc2;transition:color .15s,transform .3s;}
+#sys-btn .sys-label{font-size:clamp(9px,1.1vw,11px);color:#f2fff8;font-weight:800;letter-spacing:1.6px;}
+#sys-btn:active,#sys-btn.open{
+  background:linear-gradient(180deg,#1b5a3f 0%,#103322 100%);
+  border-color:#a4ffd4;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(164,255,212,.38),0 0 14px rgba(0,255,136,.42);
+  transform:translateY(1px);
+}
+#sys-btn.open .sys-icon{color:#eafff4;transform:rotate(90deg);}
+
+
+
+/* Joystick container */
+#joy-wrap{
+  position:relative;flex:1;height:100%;min-width:0;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+  gap:0;
+}
+
+#joy-canvas{
+  position:relative;flex-shrink:0;touch-action:none;display:block;
+  width:100%;height:100%;max-width:100%;max-height:100%;
+}
+#coords{
+  position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:5;
+  font-size:clamp(12px,2.8vw,22px);color:var(--grn2);letter-spacing:1px;
+  text-shadow:var(--glow);white-space:nowrap;
+  pointer-events:none;
+  text-align:center;
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(6,10,15,.45);
+}
+
+/* ───────────────── RIGHT PANEL: TURRET ───────────────── */
+#right-panel{
+  grid-column:3;grid-row:3;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  padding:8px 6px;
+  background:radial-gradient(ellipse at center,#0a1018 0%,var(--bg) 80%);
+  min-width:0;
+  /* evita il "taglio" in alto su schermi bassi: facciamo in modo che il layout si adatti */
+  overflow:hidden;
+}
+
+/* Buttons base */
+.fn-btn{
+  border:1px solid var(--border);border-radius:4px;
+  background:#080e0a;color:var(--grn);
+  font-family:var(--font-display);
+  font-size:clamp(7px,1.1vw,11px);
+  font-weight:700;letter-spacing:1px;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:all .12s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  -webkit-tap-highlight-color:transparent;outline:none;
+  touch-action:manipulation;min-height:0;
+}
+.fn-btn .fn-icon{font-size:clamp(16px,3vw,24px);line-height:1;}
+.fn-btn .fn-name{font-size:clamp(6px,1vw,8px);color:#00ff8877;letter-spacing:1px;}
+.fn-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(0,255,136,.04));}
+.fn-btn::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--grn2);transform:scaleX(0);transition:transform .1s;transform-origin:left;}
+.fn-btn:active,.fn-btn.firing{
+  background:#0a2018;border-color:var(--grn);color:#fff;
+  box-shadow:var(--glow),inset 0 0 20px rgba(0,255,136,.15);
+}
+.fn-btn.firing::after{transform:scaleX(1);}
+.fn-btn.cooldown{opacity:.45;pointer-events:none;}
+.cooldown-text{position:absolute;top:2px;right:6px;font-size:9px;opacity:0;transition:opacity .15s;}
+.fn-btn.firing .cooldown-text,.fn-btn.cooldown .cooldown-text{opacity:1;}
+
+/* Per-fn styling */
+.fn-btn[data-fn="1"]{border-color:#ff2244;color:#ff2244;}
+.fn-btn[data-fn="1"] .fn-name{color:#ff224466;}
+.fn-btn[data-fn="1"].firing{background:#200810;border-color:#ff2244;box-shadow:0 0 8px #ff2244,0 0 20px #ff224444,inset 0 0 20px rgba(255,34,68,.15);}
+.fn-btn[data-fn="1"]::after{background:#ff2244;}
+
+.fn-btn[data-fn="2"]{border-color:#00ddff;color:#00ddff;}
+.fn-btn[data-fn="2"] .fn-name{color:#00ddff66;}
+.fn-btn[data-fn="2"].firing{background:#001820;border-color:#00ddff;box-shadow:0 0 8px #00ddff,0 0 20px #00ddff44,inset 0 0 20px rgba(0,221,255,.15);}
+.fn-btn[data-fn="2"]::after{background:#00ddff;}
+
+.fn-btn[data-fn="3"]{border-color:#ffee00;color:#ffee00;}
+.fn-btn[data-fn="3"] .fn-name{color:#ffee0066;}
+.fn-btn[data-fn="3"].firing{background:#1a1800;border-color:#ffee00;box-shadow:0 0 8px #ffee00,0 0 20px #ffee0044,inset 0 0 20px rgba(255,238,0,.15);}
+.fn-btn[data-fn="3"]::after{background:#ffee00;}
+.fn-btn[data-fn="3"].is-on{
+  background:#201e00;border-color:#ffee00;color:#ffee00;
+  box-shadow:0 0 14px #ffee00,0 0 32px #ffee0055,inset 0 0 20px rgba(255,238,0,.25);
+}
+.fn-btn[data-fn="3"].is-on .fn-name{color:#ffee00bb;}
+
+.fn-btn[data-fn="4"]{border-color:var(--org);color:var(--org);}
+.fn-btn[data-fn="4"] .fn-name{color:#ff660066;}
+.fn-btn[data-fn="4"].firing{background:#1a0a00;border-color:var(--org);box-shadow:var(--glow-org),inset 0 0 20px rgba(255,102,0,.15);}
+.fn-btn[data-fn="4"]::after{background:var(--org);}
+
+/* Sfondo colorato specifico per i tasti fire (ora in #fire-row) */
+@keyframes flash{0%{opacity:.4}100%{opacity:0}}
+#flash-overlay{position:fixed;inset:0;background:#ff2244;pointer-events:none;opacity:0;z-index:997;}
+.do-flash{animation:flash .25s ease-out forwards;}
+
+/* ───────── TURRET: stesso schema di joy-wrap ───────── */
+#turret-grid{
+  --turret-btn:clamp(40px,min(8vw,18vh),66px);
+  --turret-btn-gap:calc(var(--turret-btn) / 2);
+  width:100%;
+  height:100%;
+  display:grid;
+  grid-template-columns:var(--turret-btn) minmax(0,1fr) var(--turret-btn);
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+  column-gap:var(--turret-btn-gap);
+  row-gap:var(--turret-btn-gap);
+  align-items:center;
+  justify-items:center;
+  padding:6px 4px;
+}
+.side-col{ display:none; } /* non piu usato */
+/* Pulsanti funzione ai lati del controllo turret in landscape */
+#fire-row{
+  display:contents;
+}
+#fire-btn, #fire-ir-btn{
+  flex:0 0 auto;
+  aspect-ratio:1/1;
+  width:var(--turret-btn);
+  height:var(--turret-btn);
+  max-width:none;
+  flex-direction:column;
+  gap:3px;
+  padding:6px 4px;
+  border-radius:8px;
+  border-width:1px;
+}
+#fire-row .fn-btn{
+  flex:0 0 auto;
+  aspect-ratio:1/1;
+  width:var(--turret-btn);
+  height:var(--turret-btn);
+  max-width:none;
+  flex-direction:column;
+  gap:3px;
+  padding:6px 4px;
+  border-radius:8px;
+  border-width:1px;
+}
+#fire-row .fn-btn:nth-child(1){grid-column:1;grid-row:1;}
+#fire-row .fn-btn:nth-child(2){grid-column:1;grid-row:2;}
+#fire-row .fn-btn:nth-child(3){grid-column:3;grid-row:1;}
+#fire-row .fn-btn:nth-child(4){grid-column:3;grid-row:2;}
+#fire-btn{
+  background:linear-gradient(145deg,#200810 0%,#100408 100%);
+}
+#fire-ir-btn{
+  background:linear-gradient(145deg,#14082a 0%,#0a0418 100%);
+  border-color:#aa44ff;color:#aa44ff;
+}
+#fire-ir-btn .fn-name{color:#aa44ff66;}
+#fire-ir-btn.firing{background:#1e0a38;border-color:#cc66ff;box-shadow:0 0 8px #aa44ff,0 0 20px #aa44ff44,inset 0 0 20px rgba(170,68,255,.15);}
+#fire-ir-btn::after{background:#aa44ff;}
+#fire-row .fn-btn .fn-icon{font-size:clamp(16px,2.8vw,26px);}
+#fire-row .fn-btn .fn-name{font-size:clamp(6px,1vw,10px);}
+/* Sfondo colorato specifico per i tasti fire */
+#fire-row .fn-btn[data-fn="2"]{background:linear-gradient(145deg,#001a22 0%,#000e14 100%);}
+#fire-row .fn-btn[data-fn="3"]{background:linear-gradient(145deg,#1e1a00 0%,#111000 100%);}
+
+/* Servo */
+#servo-block{
+  grid-column:2;
+  grid-row:1 / 3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(2px,1vh,6px);
+  width:100%;
+  height:100%;
+  flex:1;
+  min-width:0;
+  min-height:0;
+  padding-bottom:22px; /* spazio per label PAN sotto servo-area */
+}
+#servo-angles{
+  font-size:clamp(9px,min(3.2vw,3.5vh),22px);color:#00aaff;letter-spacing:2px;
+  text-shadow:0 0 8px #00aaff,0 0 20px #00aaff44;
+  white-space:nowrap;
+}
+#servo-area{
+  position:relative;
+  flex:0 0 auto;
+  margin-bottom:0;
+}
+#servo-bg{
+  width:100%;height:100%;
+  border:1px solid #1a3a4a;
+  border-radius:10px;
+  background:radial-gradient(ellipse,#060d14 30%,#020608 100%);
+  position:relative;overflow:hidden;
+}
+#servo-bg::before{
+  content:'';position:absolute;inset:0;
+  background:
+    linear-gradient(0deg,transparent 49.5%,#00aaff22 49.5%,#00aaff22 50.5%,transparent 50.5%),
+    linear-gradient(90deg,transparent 49.5%,#00aaff22 49.5%,#00aaff22 50.5%,transparent 50.5%);
+}
+#servo-bg::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle,transparent 24%,#00aaff11 25%,transparent 26%),
+    radial-gradient(circle,transparent 49%,#00aaff11 50%,transparent 51%),
+    radial-gradient(circle,transparent 74%,#00aaff11 75%,transparent 76%);
+}
+
+/* Assi cartesiani (espliciti) */
+#servo-bg .axis-line{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.9;pointer-events:none;z-index:2;}
+#servo-bg .axis-line.x{width:100%;height:0;border-top:1px solid #00aaff55;}
+#servo-bg .axis-line.y{height:100%;width:0;border-left:1px solid #00aaff55;}
+
+/* Frecce + label per rendere esplicite le coordinate */
+#servo-bg .axis-end{
+  position:absolute;z-index:3;pointer-events:none;
+  font-family:var(--font-display);
+  font-size:9px;letter-spacing:1px;
+  color:#00aaffaa;
+  text-shadow:0 0 6px #00aaff44;
+  display:flex;align-items:center;gap:4px;
+}
+#servo-bg .axis-end::before{
+  content:'';display:inline-block;width:0;height:0;opacity:.85;
+  border-style:solid;
+}
+#servo-bg .axis-end.posx{right:6px;top:50%;transform:translateY(-50%);} /* +X */
+#servo-bg .axis-end.posx::before{border-width:4px 0 4px 6px;border-color:transparent transparent transparent #00aaffaa;}
+
+#servo-bg .axis-end.negx{left:6px;top:50%;transform:translateY(-50%);} /* -X */
+#servo-bg .axis-end.negx::before{border-width:4px 6px 4px 0;border-color:transparent #00aaffaa transparent transparent;}
+
+#servo-bg .axis-end.posy{left:50%;top:6px;transform:translateX(-50%);} /* +Y */
+#servo-bg .axis-end.posy::before{border-width:0 4px 6px 4px;border-color:transparent transparent #00aaffaa transparent;}
+
+#servo-bg .axis-end.negy{left:50%;bottom:6px;transform:translateX(-50%);} /* -Y */
+#servo-bg .axis-end.negy::before{border-width:6px 4px 0 4px;border-color:#00aaffaa transparent transparent transparent;}
+#servo-dot{
+  position:absolute;width:14px;height:14px;
+  background:var(--org);border-radius:50%;
+  transform:translate(-50%,-50%);top:50%;left:50%;
+  box-shadow:var(--glow-org);
+  transition:top .08s,left .08s;z-index:10;
+}
+#servo-dot::before,#servo-dot::after{content:'';position:absolute;background:var(--org);}
+#servo-dot::before{width:2px;height:20px;left:6px;top:-3px;}
+#servo-dot::after{width:20px;height:2px;top:6px;left:-3px;}
+#servo-touch-overlay{position:absolute;inset:0;border-radius:10px;cursor:crosshair;z-index:20;touch-action:none;}
+.servo-label{position:absolute;font-size:9px;color:#00aaff88;letter-spacing:1px;}
+.servo-label.pan{bottom:-18px;left:50%;transform:translateX(-50%);}
+.servo-label.tilt{left:-32px;top:50%;transform:translateY(-50%) rotate(-90deg);}
+
+/* ───────────────── SYS MENU / RENAME / DRIVE SETTINGS / SPLASH ───────────────── */
+#sys-menu{
+  position:fixed;top:36px;right:12px;
+  transform:scaleY(0);transform-origin:top right;
+  width:220px;background:#070e09;border:1px solid var(--grn2);
+  border-radius:6px;overflow:hidden;z-index:1000;
+  box-shadow:var(--glow),0 0 40px rgba(0,0,0,.8);
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),opacity .15s;
+  opacity:0;pointer-events:none;
+}
+#sys-menu.visible{transform:scaleY(1);opacity:1;pointer-events:all;}
+#sys-menu-header{
+  padding:8px 12px;
+  background:linear-gradient(90deg,#0a1a10,#060f0a);
+  border-bottom:1px solid #1a3a2a;
+  font-family:var(--font-display);font-size:9px;letter-spacing:3px;
+  color:var(--grn2);text-transform:uppercase;
+  display:flex;align-items:center;justify-content:space-between;
+}
+#sys-menu-header .vname{
+  color:var(--grn);font-size:11px;font-weight:700;text-shadow:var(--glow);
+  letter-spacing:2px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.sys-menu-item{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;
+  border-bottom:1px solid #0e1e14;transition:background .1s;
+  font-size:12px;letter-spacing:1px;color:var(--grn2);
+}
+.sys-menu-item:last-child{border-bottom:none;}
+.sys-menu-item:active,.sys-menu-item:hover{background:#0e2018;color:var(--grn);}
+.sys-menu-item .item-icon{font-size:16px;width:24px;text-align:center;}
+.sys-menu-item .item-text{flex:1;}
+.sys-menu-item .item-sub{font-size:9px;color:#00ff8833;letter-spacing:1px;}
+
+#rename-overlay{position:fixed;top:var(--app-vvtop,0px);left:0;right:0;bottom:auto;height:var(--app-vvh,100vh);z-index:1001;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;padding:8px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));}
+#rename-overlay.visible{opacity:1;pointer-events:all;}
+#rename-box{background:#070e09;border:1px solid var(--grn);border-radius:8px;padding:20px 24px;width:min(340px,80vw);max-height:calc(var(--app-vvh,100vh) - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:var(--glow),0 0 60px rgba(0,0,0,.9);position:relative;}
+#rename-box::before{content:'RENAME VEHICLE';display:block;margin-bottom:4px;font-family:var(--font-display);font-size:9px;letter-spacing:3px;color:var(--grn2);opacity:.7;}
+#rename-current{font-family:var(--font-display);font-size:14px;font-weight:900;color:var(--grn);text-shadow:var(--glow);letter-spacing:2px;margin-bottom:14px;}
+#rename-input{width:100%;padding:10px 12px;background:#050a06;border:1px solid var(--grn2);border-radius:4px;color:var(--grn);font-family:var(--font-mono);font-size:16px;letter-spacing:2px;outline:none;caret-color:var(--grn);transition:border-color .15s,box-shadow .15s;-webkit-user-select:text;user-select:text;touch-action:manipulation;}
+#rename-input:focus{border-color:var(--grn);box-shadow:var(--glow);}
+#rename-hint{font-size:9px;color:#00ff8833;margin:6px 0 14px;letter-spacing:1px;}
+#rename-btns{display:flex;gap:10px;}
+.rbtn{flex:1;padding:10px;border-radius:4px;cursor:pointer;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:2px;border:1px solid;transition:all .12s;outline:none;}
+#rbtn-cancel{background:transparent;border-color:#1a3a2a;color:#00ff8866;}
+#rbtn-cancel:active{background:#0a1a10;border-color:var(--grn2);}
+#rbtn-save{background:#0a2018;border-color:var(--grn);color:var(--grn);box-shadow:var(--glow);}
+#rbtn-save:active{background:#0e2a1e;}
+#rename-status{font-size:10px;min-height:16px;margin-top:8px;color:var(--grn2);letter-spacing:1px;text-align:center;}
+
+/* ───────────────── DRIVE SETTINGS OVERLAY ───────────────── */
+#drive-overlay{position:fixed;top:var(--app-vvtop,0px);left:0;right:0;bottom:auto;height:var(--app-vvh,100vh);z-index:1001;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;padding:8px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));}
+#drive-overlay.visible{opacity:1;pointer-events:all;}
+#drive-box{background:#070e09;border:1px solid var(--grn);border-radius:8px;padding:16px 20px;width:min(360px,85vw);max-height:calc(var(--app-vvh,100vh) - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:var(--glow),0 0 60px rgba(0,0,0,.9);position:relative;}
+#drive-box::before{content:'DRIVE SETTINGS';display:block;margin-bottom:10px;font-family:var(--font-display);font-size:9px;letter-spacing:3px;color:var(--grn2);opacity:.7;}
+.ds-row{margin-bottom:10px;}
+.ds-label{display:block;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:2px;color:var(--grn);margin-bottom:3px;}
+.ds-label .ds-range{font-weight:400;font-size:8px;color:var(--grn2);opacity:.6;letter-spacing:1px;}
+.ds-input{width:100%;padding:8px 10px;background:#050a06;border:1px solid var(--grn2);border-radius:4px;color:var(--grn);font-family:var(--font-mono);font-size:15px;letter-spacing:2px;outline:none;caret-color:var(--grn);transition:border-color .15s,box-shadow .15s;-webkit-user-select:text;user-select:text;touch-action:manipulation;-webkit-appearance:none;appearance:none;}
+.ds-input:focus{border-color:var(--grn);box-shadow:var(--glow);}
+.ds-check-line{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#050a06;border:1px solid #1a3a2a;border-radius:4px;cursor:pointer;transition:border-color .15s,box-shadow .15s;}
+.ds-check-line:active{border-color:var(--grn2);box-shadow:0 0 8px #00ff8822;}
+.ds-check-input{width:18px;height:18px;flex:0 0 18px;accent-color:#00ff88;cursor:pointer;}
+.ds-check-copy{min-width:0;}
+.ds-check-title{display:block;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:1px;color:var(--grn);}
+.ds-hint{font-size:8px;color:#00ff8833;letter-spacing:1px;margin-top:2px;display:block;}
+#drive-btns-row{display:flex;gap:8px;margin-top:14px;}
+#drive-btns-row .rbtn{flex:1;padding:9px 4px;font-size:9px;}
+#ds-cancel{background:transparent;border-color:#1a3a2a;color:#00ff8866;}
+#ds-cancel:active{background:#0a1a10;border-color:var(--grn2);}
+#ds-defaults{background:transparent;border-color:#2a3a1a;color:#ffee0066;}
+#ds-defaults:active{background:#1a1800;border-color:#ffee00;}
+#ds-save{background:#0a2018;border-color:var(--grn);color:var(--grn);box-shadow:var(--glow);}
+#ds-save:active{background:#0e2a1e;}
+#drive-status{font-size:10px;min-height:16px;margin-top:8px;color:var(--grn2);letter-spacing:1px;text-align:center;}
+
+/* ───────────────── DRIVE GUIDE MODAL ───────────────── */
+#guide-overlay{position:fixed;top:var(--app-vvtop,0px);left:0;right:0;bottom:auto;height:var(--app-vvh,100vh);z-index:1002;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;padding:8px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));}
+#guide-overlay.visible{opacity:1;pointer-events:all;}
+#guide-box{background:#070e09;border:1px solid var(--grn);border-radius:8px;padding:16px 18px 14px;width:min(380px,88vw);max-height:calc(var(--app-vvh,100vh) - 16px);overflow-y:auto;box-shadow:var(--glow),0 0 60px rgba(0,0,0,.9);position:relative;-webkit-overflow-scrolling:touch;}
+#guide-box::before{content:'GUIDA PARAMETRI DI GUIDA';display:block;margin-bottom:12px;font-family:var(--font-display);font-size:9px;letter-spacing:3px;color:var(--grn2);opacity:.7;}
+.guide-section{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #0e1e14;}
+.guide-section:last-of-type{border-bottom:none;margin-bottom:10px;padding-bottom:0;}
+.guide-title{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:2px;color:var(--grn);margin-bottom:6px;text-shadow:var(--glow);}
+.guide-body{font-family:var(--font-mono);font-size:11px;line-height:1.65;color:#b0d8c0;letter-spacing:.3px;}
+.guide-body em{color:var(--grn);font-style:normal;font-weight:700;}
+.guide-body .guide-val{color:#ffee00;font-weight:700;}
+.guide-tip{margin-top:6px;padding:6px 8px;background:#0a1410;border-left:2px solid var(--grn2);border-radius:0 4px 4px 0;font-size:10px;line-height:1.5;color:#88ccaa;}
+.guide-tip::before{content:'\u2728 ';font-size:11px;}
+#guide-close-row{margin-top:14px;text-align:center;}
+#guide-close{display:inline-block;padding:10px 32px;border-radius:4px;cursor:pointer;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:2px;border:1px solid var(--grn);color:var(--grn);background:#0a2018;box-shadow:var(--glow);transition:all .12s;outline:none;}
+#guide-close:active{background:#0e2a1e;}
+#ds-guide-link{display:block;text-align:center;margin-bottom:12px;font-family:var(--font-display);font-size:10px;letter-spacing:2px;color:var(--grn2);cursor:pointer;transition:color .12s;-webkit-tap-highlight-color:transparent;user-select:none;}
+#ds-guide-link:active{color:var(--grn);}
+
+/* ───────────────── USER GUIDE OVERLAY ───────────────── */
+#uguide-overlay{position:fixed;top:var(--app-vvtop,0px);left:0;right:0;bottom:auto;height:var(--app-vvh,100vh);z-index:1003;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;padding:8px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));}
+#uguide-overlay.visible{opacity:1;pointer-events:all;}
+#uguide-box{background:#070e09;border:1px solid var(--grn);border-radius:8px;padding:18px 18px 14px;width:min(400px,92vw);max-height:calc(var(--app-vvh,100vh) - 16px);overflow-y:auto;box-shadow:var(--glow),0 0 60px rgba(0,0,0,.95);-webkit-overflow-scrolling:touch;}
+#uguide-box::before{content:'GUIDA AL ROBOT';display:block;margin-bottom:14px;font-family:var(--font-display);font-size:9px;letter-spacing:3px;color:var(--grn2);opacity:.7;}
+.ug-section{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #0e1e14;}
+.ug-section:last-of-type{border-bottom:none;margin-bottom:8px;padding-bottom:0;}
+.ug-title{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:2px;color:var(--grn);margin-bottom:10px;text-shadow:var(--glow);display:flex;align-items:center;gap:8px;}
+.ug-title .ug-icon{font-size:16px;}
+.ug-body{font-family:var(--font-mono);font-size:11px;line-height:1.7;color:#b0d8c0;letter-spacing:.3px;}
+.ug-body em{color:var(--grn);font-style:normal;font-weight:700;}
+.ug-body b{color:#ffee00;}
+.ug-svg-wrap{display:flex;justify-content:center;margin:12px 0;}
+.ug-tip{margin-top:8px;padding:7px 10px;background:#0a1410;border-left:2px solid var(--grn2);border-radius:0 4px 4px 0;font-size:10px;line-height:1.6;color:#88ccaa;}
+.ug-tip::before{content:'💡 ';}
+.ug-btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.ug-btn-demo{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 10px;border-radius:6px;border:1px solid;min-width:60px;}
+.ug-btn-demo .ug-bicon{font-size:20px;line-height:1;}
+.ug-btn-demo .ug-bname{font-family:var(--font-display);font-size:8px;letter-spacing:1px;}
+.ug-btn-demo .ug-btype{font-family:var(--font-mono);font-size:8px;opacity:.6;}
+.ug-btn-demo.c1{border-color:#ff2244;color:#ff2244;background:#200810;}
+.ug-btn-demo.c2{border-color:#00ddff;color:#00ddff;background:#001820;}
+.ug-btn-demo.c3{border-color:#ffee00;color:#ffee00;background:#1a1800;}
+.ug-btn-demo.c4{border-color:#aa44ff;color:#aa44ff;background:#14082a;}
+#uguide-close-row{margin-top:14px;text-align:center;}
+#uguide-close{display:inline-block;padding:10px 32px;border-radius:4px;cursor:pointer;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:2px;border:1px solid var(--grn);color:var(--grn);background:#0a2018;box-shadow:var(--glow);transition:all .12s;outline:none;}
+#uguide-close:active{background:#0e2a1e;}
+
+#pwa-splash{
+  position:fixed;inset:0;z-index:9999;background:#060a0f;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .5s ease;
+}
+#pwa-splash.hidden{opacity:0;pointer-events:none;}
+#pwa-splash svg{width:100px;height:100px;filter:drop-shadow(0 0 16px #00ff8866);animation:splashPulse 1.2s ease-in-out infinite alternate;}
+@keyframes splashPulse{from{filter:drop-shadow(0 0 8px #00ff8844);transform:scale(.97);}to{filter:drop-shadow(0 0 24px #00ff88aa);transform:scale(1.03);}}
+.splash-title{font-family:var(--font-display);font-size:1.5rem;font-weight:900;color:var(--grn);letter-spacing:.25em;text-shadow:var(--glow);}
+.splash-sub{font-family:var(--font-mono);font-size:.65rem;color:var(--grn2);letter-spacing:.18em;text-transform:uppercase;}
+.splash-bar-bg{width:150px;height:3px;background:#1a3a2a;border-radius:2px;overflow:hidden;}
+.splash-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--grn2),var(--grn));border-radius:2px;animation:splashLoad 1.6s ease-out forwards;}
+@keyframes splashLoad{0%{width:0%}60%{width:70%}100%{width:100%}}
+
+body.keyboard-open #rename-overlay,
+body.keyboard-open #drive-overlay{
+  align-items:flex-start;
+  padding-top:calc(env(safe-area-inset-top,0px) + 8px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px);
+}
+body.keyboard-open #rename-box,
+body.keyboard-open #drive-box{
+  max-height:calc(var(--app-vvh,100vh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px);
+}
+
+@supports (-webkit-touch-callout:none){
+  #rename-input,.ds-input{font-size:16px;}
+  #ds-wifiChannel{font-size:16px!important;}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE — LANDSCAPE (default, ottimizzato per mobile)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Schermi piccoli in landscape (altezza < 420px) */
+@media (orientation:landscape) and (max-height:420px){
+  #header{height:24px;padding:0 8px;}
+  #header .logo{font-size:11px;letter-spacing:2px;}
+  #header .status{font-size:9px;}
+  #sys-btn{height:20px;min-width:66px;margin-bottom:1px;padding:0 8px;}
+  #sys-btn .sys-icon{font-size:13px;}
+  #sys-btn .sys-label{font-size:8px;letter-spacing:1.2px;}
+  #hud{grid-template-rows:24px 0 minmax(0,1fr);}
+  #hud.offline-alert-on{grid-template-rows:24px 22px minmax(0,1fr);}
+
+  #left-panel{padding:22px 4px 4px 4px;}
+  #left-panel{padding:3px;}
+  #joy-row{gap:4px;}
+  .motor-bar-track{max-height:80px;min-height:30px;}
+  .motor-bar-label{font-size:7px;}
+  .motor-pct{font-size:7px;}
+  .panel-label{font-size:8px;}
+
+  #turret-grid{--turret-btn:clamp(32px,min(6.5vw,18vh),52px);}
+  #fire-row .fn-btn .fn-icon{font-size:clamp(12px,2vw,18px);}
+  #fire-row .fn-btn .fn-name{font-size:clamp(5px,.8vw,8px);}
+  .fn-btn .fn-icon{font-size:clamp(14px,2.5vw,20px);}
+  .fn-btn .fn-name{font-size:clamp(5px,.9vw,8px);}
+  .servo-label{font-size:8px;}
+
+  #drive-overlay{align-items:center;padding:4px max(6px,env(safe-area-inset-right,0px)) 4px max(6px,env(safe-area-inset-left,0px));}
+  #drive-box{
+    width:min(620px,96vw);
+    max-height:calc(var(--app-vvh,100vh) - 10px);
+    padding:10px 12px 8px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:12px;
+    row-gap:0;
+    align-content:start;
+  }
+  #drive-box::before,#ds-guide-link,#drive-btns-row,#drive-status{grid-column:1 / -1;}
+  #drive-box > div[style*="border-top"]{grid-column:1 / -1;margin:4px 0 6px!important;}
+  #drive-box::before{margin-bottom:6px;font-size:8px;}
+  .ds-row{margin-bottom:6px;}
+  .ds-label{font-size:8px;margin-bottom:2px;}
+  .ds-label .ds-range{font-size:7px;}
+  .ds-input{padding:6px 8px;font-size:13px;letter-spacing:1px;}
+  .ds-check-line{padding:6px 8px;gap:8px;}
+  .ds-check-input{width:16px;height:16px;flex-basis:16px;}
+  .ds-check-title{font-size:8px;letter-spacing:1px;}
+  #ds-wifiChannel{padding:6px 6px!important;font-size:13px!important;}
+  .ds-hint{font-size:7px;line-height:1.25;}
+  #drive-btns-row{margin-top:6px;gap:6px;}
+  #drive-btns-row .rbtn{padding:7px 3px;font-size:8px;letter-spacing:1px;min-height:30px;}
+  #drive-status{min-height:12px;margin-top:5px;font-size:8px;}
+}
+
+/* Schermi molto piccoli in landscape (altezza < 320px) */
+@media (orientation:landscape) and (max-height:320px){
+  #header{height:20px;padding:0 6px;}
+  #header .logo{font-size:10px;letter-spacing:1px;}
+  #header .status{font-size:8px;}
+  #sys-btn{height:18px;min-width:58px;margin-bottom:1px;padding:0 6px;}
+  #sys-btn .sys-icon{font-size:12px;}
+  #sys-btn .sys-label{font-size:7px;letter-spacing:1px;}
+  #hud{grid-template-rows:20px 0 minmax(0,1fr);}
+  #hud.offline-alert-on{grid-template-rows:20px 20px minmax(0,1fr);}
+
+  #left-panel{padding:18px 3px 3px 3px;}
+  #left-panel{padding:2px;}
+  .motor-bar-track{max-height:60px;min-height:30px;}
+
+  #turret-grid{--turret-btn:clamp(26px,min(5vw,18vh),42px);}
+  .fn-btn .fn-icon{font-size:clamp(12px,2.2vw,16px);}
+
+  #drive-box{padding:8px 10px 6px;column-gap:10px;}
+  #drive-box::before{display:none;}
+  #ds-guide-link{margin-bottom:4px;font-size:8px;}
+  .ds-row{margin-bottom:4px;}
+  .ds-label{font-size:7px;letter-spacing:1px;}
+  .ds-input{padding:4px 6px;font-size:12px;}
+  .ds-check-line{padding:5px 6px;}
+  .ds-check-input{width:15px;height:15px;flex-basis:15px;}
+  .ds-check-title{font-size:7px;}
+  #ds-wifiChannel{padding:4px 6px!important;font-size:12px!important;}
+  .ds-hint{display:none;}
+  #drive-btns-row .rbtn{min-height:26px;padding:5px 2px;font-size:7px;}
+}
+
+/* Schermi stretti in landscape (larghezza < 640px) */
+@media (orientation:landscape) and (max-width:640px){
+  #left-panel{padding:22px 3px 4px 3px;}
+  #left-panel{padding:2px;}
+  #joy-row{gap:3px;}
+  .motor-bar-wrap{gap:2px;}
+  .motor-bar-track{max-height:90px;min-height:30px;}
+  .motor-pct{min-width:20px;font-size:7px;}
+  #turret-grid{--turret-btn:clamp(30px,min(6vw,18vh),48px);}
+  .fn-btn .fn-icon{font-size:clamp(13px,2.2vw,18px);}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE — PORTRAIT
+   ═══════════════════════════════════════════════════════════════ */
+@media (orientation:portrait){
+  #hud{
+    grid-template-columns:1fr;
+    grid-template-rows:28px 0 minmax(0,1fr) 4px minmax(0,1fr);
+  }
+  #hud.offline-alert-on{
+    grid-template-rows:28px 26px minmax(0,1fr) 4px minmax(0,1fr);
+  }
+  #header{
+    grid-column:1;
+    grid-row:1;
+  }
+  #offline-banner{
+    grid-column:1;
+    grid-row:2;
+  }
+  #left-panel{
+    grid-column:1;
+    grid-row:3;
+    padding:4px;
+  }
+  #divider{
+    grid-column:1;
+    grid-row:4;
+    width:100%;
+    height:4px;
+    background:linear-gradient(90deg,transparent,var(--grn2),var(--grn),var(--grn2),transparent);
+  }
+  #right-panel{
+    grid-column:1;
+    grid-row:5;
+    align-items:stretch;
+    padding:24px 8px 6px 8px;
+  }
+  #turret-grid{
+    --turret-btn:clamp(40px,16vw,62px);
+    --turret-btn-gap:clamp(8px,3vw,16px);
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto;
+    row-gap:var(--turret-btn-gap);
+    column-gap:0;
+    padding:0 4px 2px 4px;
+  }
+  #servo-block{
+    grid-column:1;
+    grid-row:1;
+    padding-bottom:16px;
+  }
+  #servo-angles{
+    font-size:clamp(9px,2.6vw,14px);
+  }
+  #fire-row{
+    grid-column:1;
+    grid-row:2;
+    display:grid;
+    grid-template-columns:repeat(2,var(--turret-btn));
+    grid-template-rows:repeat(2,var(--turret-btn));
+    gap:var(--turret-btn-gap);
+    place-content:center;
+    width:calc((var(--turret-btn) * 2) + var(--turret-btn-gap));
+    height:calc((var(--turret-btn) * 2) + var(--turret-btn-gap));
+    padding:0;
+    margin:0 auto;
+  }
+  #fire-row .fn-btn{
+    grid-column:auto;
+    grid-row:auto;
+  }
+}
+
+/* Portrait bassi: comprime gli spazi, non i pulsanti funzione. */
+@media (orientation:portrait) and (max-height:700px){
+  #header{height:24px;}
+  #sys-btn{height:20px;min-width:66px;margin-bottom:1px;padding:0 8px;}
+  #sys-btn .sys-label{font-size:8px;letter-spacing:1.2px;}
+  #hud{grid-template-rows:24px 0 minmax(0,1fr) 4px minmax(0,1fr);}
+  #hud.offline-alert-on{grid-template-rows:24px 22px minmax(0,1fr) 4px minmax(0,1fr);}
+  #left-panel,#right-panel{padding-top:22px;padding-bottom:4px;}
+  #left-panel{padding:3px;}
+  #turret-grid{
+    --turret-btn-gap:8px;
+  }
+  #servo-block{
+    gap:2px;
+    padding-bottom:12px;
+  }
+  .servo-label{font-size:8px;}
+}
+
+/* Portrait schermi stretti (< 400px larghezza) */
+@media (orientation:portrait) and (max-width:400px){
+}
+
+/* Portrait schermi alti (>= 800px) — più spazio disponibile */
+@media (orientation:portrait) and (min-height:800px){
+}
+</style>
+</head>
+
+<body>
+
+<!-- SPLASH -->
+<div id="pwa-splash">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect x="25" y="38" width="50" height="38" rx="6" fill="#0a2018" stroke="#00ff88" stroke-width="2"/>
+    <rect x="32" y="14" width="36" height="28" rx="5" fill="#0a2018" stroke="#00ff88" stroke-width="2"/>
+    <line x1="50" y1="14" x2="50" y2="6" stroke="#00ff88" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="50" cy="4" r="3" fill="#00cc66"/>
+    <circle cx="41" cy="27" r="5" fill="#060a0f" stroke="#00ff88" stroke-width="1.5"/>
+    <circle cx="59" cy="27" r="5" fill="#060a0f" stroke="#00ff88" stroke-width="1.5"/>
+    <circle cx="41" cy="27" r="2.5" fill="#00ff88"/>
+    <circle cx="59" cy="27" r="2.5" fill="#00ff88"/>
+    <rect x="37" y="35" width="26" height="3" rx="1.5" fill="#00cc66"/>
+    <ellipse cx="29" cy="76" rx="7" ry="5" fill="#061008" stroke="#00ff88" stroke-width="1.5"/>
+    <ellipse cx="71" cy="76" rx="7" ry="5" fill="#061008" stroke="#00ff88" stroke-width="1.5"/>
+    <rect x="38" y="48" width="24" height="14" rx="3" fill="#060a0f" stroke="#00cc66" stroke-width="1.5"/>
+    <circle cx="44" cy="55" r="3" fill="#00ff88" opacity="0.9"/>
+    <circle cx="56" cy="55" r="3" fill="#00ff88" opacity="0.4"/>
+  </svg>
+  <div class="splash-title">ECOBOT-3</div>
+  <div class="splash-sub">CYBER COMMAND UNIT</div>
+  <div class="splash-bar-bg"><div class="splash-bar-fill"></div></div>
+</div>
+
+<div id="flash-overlay"></div>
+
+<!-- SYS MENU -->
+<div id="sys-menu">
+  <div id="sys-menu-header">
+    <span>SYS</span><span class="vname" id="menu-vname">ECOBOT-3</span>
+  </div>
+  <div class="sys-menu-item" data-action="userguide">
+    <span class="item-icon">&#x1F4D6;</span>
+    <div><div class="item-text">Guida</div><div class="item-sub">Come usare il robot</div></div>
+  </div>
+  <div class="sys-menu-item" data-action="rename">
+    <span class="item-icon">✏</span>
+    <div><div class="item-text">Rinomina veicolo</div><div class="item-sub">Cambia SSID rete WiFi</div></div>
+  </div>
+  <div class="sys-menu-item" data-action="drivesettings">
+    <span class="item-icon">&#x2699;</span>
+    <div><div class="item-text">Drive Settings</div><div class="item-sub">Parametri guida motori</div></div>
+  </div>
+  <div class="sys-menu-item" data-action="reboot" id="reboot-item">
+    <span class="item-icon">↺</span>
+    <div><div class="item-text">Reboot</div><div class="item-sub">Riavvia il microcontrollore</div></div>
+  </div>
+  <div class="sys-menu-item" data-action="update">
+    <span class="item-icon">⬆</span>
+    <div><div class="item-text">Update</div><div class="item-sub">Aggiorna firmware via browser</div></div>
+  </div>
+</div>
+
+<!-- RENAME OVERLAY -->
+<div id="rename-overlay">
+  <div id="rename-box">
+    <div id="rename-current">ECOBOT-3</div>
+    <input id="rename-input" type="text" maxlength="32" placeholder="Nuovo nome..." autocomplete="off" autocorrect="off" spellcheck="false" readonly>
+    <div id="rename-hint">MAX 32 CARATTERI · SOLO ASCII</div>
+    <div id="rename-btns">
+      <button class="rbtn" id="rbtn-cancel" data-action="rename-cancel">ANNULLA</button>
+      <button class="rbtn" id="rbtn-save"   data-action="rename-save">SALVA</button>
+    </div>
+    <div id="rename-status"></div>
+  </div>
+</div>
+
+<!-- DRIVE SETTINGS OVERLAY -->
+<div id="drive-overlay">
+  <div id="drive-box" class="allow-touch">
+    <div id="ds-guide-link" data-action="drive-guide">&#x1F4D6; GUIDA PARAMETRI</div>
+    <div class="ds-row">
+      <label class="ds-label">PWM MIN <span class="ds-range">(0–200)</span></label>
+      <input id="ds-pwmMin" class="ds-input" type="number" min="0" max="200" step="1" inputmode="numeric" readonly>
+      <span class="ds-hint">Soglia stallo motore</span>
+    </div>
+    <div class="ds-row">
+      <label class="ds-label">DEAD ZONE <span class="ds-range">(0–50)</span></label>
+      <input id="ds-deadZone" class="ds-input" type="number" min="0" max="50" step="1" inputmode="numeric" readonly>
+      <span class="ds-hint">Zona morta joystick</span>
+    </div>
+    <div class="ds-row">
+      <label class="ds-label">EXPO CURVE <span class="ds-range">(0.5–3.0)</span></label>
+      <input id="ds-expo" class="ds-input" type="number" min="0.5" max="3.0" step="0.1" inputmode="decimal" readonly>
+      <span class="ds-hint">1.0=lineare · 2.0=quadratica</span>
+    </div>
+    <div class="ds-row">
+      <label class="ds-label">TURN MIX <span class="ds-range">(0.1–1.0)</span></label>
+      <input id="ds-turnMix" class="ds-input" type="number" min="0.1" max="1.0" step="0.05" inputmode="decimal" readonly>
+      <span class="ds-hint">Aggressività sterzo</span>
+    </div>
+    <div class="ds-row">
+      <label class="ds-label">SPIN BAND <span class="ds-range">(0.0–0.5)</span></label>
+      <input id="ds-spinBand" class="ds-input" type="number" min="0.0" max="0.5" step="0.01" inputmode="decimal" readonly>
+      <span class="ds-hint">Fascia rotazione sul posto</span>
+    </div>
+    <div class="ds-row">
+      <label class="ds-label">SLEW RATE <span class="ds-range">(600-3000)</span></label>
+      <input id="ds-slewRate" class="ds-input" type="number" min="600" max="3000" step="100" inputmode="numeric" readonly>
+      <span class="ds-hint">Rampa motori anti-disconnessione (PWM/s)</span>
+    </div>
+    <div class="ds-row">
+      <label class="ds-label">BRAKE ZERO <span class="ds-range">(0–50)</span></label>
+      <input id="ds-brakeZero" class="ds-input" type="number" min="0" max="50" step="1" inputmode="numeric" readonly>
+      <span class="ds-hint">Pausa a zero prima inversione (ms)</span>
+    </div>
+    <div class="ds-row">
+      <label class="ds-check-line">
+        <input id="ds-invertRight" class="ds-check-input" type="checkbox" disabled>
+        <span class="ds-check-copy"><span class="ds-check-title">INVERTI MOTORE DESTRO</span><span class="ds-hint">Corregge il verso del motore destro senza cambiare cablaggio</span></span>
+      </label>
+    </div>
+    <div class="ds-row">
+      <label class="ds-check-line">
+        <input id="ds-invertLeft" class="ds-check-input" type="checkbox" disabled>
+        <span class="ds-check-copy"><span class="ds-check-title">INVERTI MOTORE SINISTRO</span><span class="ds-hint">Corregge il verso del motore sinistro senza cambiare cablaggio</span></span>
+      </label>
+    </div>
+    <div class="ds-row">
+      <label class="ds-check-line">
+        <input id="ds-invertSteering" class="ds-check-input" type="checkbox" disabled>
+        <span class="ds-check-copy"><span class="ds-check-title">INVERTI STERZATA</span><span class="ds-hint">Scambia destra e sinistra nella risposta dei motori</span></span>
+      </label>
+    </div>
+    <div style="border-top:1px solid #1a3a2a;margin:12px 0 10px;"></div>
+    <div class="ds-row">
+      <label class="ds-label" style="color:#00aaff;">&#x1F4F6; WIFI CHANNEL <span class="ds-range">(1–13)</span></label>
+      <select id="ds-wifiChannel" class="ds-input" style="padding:8px 6px;font-size:14px;appearance:auto;-webkit-appearance:auto;" disabled>
+        <option value="1">1 — 2412 MHz</option>
+        <option value="2">2 — 2417 MHz</option>
+        <option value="3">3 — 2422 MHz</option>
+        <option value="4">4 — 2427 MHz</option>
+        <option value="5">5 — 2432 MHz</option>
+        <option value="6" selected>6 — 2437 MHz</option>
+        <option value="7">7 — 2442 MHz</option>
+        <option value="8">8 — 2447 MHz</option>
+        <option value="9">9 — 2452 MHz</option>
+        <option value="10">10 — 2457 MHz</option>
+        <option value="11">11 — 2462 MHz</option>
+        <option value="12">12 — 2467 MHz</option>
+        <option value="13">13 — 2472 MHz</option>
+      </select>
+      <span class="ds-hint">Canale radio access point · cambiare richiede riconnessione</span>
+    </div>
+    <div id="drive-btns-row">
+      <button class="rbtn" id="ds-cancel" data-action="drive-cancel">ANNULLA</button>
+      <button class="rbtn" id="ds-defaults" data-action="drive-defaults">DEFAULT</button>
+      <button class="rbtn" id="ds-save" data-action="drive-save">SALVA</button>
+    </div>
+    <div id="drive-status"></div>
+  </div>
+</div>
+
+<!-- DRIVE GUIDE MODAL -->
+<div id="guide-overlay">
+  <div id="guide-box" class="allow-touch">
+
+    <div class="guide-section">
+      <div class="guide-title">PWM MIN</div>
+      <div class="guide-body">
+        Questo valore rappresenta il <em>segnale minimo</em> che viene inviato ai motori quando il joystick viene spostato dalla posizione centrale. I motori elettrici hanno bisogno di una quantità minima di energia per iniziare a girare: sotto questa soglia, il motore vibra senza muoversi.
+        <br><br>
+        Con un valore <em>basso</em> (es. <span class="guide-val">30</span>) il robot inizierà a muoversi molto lentamente — utile per manovre di precisione, ma rischia di non partire su superfici ruvide.
+        Con un valore <em>alto</em> (es. <span class="guide-val">100</span>) il robot partirà subito con decisione, ma perderai controllo alle basse velocità.
+        <div class="guide-tip">Se i motori vibrano senza muoversi, aumenta questo valore di 5-10 alla volta fino a quando il robot parte in modo fluido. Valore di fabbrica: <span class="guide-val">35</span></div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-title">DEAD ZONE</div>
+      <div class="guide-body">
+        La zona morta è un'area intorno al centro del joystick dove i movimenti vengono <em>ignorati</em>. Serve ad evitare che piccoli tocchi accidentali o imprecisioni del dito facciano muovere il robot quando vuoi tenerlo fermo.
+        <br><br>
+        Un valore <em>basso</em> (es. <span class="guide-val">2</span>) rende il joystick molto sensibile — il robot risponde al minimo tocco.
+        Un valore <em>alto</em> (es. <span class="guide-val">25</span>) crea una zona "sicura" più ampia al centro, ma dovrai spostare il dito di più prima che il robot reagisca.
+        <div class="guide-tip">Per un uso in spazi stretti dove serve precisione, prova <span class="guide-val">10-15</span>. Per guida veloce all'aperto, <span class="guide-val">5-8</span> è ideale. Valore di fabbrica: <span class="guide-val">8</span></div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-title">EXPO CURVE</div>
+      <div class="guide-body">
+        La curva esponenziale controlla <em>come</em> la velocità aumenta quando sposti il joystick dal centro verso il bordo.
+        <br><br>
+        Con <span class="guide-val">1.0</span> la risposta è <em>lineare</em>: se sposti il joystick al 50%, il robot va al 50% della velocità. Semplice ma meno controllabile.
+        <br>
+        Con <span class="guide-val">2.0</span> la risposta è <em>quadratica</em>: al 50% del joystick il robot va solo al 25% della velocità, ma arriva comunque al 100% a fondo corsa. Questo dà molta più precisione alle basse velocità mantenendo la velocità massima.
+        <br>
+        Valori sopra <span class="guide-val">2.0</span> concentrano ancora di più il controllo nella prima metà della corsa — utile per guida cinematica o con telecamera.
+        <div class="guide-tip">Per principianti o guida di precisione: <span class="guide-val">2.0-2.5</span>. Per guida sportiva e reattiva: <span class="guide-val">1.2-1.5</span>. Valore di fabbrica: <span class="guide-val">1.8</span></div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-title">TURN MIX</div>
+      <div class="guide-body">
+        Controlla quanto lo sterzo influisce sulla differenza di velocità tra il motore sinistro e quello destro. In pratica, determina l'<em>aggressività delle curve</em>.
+        <br><br>
+        Con un valore <em>basso</em> (es. <span class="guide-val">0.3</span>) le curve saranno dolci e ampie — il robot tende ad andare dritto anche sterzando. Ottimo per alta velocità.
+        <br>
+        Con un valore <em>alto</em> (es. <span class="guide-val">1.0</span>) le curve saranno strette e aggressive — basta un piccolo spostamento laterale per curvare forte. Il motore interno rallenta fino alla velocità minima (PWM MIN).
+        <div class="guide-tip">Per pista aperta: <span class="guide-val">0.5-0.7</span>. Per spazi stretti e manovre: <span class="guide-val">0.8-1.0</span>. Valore di fabbrica: <span class="guide-val">0.85</span></div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-title">SPIN BAND</div>
+      <div class="guide-body">
+        Questa fascia controlla la zona intorno all'<em>asse orizzontale</em> del joystick in cui il robot può <em>ruotare su sé stesso</em> (un motore avanti, l'altro indietro).
+        <br><br>
+        Quando il joystick è nella metà superiore (avanti), i motori non invertono mai: sterzando, il motore interno rallenta fino alla velocità minima (PWM MIN) ma non si ferma. Questo garantisce curve fluide e controllabili. La rotazione sul posto (motore fermo o inversione) si attiva solo quando il joystick è vicino alla linea orizzontale centrale, nella fascia di spin.
+        <br><br>
+        Con un valore <em>basso</em> (es. <span class="guide-val">0.03</span>) la zona di spin è molto stretta: devi posizionare il joystick quasi esattamente sull'asse per far girare il robot sul posto.
+        <br>
+        Con un valore <em>alto</em> (es. <span class="guide-val">0.30</span>) la zona di spin è più ampia e la transizione tra avanti e rotazione è più graduale e morbida.
+        <div class="guide-tip">Per guida precisa con transizioni morbide: <span class="guide-val">0.10-0.15</span>. Per spin immediato sull'asse X esatto: <span class="guide-val">0.00</span>. Valore di fabbrica: <span class="guide-val">0.00</span></div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-title">SLEW RATE</div>
+      <div class="guide-body">
+        Controlla la <em>velocità massima di variazione del PWM</em> (potenza) applicato ai motori, espressa in unità PWM al secondo.
+        <br><br>
+        Quando il joystick viene portato bruscamente dalla direzione avanti a quella indietro (o viceversa), senza questo limite i motori riceverebbero la corrente massima istantaneamente. Il picco di corrente risultante può mandare in brownout l'alimentazione e riavviare il robot.
+        <br><br>
+        Con un valore <em>basso</em> (es. <span class="guide-val">800</span>) l'inversione è molto morbida: il motore scende gradualmente a zero prima di ripartire nell'altra direzione — meno stress sull'alimentazione, ma il robot reagisce meno di scatto.
+        <br>
+        Con un valore <em>alto</em> (es. <span class="guide-val">3000</span>) l'inversione è quasi istantanea: massima reattività, ma con alimentazioni deboli può causare il reboot.
+        <div class="guide-tip">Se il robot si riavvia durante le inversioni brusche, abbassa questo valore di 200 alla volta. Valore di fabbrica: <span class="guide-val">1100</span></div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-title">BRAKE ZERO</div>
+      <div class="guide-body">
+        Imposta il <em>tempo di pausa a zero</em> (in millisecondi) che il firmware aspetta dopo aver portato il PWM a zero e prima di invertire la direzione del motore.
+        <br><br>
+        Quando un motore si ferma, l'energia accumulata nel campo magnetico del rotore (corrente induttiva) non scompare istantaneamente. Invertire la direzione troppo presto forza quella corrente in direzione opposta, generando un ulteriore picco.
+        <br><br>
+        Con <span class="guide-val">0</span> non c'è pausa: l'inversione avviene non appena il PWM tocca zero, sfruttando solo la rampa del Slew Rate.
+        <br>
+        Con <span class="guide-val">20</span> il firmware aspetta 20ms a potenza zero prima di cambiare direzione: il picco induttivo si scarica completamente e l'inversione avviene in modo pulito.
+        <div class="guide-tip">Aumenta questo valore (10–30ms) se abbassare il Slew Rate non è sufficiente a prevenire il reboot. Valore di fabbrica: <span class="guide-val">8</span></div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-title">INVERSIONI MOTORI E STERZATA</div>
+      <div class="guide-body">
+        Queste opzioni servono quando un motore gira nel verso opposto oppure il robot sterza dalla parte sbagliata dopo il montaggio.
+        <br><br>
+        <em>Inverti motore destro</em> e <em>Inverti motore sinistro</em> cambiano il verso elettrico del singolo motore via firmware, evitando di invertire i fili.
+        <br>
+        <em>Inverti sterzata</em> cambia il verso del comando destra/sinistra: se sposti il joystick a destra ma il robot curva a sinistra, abilita questa voce.
+        <div class="guide-tip">Quando modifichi una di queste opzioni, il firmware ferma i motori prima di salvarla per evitare cambi di direzione improvvisi.</div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-title">&#x1F4F6; WIFI CHANNEL</div>
+      <div class="guide-body">
+        Il canale WiFi determina la <em>frequenza radio</em> usata dall'access point del robot. Ogni canale corrisponde a una frequenza specifica nella banda 2.4 GHz.
+        <br><br>
+        Se ci sono <em>altre reti WiFi</em> nelle vicinanze che usano lo stesso canale, possono interferire con il segnale del robot causando latenza o disconnessioni. In questo caso, cambiare canale può migliorare sensibilmente la reattività.
+        <br><br>
+        I canali <span class="guide-val">1</span>, <span class="guide-val">6</span> e <span class="guide-val">11</span> sono i tre canali che <em>non si sovrappongono</em> tra loro — se possibile, scegline uno di questi.
+        <div class="guide-tip">Se noti lag o disconnessioni frequenti, prova a cambiare canale. Usa un'app di analisi WiFi (es. WiFi Analyzer) per vedere quali canali sono meno congestionati. Dopo il cambio, dovrai riconnetterti alla rete del robot. Valore di fabbrica: <span class="guide-val">6</span></div>
+      </div>
+    </div>
+
+    <div id="guide-close-row">
+      <button id="guide-close" data-action="guide-close">CHIUDI GUIDA</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- USER GUIDE OVERLAY -->
+<div id="uguide-overlay">
+  <div id="uguide-box" class="allow-touch">
+
+    <!-- ── SEZIONE 1: JOYSTICK ── -->
+    <div class="ug-section">
+      <div class="ug-title"><span class="ug-icon">🕹️</span>JOYSTICK — GUIDA AL MOVIMENTO</div>
+      <div class="ug-svg-wrap">
+        <svg viewBox="0 0 220 220" width="200" height="200" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+          <!-- sfondo cerchio -->
+          <circle cx="110" cy="110" r="100" fill="#050d08" stroke="#1a3a2a" stroke-width="1.5"/>
+          <!-- zona avanti -->
+          <path d="M110,110 m-100,0 a100,100 0 0,1 200,0 Z" fill="#00ff8808"/>
+          <!-- zona indietro -->
+          <path d="M110,110 m-100,0 a100,100 0 0,0 200,0 Z" fill="#ff660608"/>
+          <!-- anelli di riferimento -->
+          <circle cx="110" cy="110" r="66" fill="none" stroke="#1a3a2a" stroke-width="1" stroke-dasharray="4,4"/>
+          <circle cx="110" cy="110" r="33" fill="none" stroke="#1a3a2a" stroke-width="1" stroke-dasharray="4,4"/>
+          <!-- asse orizzontale -->
+          <line x1="10" y1="110" x2="210" y2="110" stroke="#00ff88" stroke-width="1.5" stroke-dasharray="6,3" opacity=".6"/>
+          <!-- asse verticale -->
+          <line x1="110" y1="10" x2="110" y2="210" stroke="#1a3a2a" stroke-width="1" stroke-dasharray="4,4"/>
+          <!-- frecce zona avanti -->
+          <text x="110" y="52" text-anchor="middle" font-size="22" fill="#00ff88" opacity=".9">↑</text>
+          <!-- frecce zona indietro -->
+          <text x="110" y="182" text-anchor="middle" font-size="22" fill="#ff6600" opacity=".8">↓</text>
+          <!-- frecce spin sx/dx -->
+          <text x="22" y="116" text-anchor="middle" font-size="16" fill="#00ddff" opacity=".9">↺</text>
+          <text x="198" y="116" text-anchor="middle" font-size="16" fill="#00ddff" opacity=".9">↻</text>
+          <!-- label zone -->
+          <text x="110" y="36" text-anchor="middle" font-size="8" fill="#00ff88" font-family="monospace" letter-spacing="1">AVANTI</text>
+          <text x="110" y="200" text-anchor="middle" font-size="8" fill="#ff6600" font-family="monospace" letter-spacing="1">INDIETRO</text>
+          <!-- label asse spin -->
+          <text x="110" y="106" text-anchor="middle" font-size="7.5" fill="#00ff88" font-family="monospace" opacity=".8" letter-spacing="1">SPIN</text>
+          <!-- pallino joystick -->
+          <circle cx="110" cy="110" r="12" fill="#00ff88" opacity=".15" stroke="#00ff88" stroke-width="1.5"/>
+          <circle cx="110" cy="110" r="5" fill="#00ff88"/>
+          <!-- curva destra: punto esempio -->
+          <circle cx="166" cy="68" r="5" fill="#ffee00" opacity=".7"/>
+          <line x1="110" y1="110" x2="166" y2="68" stroke="#ffee00" stroke-width="1" stroke-dasharray="3,2" opacity=".5"/>
+          <text x="172" y="62" font-size="7.5" fill="#ffee00" font-family="monospace" opacity=".9">CURVA</text>
+        </svg>
+      </div>
+      <div class="ug-body">
+        <em>Metà superiore</em> — Il robot avanza. Spostando il dito a destra o sinistra si sterza: il motore interno rallenta ma non si inverte mai. Più il dito è verso il bordo, più la curva è stretta.<br><br>
+        <em>Asse orizzontale</em> — Rotazione sul posto (<b>spin</b>): un motore avanza, l'altro indietreggia. Dito a destra = gira in senso orario, a sinistra = antiorario.<br><br>
+        <em>Metà inferiore</em> — Il robot va indietro. Lo sterzo funziona specularmente: il motore interno non si inverte mai in avanti.
+        <div class="ug-tip">La velocità è proporzionale alla distanza del dito dal centro. Piccolo spostamento = bassa velocità, bordo del cerchio = massima velocità.</div>
+      </div>
+    </div>
+
+    <!-- ── SEZIONE 2: TORRETTA PAN/TILT ── -->
+    <div class="ug-section">
+      <div class="ug-title"><span class="ug-icon">🎯</span>TORRETTA — PAN / TILT</div>
+      <div class="ug-svg-wrap">
+        <svg viewBox="0 0 180 180" width="160" height="160" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+          <!-- sfondo cerchio torretta -->
+          <circle cx="90" cy="90" r="80" fill="#060d14" stroke="#1a3a4a" stroke-width="1.5"/>
+          <circle cx="90" cy="90" r="53" fill="none" stroke="#1a3a4a" stroke-width="1" stroke-dasharray="3,3"/>
+          <circle cx="90" cy="90" r="26" fill="none" stroke="#1a3a4a" stroke-width="1" stroke-dasharray="3,3"/>
+          <!-- assi -->
+          <line x1="10" y1="90" x2="170" y2="90" stroke="#00aaff" stroke-width="1" stroke-dasharray="5,3" opacity=".5"/>
+          <line x1="90" y1="10" x2="90" y2="170" stroke="#00aaff" stroke-width="1" stroke-dasharray="5,3" opacity=".5"/>
+          <!-- label assi -->
+          <text x="90" y="20" text-anchor="middle" font-size="8" fill="#00aaff" font-family="monospace" opacity=".8">TILT SU</text>
+          <text x="90" y="170" text-anchor="middle" font-size="8" fill="#00aaff" font-family="monospace" opacity=".8">TILT GIÙ</text>
+          <text x="20" y="93" text-anchor="middle" font-size="8" fill="#00aaff" font-family="monospace" opacity=".8">PAN</text>
+          <text x="160" y="93" text-anchor="middle" font-size="8" fill="#00aaff" font-family="monospace" opacity=".8">PAN</text>
+          <!-- punto centrale -->
+          <circle cx="90" cy="90" r="6" fill="#ff6600" stroke="#ff6600" stroke-width="1.5"/>
+          <line x1="90" y1="74" x2="90" y2="106" stroke="#ff6600" stroke-width="1.5"/>
+          <line x1="74" y1="90" x2="106" y2="90" stroke="#ff6600" stroke-width="1.5"/>
+          <!-- angoli label -->
+          <text x="155" y="25" text-anchor="end" font-size="8" fill="#00aaff88" font-family="monospace">0°·180°</text>
+        </svg>
+      </div>
+      <div class="ug-body">
+        Tocca e trascina nell'area circolare del pannello destro per muovere la torretta.<br><br>
+        <em>Asse orizzontale (PAN)</em> — Ruota la torretta da sinistra (0°) a destra (180°).<br>
+        <em>Asse verticale (TILT)</em> — Inclina la torretta verso l'alto (0°) o verso il basso (180°).<br><br>
+        Gli angoli correnti sono mostrati sopra l'area: <b>PAN:90° TILT:90°</b> = posizione centrale.
+        <div class="ug-tip">La torretta segue il dito con un ritardo minimo dovuto al WiFi. Per movimenti precisi, sposta il dito lentamente.</div>
+      </div>
+    </div>
+
+    <!-- ── SEZIONE 3: PULSANTI ── -->
+    <div class="ug-section">
+      <div class="ug-title"><span class="ug-icon">⚡</span>PULSANTI DI AZIONE</div>
+      <div class="ug-btn-row">
+        <div class="ug-btn-demo c1"><span class="ug-bicon">💥</span><span class="ug-bname">ATTACK</span><span class="ug-btype">monoshot</span></div>
+        <div class="ug-btn-demo c2"><span class="ug-bicon">🚨</span><span class="ug-bname">SIREN</span><span class="ug-btype">monoshot</span></div>
+        <div class="ug-btn-demo c3"><span class="ug-bicon">💡</span><span class="ug-bname">LIGHTS</span><span class="ug-btype">toggle</span></div>
+        <div class="ug-btn-demo c4"><span class="ug-bicon">🛸</span><span class="ug-bname">FIRE IR</span><span class="ug-btype">monoshot</span></div>
+      </div>
+      <div class="ug-body">
+        <em>ATTACK</em> — Attiva il relè del cannone per <b>2 secondi</b>. Il pulsante entra in cooldown e non può essere ripremuto durante il ciclo. Il countdown è visualizzato sul pulsante.<br><br>
+        <em>SIREN</em> — Avvia il buzzer con una melodia random (WAIL, YELP o PHASER) per <b>8 secondi</b>. Monoshot: non si può riavviare mentre è in corso.<br><br>
+        <em>LIGHTS</em> — Accende o spegne le luci (<b>toggle</b>). Lo stato persiste anche se si esce e si rientra nell'app. Il bordo illuminato indica lo stato ON.<br><br>
+        <em>FIRE IR</em> — Attiva il relè IR per <b>1 secondo</b>. Usato per inviare segnali a dispositivi compatibili.
+        <div class="ug-tip">I pulsanti SIREN e LIGHTS si trovano nel pannello sinistro, sotto il joystick. ATTACK e FIRE IR si trovano nel pannello destro, sotto la torretta.</div>
+      </div>
+    </div>
+
+    <!-- ── SEZIONE 4: MENU SYS E DRIVE SETTINGS ── -->
+    <div class="ug-section">
+      <div class="ug-title"><span class="ug-icon">⚙️</span>MENU SYS &amp; DRIVE SETTINGS</div>
+      <div class="ug-body">
+        Tocca il pulsante <em>MENÙ ⚙</em> in alto a destra per aprire il menu di sistema.<br><br>
+        <em>Rinomina veicolo</em> — Cambia il nome della rete WiFi del robot (SSID). Dopo il salvataggio dovrai riconnetterti alla nuova rete.<br><br>
+        <em>Drive Settings</em> — Regola i parametri di guida in tempo reale senza reflashare. Le modifiche vengono salvate nella memoria del robot (EEPROM) e restano anche dopo il riavvio. Tocca <b>GUIDA PARAMETRI</b> all'interno del pannello per la spiegazione dettagliata di ogni valore.<br><br>
+        <em>Reboot</em> — Riavvia il microcontrollore. Utile se il robot non risponde o dopo aver cambiato il canale WiFi.<br><br>
+        <em>Update</em> — Apre la pagina di aggiornamento firmware via browser. Non è necessario Arduino IDE: carica direttamente il file <b>.bin</b> dal tuo dispositivo.
+        <div class="ug-tip">Per usare ECOBOT-3 senza la barra degli indirizzi del browser, aggiungila alla home screen: su Android tocca Menù → "Aggiungi a Home", su iOS tocca Condividi → "Aggiungi a Home".</div>
+      </div>
+    </div>
+
+    <div id="uguide-close-row">
+      <button id="uguide-close" data-action="uguide-close">CHIUDI</button>
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="header">
+    <span class="logo">&#x2B21;ECOBOT-3<span id="status-dot"></span></span>
+    <span class="status" id="link-status">LINK: INIT</span>
+    <button id="sys-btn" data-action="sysmenu">
+      <span class="sys-icon">&#9881;</span>
+      <span class="sys-label">MEN&Ugrave;</span>
+    </button>
+  </div>
+  <div id="offline-banner">CONNESSIONE PERSA - TENTATIVO DI RICONNESSIONE</div>
+
+  <!-- LEFT: DRIVE CONTROL -->
+  <div id="left-panel">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+    <span class="panel-label">DRIVE CONTROL</span>
+
+    <!-- Barre motore + joystick -->
+    <div id="joy-row">
+      <div id="joy-wrap">
+        <div id="coords">X:0 &nbsp; Y:0</div>
+        <canvas id="joy-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div id="divider"></div>
+
+  <!-- RIGHT: TURRET CONTROL -->
+  <div id="right-panel">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+    <span class="panel-label">TURRET CONTROL</span>
+
+    <div id="turret-grid">
+      <!-- CENTRO: PAN/TILT, stesso schema di joy-wrap -->
+      <div id="servo-block">
+        <div id="servo-angles">PAN:90&#176; TILT:90&#176;</div>
+        <div id="servo-area">
+          <div id="servo-bg">
+            <div class="axis-line x"></div>
+            <div class="axis-line y"></div>
+            <div class="axis-end negx">-X</div>
+            <div class="axis-end posx">+X</div>
+            <div class="axis-end posy">+Y</div>
+            <div class="axis-end negy">-Y</div>
+            <div id="servo-dot"></div>
+            <div id="servo-touch-overlay" class="allow-touch"></div>
+          </div>
+          <span class="servo-label pan">PAN &#9665;&#9655;</span>
+          <span class="servo-label tilt">TILT</span>
+        </div>
+      </div>
+      <!-- Pulsanti ATTACK/FIRE IR fuori dal servo-block, come drive-btns rispetto a joy-canvas -->
+      <div id="fire-row">
+        <button class="fn-btn" id="fire-btn" data-fn="1" data-action="fn" data-fn-n="1">
+          <span class="fn-icon">&#x1F4A5;</span><span class="fn-name">ATTACK</span>
+          <span class="cooldown-text" id="cd1"></span>
+        </button>
+        <button class="fn-btn" id="fire-ir-btn" data-fn="4" data-action="fn" data-fn-n="4">
+          <span class="fn-icon">&#x1F6F0;</span><span class="fn-name">FIRE IR</span>
+          <span class="cooldown-text" id="cd4"></span>
+        </button>
+        <button class="fn-btn" data-fn="2" data-action="fn" data-fn-n="2">
+          <span class="fn-icon">&#x1F6A8;</span><span class="fn-name">SIREN</span>
+          <span class="cooldown-text" id="cd2"></span>
+        </button>
+        <button class="fn-btn" data-fn="3" data-action="fn" data-fn-n="3">
+          <span class="fn-icon">&#x1F4A1;</span><span class="fn-name">LIGHTS</span>
+          <span class="cooldown-text" id="cd3"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./virtualjoystick.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   JOYSTICK CANVAS CUSTOM + INVIO COMANDI (NO SINGHIOZZO)
+   ═══════════════════════════════════════════════════════════════════ */
+
+var canvas = document.getElementById('joy-canvas');
+var ctx    = canvas.getContext('2d');
+
+/* Parametri identici a VirtualJoystick e motor_drive.h */
+var JOY_RADIUS   = 100;
+var PWM_MIN_MOVE = 35;
+var PWM_MAX      = 255;
+var DEAD_ZONE    = 8;
+var EXPO_CURVE   = 1.8;
+var TURN_MIX     = 0.85;
+var SPIN_BAND    = 0.0;
+var INVERT_MOTOR_LEFT  = false;
+var INVERT_MOTOR_RIGHT = false;
+var INVERT_STEERING    = false;
+
+/* Stato joystick */
+var joyPressed  = false;
+var joyReleased = false;
+var joyBaseX = 0, joyBaseY = 0;
+var joyStickX = 0, joyStickY = 0;
+var joyDX = 0, joyDY = 0;
+var touchId = null;
+var joyR = 0; /* raggio joystick in px — set da resizeCanvas, letto da drawJoystick e clampStick */
+var joyRX = 0, joyRY = 0; /* semiassi utili: usa tutta la finestra del controllo */
+
+/* UI refs */
+var coordsEl  = document.getElementById('coords');
+
+var CLIENT_ID = (function(){
+  var key = 'ecobot_client_id';
+  function makeId(){
+    var n = 0;
+    try{
+      if (window.crypto && window.crypto.getRandomValues){
+        var a = new Uint32Array(1);
+        window.crypto.getRandomValues(a);
+        n = a[0] >>> 0;
+      }
+    }catch(e){}
+    if (!n) n = (Math.floor(Math.random() * 0xFFFFFFFF) >>> 0);
+    if (!n) n = 1;
+    return ('00000000' + n.toString(16)).slice(-8);
+  }
+  try{
+    var id = localStorage.getItem(key);
+    if (!/^[0-9a-f]{8}$/i.test(id || '')){
+      id = makeId();
+      localStorage.setItem(key, id);
+    }
+    return id.toLowerCase();
+  }catch(e){
+    return makeId();
+  }
+})();
+
+function withClientId(url){
+  return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'cid=' + encodeURIComponent(CLIENT_ID);
+}
+
+/* iOS keyboard fix: usa la VisualViewport reale per non lasciare gli overlay
+ * sotto la tastiera software. Safari mantiene il layout viewport alto anche
+ * quando la keyboard e' aperta, quindi 100vh/position:fixed non bastano. */
+function updateVisualViewportVars(){
+  try{
+    var vv = window.visualViewport;
+    var h = vv ? vv.height : (window.innerHeight || document.documentElement.clientHeight);
+    var top = vv ? vv.offsetTop : 0;
+    if (!h || h < 120) h = window.innerHeight || document.documentElement.clientHeight || 0;
+    document.documentElement.style.setProperty('--app-vvh', Math.round(h) + 'px');
+    document.documentElement.style.setProperty('--app-vvtop', Math.round(top || 0) + 'px');
+
+    var layoutH = window.innerHeight || document.documentElement.clientHeight || h;
+    var kb = !!(vv && (layoutH - h - top) > 80);
+    if (document.body && document.body.classList) document.body.classList.toggle('keyboard-open', kb);
+  }catch(e){}
+}
+var suppressEditorFocusUntil = 0;
+
+function isEditorField(el){
+  return !!(el && (el.id === 'rename-input' || (el.classList && el.classList.contains('ds-input'))));
+}
+function lockEditorFields(root, ms){
+  suppressEditorFocusUntil = Date.now() + ms;
+  if (!root || !root.querySelectorAll) return;
+  var fields = root.querySelectorAll('input,select,textarea');
+  for (var i=0;i<fields.length;i++){
+    var f = fields[i];
+    if (f.tagName === 'SELECT' || f.type === 'checkbox' || f.type === 'radio'){
+      f.disabled = true;
+      f.setAttribute('data-startup-disabled','1');
+    } else {
+      f.readOnly = true;
+      f.setAttribute('readonly','readonly');
+      f.setAttribute('data-startup-readonly','1');
+    }
+    if (document.activeElement === f) f.blur();
+  }
+  setTimeout(function(){
+    if (root.classList && !root.classList.contains('visible')) return;
+    for (var j=0;j<fields.length;j++){
+      var x = fields[j];
+      if (x.getAttribute('data-startup-readonly') === '1'){
+        x.readOnly = false;
+        x.removeAttribute('readonly');
+        x.removeAttribute('data-startup-readonly');
+      }
+      if (x.getAttribute('data-startup-disabled') === '1'){
+        x.disabled = false;
+        x.removeAttribute('data-startup-disabled');
+      }
+    }
+    updateVisualViewportVars();
+  }, ms);
+}
+function parkEditorFields(root){
+  if (!root || !root.querySelectorAll) return;
+  var fields = root.querySelectorAll('input,select,textarea');
+  for (var i=0;i<fields.length;i++){
+    var f = fields[i];
+    if (f.tagName === 'SELECT' || f.type === 'checkbox' || f.type === 'radio'){
+      f.disabled = true;
+    } else {
+      f.readOnly = true;
+      f.setAttribute('readonly','readonly');
+    }
+    if (document.activeElement === f) f.blur();
+  }
+}
+function keepFocusedFieldVisible(el){
+  if (!el || document.activeElement !== el) return;
+  setTimeout(function(){
+    if (document.activeElement !== el) return;
+    try{
+      el.scrollIntoView({block:'center', inline:'nearest', behavior:'smooth'});
+    }catch(e){
+      el.scrollIntoView(false);
+    }
+  }, 260);
+}
+function blurActiveEditor(){
+  var el = document.activeElement;
+  if (isEditorField(el)){
+    suppressEditorFocusUntil = Date.now() + 900;
+    el.blur();
+    setTimeout(function(){
+      if (document.activeElement === el) el.blur();
+      updateVisualViewportVars();
+    }, 80);
+  }
+}
+(function initVisualViewportFix(){
+  updateVisualViewportVars();
+  if (window.visualViewport && window.visualViewport.addEventListener){
+    window.visualViewport.addEventListener('resize', updateVisualViewportVars);
+    window.visualViewport.addEventListener('scroll', updateVisualViewportVars);
+  }
+  window.addEventListener('resize', updateVisualViewportVars);
+  window.addEventListener('orientationchange', function(){
+    setTimeout(updateVisualViewportVars, 250);
+  });
+  document.addEventListener('focusin', function(e){
+    if (isEditorField(e.target)){
+      if (Date.now() < suppressEditorFocusUntil){
+        e.target.blur();
+        return;
+      }
+      updateVisualViewportVars();
+      keepFocusedFieldVisible(e.target);
+      setTimeout(function(){
+        if (document.activeElement !== e.target) return;
+        updateVisualViewportVars();
+        keepFocusedFieldVisible(e.target);
+      }, 450);
+    }
+  });
+  document.addEventListener('focusout', function(){
+    setTimeout(updateVisualViewportVars, 120);
+  });
+})();
+
+/* ─────────────────────────────────────────────
+   HTTP SEND — NO ABORT, STOP HA PRIORITÀ ASSOLUTA
+   ─────────────────────────────────────────────
+   Regole:
+   1. Una sola XHR in volo alla volta (joyXhrBusy).
+   2. Se occupata, il valore va in `pending` (sovrascrivibile).
+   3. Quando la XHR termina (onload/onerror/ontimeout), se c'è un
+      pending lo invia subito.
+   4. Lo STOP (0,0) ha priorità: se stopRequested=true il pending
+      viene forzato a 0,0 e nessun comando di movimento lo sovrascrive.
+   5. MAI abort() — evita la cascata di NS_BINDING_ABORTED.
+   6. Safety stop (#9): visibilitychange e blur ritentano lo stop
+      fino a MAX_SAFETY_STOP_ATTEMPTS volte se la XHR fallisce.
+   7. Offline banner (#10): dopo OFFLINE_THRESHOLD errori consecutivi
+      mostra il banner rosso e invia stop periodici di sicurezza.
+   ───────────────────────────────────────────── */
+var prevX = 0, prevY = 0;
+var joyXhrBusy   = false;
+var pending      = null;   /* {x, y} oppure null */
+var stopRequested = false; /* true = il prossimo invio DEVE essere 0,0 */
+
+/* Sequence number monotono: mandato su ogni comando di movimento.
+ * Il firmware scarta i comandi con seq <= lastJsSeq → nessun comando
+ * "vecchio" rimasto nel TCP backlog viene mai applicato ai motori.
+ * Gli STOP non portano seq — bypassano sempre il filtro server-side. */
+var seqNum       = 0;
+
+/* ACK / qualità collegamento: il firmware risponde con ACK;seq=...;ms=...
+ * La guida viene bloccata se gli ACK diventano troppo vecchi o lenti. */
+var lastAckTime       = 0;
+var lastAckRtt        = 0;
+var lastAckSeq        = 0;
+var ACK_STALE_MS      = 2000;
+/* FIX connessione Android: il log reale mostrava Vcc ~2997 mV e captive probe
+ * durante l'uso; timeout/ACK troppo aggressivi mettevano la UI in offline anche
+ * con ESP vivo e comandi ricevuti. Manteniamo il blocco guida sui veri ritardi,
+ * ma diamo piu' margine al WebView/captive stack Android. */
+var LATENCY_CUTOFF_MS = 900;
+var linkStatusEl      = document.getElementById('link-status');
+
+var lastSentTime = 0;
+/* FIX #11: KEEPALIVE_MS aumentato da 300 a 700 ms.
+ * Con WebView Android/captive e alimentazione borderline il vecchio ritmo
+ * generava XHR timeout/backoff anche se il robot continuava a rispondere.
+ * 700 ms resta entro la finestra di rampa lato firmware, mentre riduce la
+ * pressione sul server HTTP ESP8266. Lo sterzo resta event-driven su `changed`. */
+var KEEPALIVE_MS = 700;
+var IDLE_HEARTBEAT_MS = 1200;
+var LOOP_MS      = 100;
+
+var consecutiveErrors = 0;
+var backoffUntil      = 0;
+
+/* FIX #10: banner offline */
+var OFFLINE_THRESHOLD = 25;   /* errori consecutivi prima di mostrare il banner */
+var offlineMode       = false;
+var offlineSafetyTimer = null;
+
+/* FIX #9: safety stop su visibilitychange/blur */
+var MAX_SAFETY_STOP_ATTEMPTS = 3;
+var safetyStopAttempts = 0;
+
+/* Flag: l'ESP ha confermato lo stop corrente */
+var stopConfirmed = true;
+
+function setLinkStatus(state, label){
+  var dot = document.getElementById('status-dot');
+  var color = 'var(--grn)';
+  if (state === 'warn') color = '#ffee00';
+  if (state === 'bad' || state === 'off' || state === 'lock' || state === 'estop') color = '#ff2244';
+  if (dot) dot.style.background = color;
+  if (linkStatusEl){
+    linkStatusEl.textContent = label;
+    linkStatusEl.style.color = color;
+  }
+}
+
+function parseAckPayload(text){
+  var out = {state:(text || '').split(';')[0] || 'OK'};
+  (text || '').split(';').forEach(function(part){
+    var i = part.indexOf('=');
+    if (i > 0) out[part.slice(0,i)] = part.slice(i+1);
+  });
+  return out;
+}
+
+function refreshLinkStatus(){
+  if (offlineMode){ setLinkStatus('off', 'LINK: OFFLINE'); return; }
+  if (lockLocked){ setLinkStatus('lock', 'LINK: LOCKED'); return; }
+  if (lastAckTime === 0){ setLinkStatus('warn', 'LINK: WAIT ACK'); return; }
+  var age = Date.now() - lastAckTime;
+  if (age > ACK_STALE_MS){ setLinkStatus('bad', 'LINK: ACK ' + age + 'ms'); return; }
+  if (lastAckRtt > LATENCY_CUTOFF_MS){ setLinkStatus('warn', 'LINK: RTT ' + lastAckRtt + 'ms'); return; }
+  setLinkStatus('ok', 'LINK: ' + lastAckRtt + 'ms');
+}
+
+function shouldBlockDriveForLatency(){
+  if (offlineMode || lockLocked) return true;
+  if (lastAckTime === 0) return false; /* primo comando: consenti aggancio */
+  var age = Date.now() - lastAckTime;
+  /* ACK vecchio da inattivita': il prossimo comando serve proprio a rinnovarlo. */
+  return (age <= ACK_STALE_MS && lastAckRtt > LATENCY_CUTOFF_MS);
+}
+
+function noteAck(xhr, sentSeq, startedAt, isStop){
+  var now = Date.now();         /* fix #8: unico timestamp per RTT e lastAckTime */
+  var rtt = now - startedAt;
+  var ack = parseAckPayload(xhr.responseText || '');
+  lastAckTime = now;
+  lastAckRtt  = rtt;
+  if (ack.seq) lastAckSeq = parseInt(ack.seq, 10) || sentSeq || 0;
+  if (ack.state === 'ESTOP'){
+    setLinkStatus('estop', 'LINK: E-STOP');
+    return ack;
+  }
+  if (ack.state === 'OLD'){
+    setLinkStatus('warn', 'LINK: OLD SEQ');
+    return ack;
+  }
+  refreshLinkStatus();
+  return ack;
+}
+
+/* ── Banner offline (#10) ── */
+var offlineBanner = (function(){
+  var el = document.getElementById('offline-banner');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'offline-banner';
+    var hud = document.getElementById('hud');
+    if (hud) hud.insertBefore(el, hud.children[1] || null);
+    else document.body.appendChild(el);
+  }
+  el.textContent = 'CONNESSIONE PERSA - TENTATIVO DI RICONNESSIONE';
+  return el;
+})();
+
+function setOfflineMode(isOffline){
+  if (isOffline === offlineMode) return;
+  offlineMode = isOffline;
+  offlineBanner.classList.toggle('visible', isOffline);
+  var hud = document.getElementById('hud');
+  if (hud) hud.classList.toggle('offline-alert-on', isOffline);
+  refreshLinkStatus();
+  if (isOffline){
+    /* Invia stop periodici finché non si riconnette */
+    if (!offlineSafetyTimer){
+      offlineSafetyTimer = setInterval(function(){
+        if (!offlineMode){ clearInterval(offlineSafetyTimer); offlineSafetyTimer = null; return; }
+        sendJoyData(0, 0, true);
+      }, 500);
+    }
+  } else {
+    consecutiveErrors = 0;
+    backoffUntil = 0;
+    if (offlineSafetyTimer){ clearInterval(offlineSafetyTimer); offlineSafetyTimer = null; }
+  }
+}
+
+/* FIX #7: il lock keepalive non usa più un setInterval separato che
+ * competeva col canale joystick sul TCP stack dell'ESP a singolo core.
+ * Heartbeat STOP esplicito via /jsData.html?x=0&y=0 quando il joystick e' fermo.
+ * Mantiene fresco l'ACK senza muovere i motori. Una XHR /lock dedicata
+ * resta separata e viene inviata solo quando il joystick è fermo. */
+var LOCK_INTERVAL_MS = 4000;
+var lockLocked    = false; /* true se un altro client ha il lock */
+var lastLockCheck = 0;
+
+function doLockCheck(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', withClientId('./lock'), true);
+  xhr.timeout = 1500;
+  xhr.onload = function(){
+    if (xhr.status === 423){
+      lockLocked = true;
+      coordsEl.textContent = '\u26a0 LOCKED';
+      coordsEl.style.color = '#ff2244';
+      refreshLinkStatus();
+    } else {
+      /* FIX #3: usa il flag JS lockLocked invece di confrontare la stringa
+       * di colore normalizzata dal browser — antipattern fragile. */
+      if (lockLocked){ coordsEl.style.color = ''; }
+      lockLocked = false;
+      refreshLinkStatus();
+    }
+  };
+  xhr.onerror = xhr.ontimeout = function(){};
+  xhr.send();
+}
+
+function sendNow(nx, ny){
+  var isStop = (nx === 0 && ny === 0);
+
+  /* Se un altro client ha il lock, non inviare comandi di movimento */
+  if (lockLocked && !isStop) {
+    joyXhrBusy = false;
+    return;
+  }
+
+  if (!isStop && shouldBlockDriveForLatency()) {
+    /* fix #9: mantieni il comando come pending invece di scartarlo —
+     * appena il link migliora, drainPending lo invierà al prossimo tick. */
+    pending = { x: nx, y: ny };
+    coordsEl.textContent = '⚠ LINK LENTO';
+    refreshLinkStatus();
+    joyXhrBusy = false;
+    setTimeout(drainPending, 100);
+    return;
+  }
+
+  if (Date.now() < backoffUntil){
+    joyXhrBusy = false;
+    /* FIX #8: se stopRequested è true durante il backoff, assicura che
+     * pending contenga lo stop — così drainPending lo invia non appena
+     * il backoff scade, senza perdere il comando di arresto. */
+    if (stopRequested || isStop) {
+      pending = {x:0, y:0};
+    } else {
+      pending = {x:nx, y:ny};
+    }
+    if (pending || stopRequested){
+      setTimeout(drainPending, 50);
+    }
+    return;
+  }
+
+  joyXhrBusy   = true;
+  var startedAt = Date.now();
+  lastSentTime = startedAt;
+  if (isStop) stopRequested = false; /* lo stiamo inviando ora */
+
+  var url = './jsData.html?x=' + nx + '&y=' + ny;
+  var sentSeq = 0;
+  if (!isStop) {
+    /* Seq 1..65535: evita 0, riservato a stop/nessun seq.
+     * Il firmware usa confronto circolare uint16_t. */
+    seqNum = (seqNum % 65535) + 1;
+    sentSeq = seqNum;
+    url += '&seq=' + sentSeq; /* seq solo sui movimenti; stop bypassa il filtro lato server */
+  }
+  url = withClientId(url);
+
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', url, true);
+  /* Android/captive WebView puo' bloccare per >600ms durante i connectivity
+   * check. Il watchdog firmware ferma comunque i motori: qui evitiamo falsi
+   * offline della UI mentre il link e' ancora recuperabile. */
+  xhr.timeout = 1200;
+
+  xhr.onload = function(){
+    joyXhrBusy = false;
+    if (xhr.status === 423) {
+      var denied = parseAckPayload(xhr.responseText || 'LOCKED');
+      if (denied.state === 'ESTOP') {
+        coordsEl.textContent = '⛔ E-STOP';
+        setLinkStatus('estop', 'LINK: E-STOP');
+      } else {
+        lockLocked = true;
+        coordsEl.textContent = '\u26a0 LOCKED';
+        coordsEl.style.color = '#ff2244';
+        refreshLinkStatus();
+      }
+      return;
+    }
+    noteAck(xhr, sentSeq, startedAt, isStop);
+    consecutiveErrors = 0;
+    backoffUntil = 0;
+    /* FIX #10: torna online se eravamo in modalità offline */
+    setOfflineMode(false);
+    if (isStop) stopConfirmed = true;
+    drainPending();
+  };
+
+  xhr.onerror = xhr.ontimeout = function(){
+    joyXhrBusy = false;
+    consecutiveErrors++;
+    /* FIX #10: dopo OFFLINE_THRESHOLD errori consecutivi attiva il banner */
+    if (consecutiveErrors >= OFFLINE_THRESHOLD) setOfflineMode(true);
+    refreshLinkStatus();
+    var delay = Math.min(100 * Math.pow(2, consecutiveErrors - 1), 800);
+    backoffUntil = Date.now() + delay;
+    /* FIX #8: garantisce che lo stop venga accodato anche in caso di errore */
+    if (stopRequested) pending = {x:0, y:0};
+    if (pending || stopRequested){
+      setTimeout(drainPending, delay + 10);
+    }
+  };
+
+  xhr.send();
+}
+
+/* Svuota il pending: se c'è uno stop richiesto, manda quello */
+function drainPending(){
+  if (joyXhrBusy) return;
+  if (stopRequested){
+    pending = null;
+    stopConfirmed = false;
+    sendNow(0, 0);
+  } else if (pending){
+    var p = pending; pending = null;
+    sendNow(p.x, p.y);
+  }
+}
+
+function sendJoyData(nx, ny, forceStopHeartbeat){
+  var isStop = (nx === 0 && ny === 0);
+
+  /* Stop già confermato: non rimandare */
+  if (isStop && stopConfirmed && !stopRequested && !forceStopHeartbeat) return;
+
+  if (isStop){
+    /* Lo stop ha priorità assoluta: sovrascrive qualsiasi pending */
+    stopRequested = true;
+    stopConfirmed = false;
+    pending = null;
+    if (!joyXhrBusy){
+      sendNow(0, 0);
+    }
+    /* Se occupata, drainPending invierà lo stop appena la XHR termina */
+    return;
+  }
+
+  /* Comando di movimento: solo se non c'è uno stop in attesa */
+  if (stopRequested) return;
+
+  if (!joyXhrBusy){
+    sendNow(nx, ny);
+  } else {
+    pending = { x:nx, y:ny };
+  }
+}
+
+/* ── Calcolo dimensioni canvas ── */
+function resizeCanvas(){
+  var wrap      = document.getElementById('joy-wrap');
+  var wrapW = wrap.offsetWidth;
+  var wrapH = wrap.offsetHeight;
+
+  var minSize = 60;
+  var cW = Math.max(minSize, Math.floor(wrapW));
+  var cH = Math.max(minSize, Math.floor(wrapH));
+
+  /* Il canvas ora occupa TUTTA la finestra del DRIVE CONTROL, non solo
+   * il quadrato massimo calcolato con min(width,height). I semiassi joyRX/joyRY
+   * usano tutto lo spazio disponibile sui due assi, lasciando solo il margine
+   * tecnico per non tagliare lo stick quando arriva a fine corsa. */
+  joyR = (Math.min(cW, cH) / 2 - 2) / 1.31;
+  var stickHalf = joyR * 0.31;
+  joyRX = Math.max(8, cW / 2 - stickHalf - 2);
+  joyRY = Math.max(8, cH / 2 - stickHalf - 2);
+  canvas.width  = cW;
+  canvas.height = cH;
+  canvas.style.width  = cW + 'px';
+  canvas.style.height = cH + 'px';
+  /* PERF #9: invalida la cache dei gradient — le coordinate assolute cambiano */
+  _stickGradCache = null;
+  _specGradCache  = null;
+  /* PERF #10: invalida la rect cachata */
+  _canvasRect = null;
+  joyBaseX = cW / 2;
+  joyBaseY = cH / 2;
+  if (!joyPressed){ joyStickX = joyBaseX; joyStickY = joyBaseY; }
+  drawJoystick();
+}
+
+/* ── Pipeline PWM (specchio di motor_drive.h) ── */
+function applyDeadZone(v){
+  if (v > -DEAD_ZONE && v < DEAD_ZONE) return 0;
+  var s = v > 0 ? 1 : -1;
+  return s * (Math.abs(v) - DEAD_ZONE) / (JOY_RADIUS - DEAD_ZONE);
+}
+function applyExpo(n){
+  if (n === 0) return 0;
+  var s = n > 0 ? 1 : -1;
+  return s * Math.pow(Math.abs(n), EXPO_CURVE);
+}
+function scalePWM(n){
+  if (n <= 0) return 0;
+  if (n >= 1) return PWM_MAX;
+  return Math.round(PWM_MIN_MOVE + n * (PWM_MAX - PWM_MIN_MOVE));
+}
+var PWM_FLOOR    = 0.001;
+var STR_HEADROOM = 0.15; // margine sterzo garantito ad alta velocità — deve coincidere con motor_drive.h
+
+function arcadeMix(thr, str){
+  if (thr === 0 && str === 0) return { pwmL:0, pwmR:0, dirL:true, dirR:true };
+  var absThr = Math.abs(thr);
+
+  // Throttle-priority: fuori dalla spin band, str viene clippato per preservare thr.
+  // Nella spin band thr≈0 → nessun limite → spin pieno garantito.
+  if (absThr > SPIN_BAND){
+    var headroom = STR_HEADROOM + (1 - absThr) * (1 - STR_HEADROOM);
+    var str_max  = headroom / TURN_MIX;
+    if (str >  str_max) str =  str_max;
+    if (str < -str_max) str = -str_max;
+  }
+
+  var rawL = thr + str * TURN_MIX;
+  var rawR = thr - str * TURN_MIX;
+  var mx = Math.max(Math.abs(rawL), Math.abs(rawR));
+  if (mx > 1){ rawL /= mx; rawR /= mx; }
+
+  var L, R;
+  if (absThr <= SPIN_BAND){
+    var k = (SPIN_BAND > 0.001) ? (1 - (absThr / SPIN_BAND)) : 1;
+    var spinL =  str * TURN_MIX;
+    var spinR = -str * TURN_MIX;
+    L = rawL * (1 - k) + spinL * k;
+    R = rawR * (1 - k) + spinR * k;
+  } else if (thr > 0){
+    L = rawL < PWM_FLOOR ? PWM_FLOOR : rawL;
+    R = rawR < PWM_FLOOR ? PWM_FLOOR : rawR;
+  } else {
+    L = rawL > -PWM_FLOOR ? -PWM_FLOOR : rawL;
+    R = rawR > -PWM_FLOOR ? -PWM_FLOOR : rawR;
+  }
+
+  return { pwmL: scalePWM(Math.abs(L)), dirL: L >= 0, pwmR: scalePWM(Math.abs(R)), dirR: R >= 0 };
+}
+function computeMotors(rawX, rawY){
+  if (INVERT_STEERING) rawX = -rawX;
+  var thr = applyExpo(applyDeadZone(rawY));
+  var str = applyExpo(applyDeadZone(rawX));
+  var out = arcadeMix(thr, str);
+  if (INVERT_MOTOR_LEFT)  out.dirL = !out.dirL;
+  if (INVERT_MOTOR_RIGHT) out.dirR = !out.dirR;
+  return out;
+}
+
+/* ── Indicatori barre L/R — rimossi dal layout, funzione disabilitata ── */
+function updateMotorBars(rawX, rawY){ /* no-op */ }
+function setBar(fill, pct, track, pwm, fwd){ /* no-op */ }
+
+/* ── Caching gradient stick (PERF #9) ── */
+/* Il gradient dello stick viene ricreato solo quando cambia la posizione
+ * dello stick o lo stato pressed — non ad ogni chiamata (~100 ms). */
+var _stickGradCache = null; /* { grad, x, y, sr, pressed } */
+var _specGradCache  = null; /* { grad, x, y, sr } */
+
+function getStickGrad(sx, sy, sr, pressed){
+  if (!_stickGradCache ||
+      _stickGradCache.x !== sx || _stickGradCache.y !== sy ||
+      _stickGradCache.sr !== sr || _stickGradCache.pressed !== pressed){
+    var g = ctx.createLinearGradient(sx - sr, sy - sr, sx + sr, sy + sr);
+    if (pressed){
+      g.addColorStop(0,'#88ffcc');
+      g.addColorStop(0.5,'#00ff88');
+      g.addColorStop(1,'#00884422');
+    } else {
+      g.addColorStop(0,'#44aa77');
+      g.addColorStop(0.5,'#00cc55');
+      g.addColorStop(1,'#004422');
+    }
+    _stickGradCache = { grad:g, x:sx, y:sy, sr:sr, pressed:pressed };
+  }
+  return _stickGradCache.grad;
+}
+function getSpecGrad(sx, sy, sr){
+  if (!_specGradCache ||
+      _specGradCache.x !== sx || _specGradCache.y !== sy ||
+      _specGradCache.sr !== sr){
+    var g = ctx.createLinearGradient(sx - sr*0.5, sy - sr*0.5, sx + sr*0.3, sy + sr*0.3);
+    g.addColorStop(0,'rgba(255,255,255,0.28)');
+    g.addColorStop(1,'rgba(255,255,255,0)');
+    _specGradCache = { grad:g, x:sx, y:sy, sr:sr };
+  }
+  return _specGradCache.grad;
+}
+
+/* ── Disegno joystick ── */
+function drawJoystick(){
+  var w = canvas.width, h = canvas.height;
+  var cx = joyBaseX, cy = joyBaseY;
+  var R  = (joyR > 0) ? joyR : w * 0.42; /* set by resizeCanvas */
+  var rx = (joyRX > 0) ? joyRX : R;
+  var ry = (joyRY > 0) ? joyRY : R;
+  var sr = R * 0.31;                      /* sr/R = 0.13/0.42   */
+
+  var dx = joyStickX - cx;
+  var dy = joyStickY - cy;
+  var nx = rx > 0 ? dx / rx : 0;
+  var ny = ry > 0 ? dy / ry : 0;
+  var dist = Math.sqrt(dx*dx + dy*dy);
+  var intensity = Math.min(Math.sqrt(nx*nx + ny*ny), 1);
+
+  ctx.clearRect(0,0,w,h);
+
+  /* Helper rounded-rect sul canvas — usa arcTo, compatibile ovunque */
+  function rrectCtx(x,y,s,r){ /* x,y = top-left, s = lato, r = raggio angolo */
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.lineTo(x+s-r,y);    ctx.arcTo(x+s,y,    x+s,y+r,    r);
+    ctx.lineTo(x+s,y+s-r);  ctx.arcTo(x+s,y+s,  x+s-r,y+s,  r);
+    ctx.lineTo(x+r,y+s);    ctx.arcTo(x,y+s,    x,y+s-r,    r);
+    ctx.lineTo(x,y+r);      ctx.arcTo(x,y,      x+r,y,      r);
+    ctx.closePath();
+  }
+  function rrectBox(x,y,bw,bh,r){
+    r = Math.max(0, Math.min(r, bw/2, bh/2));
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.lineTo(x+bw-r,y);     ctx.arcTo(x+bw,y,    x+bw,y+r,    r);
+    ctx.lineTo(x+bw,y+bh-r);  ctx.arcTo(x+bw,y+bh, x+bw-r,y+bh, r);
+    ctx.lineTo(x+r,y+bh);     ctx.arcTo(x,y+bh,    x,y+bh-r,    r);
+    ctx.lineTo(x,y+r);        ctx.arcTo(x,y,       x+r,y,       r);
+    ctx.closePath();
+  }
+  function ctrlFill(halfX, halfY, alpha){
+    var x = cx-halfX; var y = cy-halfY;
+    rrectBox(x,y,halfX*2,halfY*2, Math.min(halfX,halfY)*0.18);
+    ctx.fillStyle='rgba(0,255,136,'+alpha+')'; ctx.fill();
+  }
+  function ctrlStroke(halfX, halfY, lw, alpha){
+    var x = cx-halfX; var y = cy-halfY;
+    rrectBox(x,y,halfX*2,halfY*2, Math.min(halfX,halfY)*0.18);
+    ctx.strokeStyle='rgba(0,255,136,'+alpha+')'; ctx.lineWidth=lw; ctx.stroke();
+  }
+
+  if (joyPressed && intensity > 0){
+    ctrlFill(rx*1.01, ry*1.01, 0.07*intensity);
+  }
+
+  var rings = [
+    { x: rx*0.35, y: ry*0.35, lw: 1, alpha: 0.25 },
+    { x: rx*0.68, y: ry*0.68, lw: 1, alpha: 0.20 },
+    { x: rx,      y: ry,      lw: 2, alpha: joyPressed ? 0.55 + intensity*0.45 : 0.40 }
+  ];
+  rings.forEach(function(ring){
+    ctrlStroke(ring.x, ring.y, ring.lw, ring.alpha);
+  });
+
+  if (joyPressed){
+    ctrlStroke(rx, ry, 8, 0.15*intensity);
+  }
+
+  var gap = R*0.12;
+  var crossLenX = rx*0.9;
+  var crossLenY = ry*0.9;
+  var crossAlpha = joyPressed ? 0.35 + intensity*0.2 : 0.20;
+  ctx.strokeStyle='rgba(0,255,136,'+crossAlpha+')';
+  ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(cx, cy-gap); ctx.lineTo(cx, cy-crossLenY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy+gap); ctx.lineTo(cx, cy+crossLenY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-gap, cy); ctx.lineTo(cx-crossLenX, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+gap, cy); ctx.lineTo(cx+crossLenX, cy); ctx.stroke();
+
+  /* Tick ai 4 lati dell'area di controllo esterna */
+  var tick = Math.min(10, R*0.18);
+  [ [cx,cy-ry, cx,cy-ry-tick],   /* top */
+    [cx,cy+ry, cx,cy+ry+tick],   /* bottom */
+    [cx-rx,cy, cx-rx-tick,cy],   /* left */
+    [cx+rx,cy, cx+rx+tick,cy]    /* right */
+  ].forEach(function(t){
+    ctx.beginPath(); ctx.moveTo(t[0],t[1]); ctx.lineTo(t[2],t[3]);
+    ctx.strokeStyle='rgba(0,255,136,0.6)'; ctx.lineWidth=2; ctx.stroke();
+  });
+
+  if (joyPressed && dist > 4){
+    var trail = ctx.createLinearGradient(cx,cy,joyStickX,joyStickY);
+    trail.addColorStop(0,'rgba(0,255,136,0)');
+    trail.addColorStop(1,'rgba(0,255,136,'+(0.3*intensity)+')');
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(joyStickX,joyStickY);
+    ctx.strokeStyle=trail;
+    ctx.lineWidth=sr*0.4;
+    ctx.lineCap='round';
+    ctx.stroke();
+  }
+
+  /* PERF #9: gradient cachati — ricreati solo se posizione o stato cambia */
+  var stickGrad = getStickGrad(joyStickX, joyStickY, sr, joyPressed);
+  var spec      = getSpecGrad(joyStickX, joyStickY, sr);
+
+  if (joyPressed){
+    ctrlFill(sr*2.2, sr*2.2, 0.18*intensity);
+  }
+
+  /* Stick — quadrato con angoli arrotondati */
+  var sx = joyStickX - sr; var sy = joyStickY - sr;
+  rrectCtx(sx, sy, sr*2, sr*0.35);
+  ctx.fillStyle = stickGrad; ctx.fill();
+
+  rrectCtx(sx, sy, sr*2, sr*0.35);
+  ctx.strokeStyle = joyPressed ? 'rgba(0,255,136,0.9)' : 'rgba(0,255,136,0.4)';
+  ctx.lineWidth = joyPressed ? 2 : 1.5;
+  ctx.stroke();
+
+  /* Highlight speculare */
+  rrectCtx(sx, sy, sr*2, sr*0.35);
+  ctx.fillStyle = spec; ctx.fill();
+
+  /* Puntino centrale — piccolo quadratino */
+  var dp = 3;
+  ctx.fillStyle = joyPressed ? 'rgba(0,255,136,0.2)' : 'rgba(0,255,136,0.4)';
+  ctx.fillRect(cx-dp, cy-dp, dp*2, dp*2);
+}
+
+/* ── Input handling ── */
+/* PERF #10: la rect del canvas viene cachata e invalidata da ResizeObserver.
+ * getBoundingClientRect() su ogni touchmove genera layout trashing su
+ * schermi ad alto refresh rate con touchmove continuo. */
+var _canvasRect = null;
+(function(){
+  if (typeof ResizeObserver !== 'undefined'){
+    new ResizeObserver(function(){ _canvasRect = null; }).observe(canvas);
+  }
+  /* Invalida anche su scroll/orientamento, per sicurezza */
+  window.addEventListener('scroll', function(){ _canvasRect = null; }, {passive:true});
+  window.addEventListener('orientationchange', function(){ _canvasRect = null; }, {passive:true});
+})();
+
+function getCanvasPos(clientX, clientY){
+  if (!_canvasRect) _canvasRect = canvas.getBoundingClientRect();
+  return { x: clientX - _canvasRect.left, y: clientY - _canvasRect.top };
+}
+function clampStick(px, py){
+  if (joyReleased) return;
+  var dx = px - joyBaseX;
+  var dy = py - joyBaseY;
+  var R  = (joyR > 0) ? joyR : canvas.width * 0.42;
+  var rx = (joyRX > 0) ? joyRX : R;
+  var ry = (joyRY > 0) ? joyRY : R;
+  if (dx >  rx) dx =  rx;
+  if (dx < -rx) dx = -rx;
+  if (dy >  ry) dy =  ry;
+  if (dy < -ry) dy = -ry;
+  joyStickX = joyBaseX + dx;
+  joyStickY = joyBaseY + dy;
+  joyDX =  dx / rx * JOY_RADIUS;
+  joyDY = -dy / ry * JOY_RADIUS;
+}
+function onDown(px, py){
+  joyPressed = true;
+  joyReleased = false;
+  joyBaseX = canvas.width/2;
+  joyBaseY = canvas.height/2;
+  clampStick(px,py);
+  /* PERF #11: drawJoystick() rimosso — gestito dal loop rAF */
+}
+function onMove(px, py){
+  if (!joyPressed) return;
+  clampStick(px,py);
+  /* FIX P2: invio immediato out-of-loop su cambio grande. Il tick principale
+   * gira a LOOP_MS=100ms; senza questo, un cambio repentino del dito (es.
+   * inversione di sterzo per evitare un ostacolo) aspetta fino a 100 ms
+   * prima di essere inviato. Rate-limitato a 30 ms per evitare flood. */
+  var nx = Math.round(joyDX), ny = Math.round(joyDY);
+  var bigJump = Math.abs(nx - prevX) > 25 || Math.abs(ny - prevY) > 25;
+  if (bigJump && !joyXhrBusy && (Date.now() - lastSentTime) > 30) {
+    sendJoyData(nx, ny);
+    prevX = nx; prevY = ny;
+  }
+  /* PERF #11: drawJoystick() rimosso — gestito dal loop rAF */
+}
+function onUp(){
+  joyPressed = false;
+  joyReleased = true;
+  joyDX = 0; joyDY = 0;
+  joyStickX = joyBaseX;
+  joyStickY = joyBaseY;
+  /* PERF #11: drawJoystick() rimosso — gestito dal loop rAF */
+  updateMotorBars(0,0);
+
+  prevX = 0; prevY = 0;
+  sendJoyData(0,0); // STOP immediato
+}
+
+/* Touch — listeners su WINDOW per catturare touchend anche se il dito
+   scivola fuori dal canvas (causa principale del "robot impazzito" su mobile) */
+canvas.addEventListener('touchstart', function(e){
+  e.preventDefault();
+  if (touchId !== null) return;
+  var t = e.changedTouches[0];
+  touchId = t.identifier;
+  var p = getCanvasPos(t.clientX, t.clientY);
+  onDown(p.x,p.y);
+},{passive:false});
+
+window.addEventListener('touchmove', function(e){
+  if (touchId === null) return;
+  for (var i=0;i<e.changedTouches.length;i++){
+    if (e.changedTouches[i].identifier === touchId){
+      e.preventDefault();
+      var p = getCanvasPos(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+      onMove(p.x,p.y);
+      break;
+    }
+  }
+},{passive:false});
+
+window.addEventListener('touchend', function(e){
+  if (touchId === null) return;
+  for (var i=0;i<e.changedTouches.length;i++){
+    if (e.changedTouches[i].identifier === touchId){
+      touchId = null;
+      onUp();
+      break;
+    }
+  }
+},{passive:false});
+
+window.addEventListener('touchcancel', function(e){
+  if (touchId === null) return;
+  for (var i=0;i<e.changedTouches.length;i++){
+    if (e.changedTouches[i].identifier === touchId){
+      touchId = null;
+      onUp();
+      break;
+    }
+  }
+},{passive:false});
+
+/* Mouse */
+canvas.addEventListener('mousedown', function(e){
+  var p = getCanvasPos(e.clientX, e.clientY);
+  onDown(p.x,p.y);
+});
+window.addEventListener('mousemove', function(e){
+  if (joyPressed){
+    var p = getCanvasPos(e.clientX, e.clientY);
+    onMove(p.x,p.y);
+  }
+});
+window.addEventListener('mouseup', function(){
+  if (joyPressed) onUp();
+});
+
+/* ── Calcolo dimensioni servo-area (speculare a resizeCanvas) ── */
+function resizeServo(){
+  var grid   = document.getElementById('turret-grid');
+  var block  = document.getElementById('servo-block');
+  var angles = document.getElementById('servo-angles');
+  var area   = document.getElementById('servo-area');
+  if (!grid || !block || !area) return;
+
+  var blockW = block.clientWidth || block.offsetWidth || grid.offsetWidth;
+  var blockH = block.clientHeight || block.offsetHeight || grid.offsetHeight;
+
+  /* La griglia CSS riserva gia' lo spazio per i pulsanti. Qui si usa solo il vano servo. */
+  var usedH = angles ? angles.offsetHeight + 8 : 0;
+  var availW = blockW * 0.96;
+  var availH = (blockH - usedH) * 0.96;
+
+  var minSize = 60;
+  var maxSize = 600;
+  var size = Math.max(minSize, Math.min(availW, availH, maxSize));
+
+  area.style.width  = size + 'px';
+  area.style.height = size + 'px';
+}
+
+/* Resize + init */
+var _resizeTimer = null;
+function debouncedResize(){
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(function(){ resizeCanvas(); resizeServo(); }, 80);
+}
+window.addEventListener('resize', debouncedResize);
+window.addEventListener('orientationchange', function(){
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(function(){ resizeCanvas(); resizeServo(); }, 200);
+});
+window.addEventListener('load', function(){ resizeCanvas(); resizeServo(); });
+resizeCanvas();
+resizeServo();
+
+/* ── LOOP invio + UI ──
+ * PERF #11: il disegno del joystick viene sincronizzato con il vsync tramite
+ * requestAnimationFrame, mentre l'invio HTTP resta su setInterval(100ms).
+ * Questo evita frame parziali visibili e riduce il carico di paint. */
+(function rafLoop(){
+  if (!document.hidden) drawJoystick();
+  requestAnimationFrame(rafLoop);
+})();
+
+setInterval(function(){
+  if (document.hidden){
+    /* FIX #9: safety stop con retry — non basta un singolo invio perché
+     * la XHR potrebbe fallire mentre la pagina è in background.
+     * safetyStopAttempts conta i tentativi; si azzera quando lo stop
+     * viene confermato dall'ESP (stopConfirmed = true). */
+    if (!stopConfirmed){
+      if (safetyStopAttempts < MAX_SAFETY_STOP_ATTEMPTS){
+        safetyStopAttempts++;
+        sendJoyData(0, 0);
+      }
+    } else {
+      safetyStopAttempts = 0;
+    }
+    prevX = 0; prevY = 0;
+    return;
+  }
+  safetyStopAttempts = 0; /* pagina visibile: azzera contatore safety */
+  refreshLinkStatus();
+
+  var nx = joyReleased ? 0 : Math.round(joyDX);
+  var ny = joyReleased ? 0 : Math.round(joyDY);
+
+  coordsEl.textContent = 'X:' + nx + '  Y:' + ny;
+  updateMotorBars(nx, ny);
+
+  var isStop = (nx === 0 && ny === 0);
+  var now    = Date.now();
+  var changed = (nx !== prevX || ny !== prevY);
+
+  if (!isStop && stopConfirmed) stopConfirmed = false;
+
+  var keepAlive = !isStop && (now - lastSentTime > KEEPALIVE_MS);
+  var lockCheckDue = isStop && !joyXhrBusy && (now - lastLockCheck > LOCK_INTERVAL_MS);
+  var idleHeartbeat = isStop && !joyXhrBusy && !lockCheckDue &&
+                      (now - lastSentTime > IDLE_HEARTBEAT_MS);
+
+  /* FIX #7: check lock solo quando il joystick è fermo e il canale è libero,
+   * evitando la contesa TCP che rallentava la guida ogni 4 secondi. */
+  if (lockCheckDue){
+    lastLockCheck = now;
+    doLockCheck();
+  }
+
+  if (changed || keepAlive || idleHeartbeat){
+    sendJoyData(nx, ny, idleHeartbeat);
+    prevX = nx; prevY = ny;
+  }
+}, LOOP_MS);
+
+/* ═══════════════════════════════════════════════════════════════
+   SERVO
+   ═══════════════════════════════════════════════════════════════ */
+var servoDot     = document.getElementById('servo-dot');
+var servoOverlay = document.getElementById('servo-touch-overlay');
+var servoAngles  = document.getElementById('servo-angles');
+var servoBg      = document.getElementById('servo-bg');
+var curPan=90, curTilt=90, servoTimer=null;
+
+function servoPointerTo(cx, cy){
+  var rect = servoBg.getBoundingClientRect();
+  var rx = (cx - rect.left) / rect.width;
+  var ry = (cy - rect.top)  / rect.height;
+  var dx = rx-.5, dy = ry-.5, dist = Math.sqrt(dx*dx+dy*dy);
+  if (dist > .5){ rx=.5+dx/dist*.48; ry=.5+dy/dist*.48; }
+
+  curPan  = Math.max(0, Math.min(180, Math.round(rx*180)));
+  curTilt = Math.max(0, Math.min(180, Math.round(ry*180)));
+
+  servoDot.style.left = (rx*100) + '%';
+  servoDot.style.top  = (ry*100) + '%';
+  servoAngles.textContent = 'PAN:' + curPan + '\xb0  TILT:' + curTilt + '\xb0';
+
+  clearTimeout(servoTimer);
+  servoTimer = setTimeout(function(){
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', withClientId('./servo?pan=' + curPan + '&tilt=' + curTilt));
+    /* FIX #6: timeout + error handler — senza questi la XHR servo restava
+     * appesa indefinitamente occupando una slot TCP lato smartphone. */
+    xhr.timeout = 800;
+    xhr.onerror = xhr.ontimeout = function(){};
+    xhr.send();
+  }, 60);
+}
+servoOverlay.addEventListener('touchstart', function(e){ e.preventDefault(); servoPointerTo(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, {passive:false});
+servoOverlay.addEventListener('touchmove',  function(e){ e.preventDefault(); servoPointerTo(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, {passive:false});
+servoOverlay.addEventListener('mousedown',  function(e){ servoPointerTo(e.clientX, e.clientY); });
+servoOverlay.addEventListener('mousemove',  function(e){ if (e.buttons) servoPointerTo(e.clientX, e.clientY); });
+
+/* ═══════════════════════════════════════════════════════════════
+   FUNZIONI CANNON / SIREN / LIGHTS / FIRE IR
+   ═══════════════════════════════════════════════════════════════ */
+var CANNON_MS = 2000;
+var SIREN_CD  = 8000;
+var relayOn   = {3:false};
+var flashEl   = document.getElementById('flash-overlay');
+
+function makeTapHandler(el, fn){
+  var busy=false;
+  el.addEventListener('touchstart', function(e){
+    e.preventDefault(); e.stopPropagation();
+    if (busy) return;
+    busy=true; fn(e);
+  }, {passive:false});
+  el.addEventListener('touchend', function(e){ e.preventDefault(); busy=false; }, {passive:false});
+  el.addEventListener('touchcancel', function(){ busy=false; }, {passive:true});
+  el.addEventListener('click', function(e){
+    if (busy) return;
+    busy=true; fn(e); busy=false;
+  });
+}
+
+(function bindAll(){
+  document.querySelectorAll('.fn-btn[data-fn-n]').forEach(function(btn){
+    var n = parseInt(btn.getAttribute('data-fn-n'), 10);
+    makeTapHandler(btn, function(){
+      if      (n === 1) fireCannon(btn);
+      else if (n === 2) fireSiren(btn);
+      else if (n === 3) toggleFn(n, btn);
+      else if (n === 4) fireIR(btn);
+    });
+  });
+  makeTapHandler(document.getElementById('sys-btn'), function(e){ toggleSysMenu(e); });
+  document.querySelectorAll('[data-action="userguide"]').forEach(function(el){ makeTapHandler(el, function(){ openUserGuide(); }); });
+  document.querySelectorAll('[data-action="rename"]').forEach(function(el){ makeTapHandler(el, function(){ openRename(); }); });
+  document.querySelectorAll('[data-action="drivesettings"]').forEach(function(el){ makeTapHandler(el, function(){ openDriveSettings(); }); });
+  document.querySelectorAll('[data-action="reboot"]').forEach(function(el){ makeTapHandler(el, function(){ doReboot(); }); });
+  document.querySelectorAll('[data-action="update"]').forEach(function(el){ makeTapHandler(el, function(){ closeSysMenu(); window.location.href = '/update'; }); });
+  document.querySelectorAll('[data-action="rename-cancel"]').forEach(function(el){ makeTapHandler(el, function(){ closeRename(); }); });
+  document.querySelectorAll('[data-action="rename-save"]').forEach(function(el){ makeTapHandler(el, function(){ saveRename(); }); });
+  document.querySelectorAll('[data-action="uguide-close"]').forEach(function(el){ makeTapHandler(el, function(){ closeUserGuide(); }); });
+  document.querySelectorAll('[data-action="drive-cancel"]').forEach(function(el){ makeTapHandler(el, function(){ closeDriveSettings(); }); });
+  document.querySelectorAll('[data-action="drive-defaults"]').forEach(function(el){ makeTapHandler(el, function(){ driveDefaults(); }); });
+  document.querySelectorAll('[data-action="drive-save"]').forEach(function(el){ makeTapHandler(el, function(){ saveDriveSettings(); }); });
+  document.querySelectorAll('[data-action="drive-guide"]').forEach(function(el){ makeTapHandler(el, function(){ openDriveGuide(); }); });
+  document.querySelectorAll('[data-action="guide-close"]').forEach(function(el){ makeTapHandler(el, function(){ closeDriveGuide(); }); });
+})();
+
+function setToggleVisual(btn, isOn){ btn.classList.toggle('is-on', isOn); }
+
+function fireCannon(btn){
+  if (btn.classList.contains('firing') || btn.classList.contains('cooldown')) return;
+  flashEl.classList.remove('do-flash'); void flashEl.offsetWidth; flashEl.classList.add('do-flash');
+
+  /* FIX #1: timeout + onerror — senza questi la XHR restava appesa fino a
+   * 60 s su WiFi congestionato, bloccando il thread di rete del browser. */
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', withClientId('./action?type=1'));
+  xhr.timeout = 2000;
+  xhr.onerror = xhr.ontimeout = function(){};
+  xhr.send();
+  btn.classList.add('firing');
+
+  var cdEl = document.getElementById('cd1');
+  /* FIX #7: countdown ancorato a Date.now() → immune al throttling
+   * delle tab in background (setInterval viene rallentato dal browser). */
+  var endTime = Date.now() + CANNON_MS;
+  cdEl.textContent = Math.ceil(CANNON_MS/1000) + 's';
+  var iv = setInterval(function(){
+    var remaining = Math.ceil((endTime - Date.now()) / 1000);
+    if (remaining <= 0){ clearInterval(iv); cdEl.textContent=''; btn.classList.remove('firing'); }
+    else { cdEl.textContent = remaining + 's'; }
+  }, 250);
+}
+
+function fireSiren(btn){
+  if (btn.classList.contains('firing') || btn.classList.contains('cooldown')) return;
+  var xhr = new XMLHttpRequest(); xhr.open('GET', withClientId('./action?type=2')); xhr.timeout=2000; xhr.onerror=xhr.ontimeout=function(){}; xhr.send();
+  btn.classList.add('firing');
+
+  var cdEl = document.getElementById('cd2');
+  /* FIX #7: countdown ancorato a Date.now() → immune al throttling in background. */
+  var endTime = Date.now() + SIREN_CD;
+  cdEl.textContent = Math.ceil(SIREN_CD/1000) + 's';
+  var iv = setInterval(function(){
+    var remaining = Math.ceil((endTime - Date.now()) / 1000);
+    if (remaining <= 0){ clearInterval(iv); cdEl.textContent=''; btn.classList.remove('firing'); }
+    else { cdEl.textContent = remaining + 's'; }
+  }, 250);
+}
+
+var FIRE_IR_MS = 1000;
+
+function fireIR(btn){
+  if (btn.classList.contains('firing') || btn.classList.contains('cooldown')) return;
+  var xhr = new XMLHttpRequest(); xhr.open('GET', withClientId('./action?type=4')); xhr.timeout=2000; xhr.onerror=xhr.ontimeout=function(){}; xhr.send();
+  btn.classList.add('firing');
+
+  var cdEl = document.getElementById('cd4');
+  /* FIX #7: countdown ancorato a Date.now() → immune al throttling in background. */
+  var endTime = Date.now() + FIRE_IR_MS;
+  cdEl.textContent = Math.ceil(FIRE_IR_MS/1000) + 's';
+  var iv = setInterval(function(){
+    var remaining = Math.ceil((endTime - Date.now()) / 1000);
+    if (remaining <= 0){ clearInterval(iv); cdEl.textContent=''; btn.classList.remove('firing'); }
+    else { cdEl.textContent = remaining + 's'; }
+  }, 250);
+}
+
+
+function toggleFn(n, btn){
+  if (btn.classList.contains('firing') || btn.classList.contains('cooldown')) return;
+  btn.classList.add('firing');
+
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', withClientId('./action?type=' + n));
+  xhr.timeout = 3000;
+
+  xhr.onload = function(){
+    btn.classList.remove('firing');
+    var isOn = (xhr.responseText.indexOf(':ON') !== -1);
+    relayOn[n] = isOn;
+    setToggleVisual(btn, isOn);
+  };
+  xhr.onerror = xhr.ontimeout = function(){ btn.classList.remove('firing'); };
+  xhr.send();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RELAY STATES SYNC
+   ═══════════════════════════════════════════════════════════════ */
+function syncRelayStates(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET','./getstates');
+  /* FIX #2: timeout + onerror — chiamata al window.load: senza timeout
+   * la XHR restava appesa indefinitamente se il robot non rispondeva. */
+  xhr.timeout = 3000;
+  xhr.onerror = xhr.ontimeout = function(){};
+  xhr.onload = function(){
+    try{
+      var s = JSON.parse(xhr.responseText);
+      // Solo LIGHTS (f3) è un toggle da sincronizzare.
+      // FIRE_IR (f4) è ora un impulso, non serve sync.
+      var key = 'f3';
+      if (s[key] !== undefined){
+        relayOn[3] = s[key];
+        var btn = document.querySelector('.fn-btn[data-fn="3"]');
+        if (btn) setToggleVisual(btn, s[key]);
+      }
+    }catch(e){}
+  };
+  xhr.send();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PULL-TO-REFRESH BLOCK
+   ═══════════════════════════════════════════════════════════════ */
+(function blockPullToRefresh(){
+  var startY = 0;
+  var scrollable = null;
+
+  function findScrollable(el){
+    while (el && el !== document.body){
+      if (el.classList && el.classList.contains('allow-touch')) return el;
+      var cs = window.getComputedStyle(el);
+      var oy = cs.overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  document.addEventListener('touchstart', function(e){
+    if (!e.touches || e.touches.length === 0) return;
+    startY = e.touches[0].clientY;
+    scrollable = findScrollable(e.target);
+  }, {passive:true, capture:true});
+
+  document.addEventListener('touchmove', function(e){
+    if (!e.touches || e.touches.length === 0) return;
+    var dy = e.touches[0].clientY - startY;
+
+    if (scrollable){
+      var atTop = scrollable.scrollTop <= 0;
+      var atBottom = (scrollable.scrollTop + scrollable.clientHeight) >= (scrollable.scrollHeight - 1);
+      /* Blocca il pull-to-refresh anche dentro overlay scrollabili quando si tira verso il basso dal top. */
+      if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
+      return;
+    }
+
+    e.preventDefault();
+  }, {passive:false, capture:true});
+})();
+
+/* ═══════════════════════════════════════════════════════════════
+   SYS MENU
+   ═══════════════════════════════════════════════════════════════ */
+var sysMenu       = document.getElementById('sys-menu');
+var sysBtn        = document.getElementById('sys-btn');
+var renameOvl     = document.getElementById('rename-overlay');
+var renameInput   = document.getElementById('rename-input');
+var renameStatus  = document.getElementById('rename-status');
+var renameCurrent = document.getElementById('rename-current');
+var menuVname     = document.getElementById('menu-vname');
+var sysMenuOpen   = false;
+var currentVehicleName = 'ECOBOT-3';
+
+(function fetchName(attempt){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET','./getname');
+  xhr.timeout = 2000;
+  xhr.onload = function(){
+    try{
+      var d = JSON.parse(xhr.responseText);
+      if (d.name){
+        currentVehicleName = d.name;
+        menuVname.textContent = renameCurrent.textContent = d.name;
+        document.querySelector('.logo').textContent = '\u2b21 ' + d.name;
+      }
+    }catch(e){}
+  };
+  /* FIX #12: retry fino a 3 volte se l'ESP è ancora in boot durante il
+   * primo fetch — senza questo il nome e il logo restano "ECOBOT-3" anche
+   * dopo un rename, finché l'utente non ricarica manualmente la pagina. */
+  xhr.onerror = xhr.ontimeout = function(){
+    if ((attempt || 0) < 3){
+      setTimeout(function(){ fetchName((attempt || 0) + 1); }, 1500);
+    }
+  };
+  xhr.send();
+})(0);
+
+function closeSysMenu(){
+  sysMenuOpen = false;
+  sysMenu.classList.remove('visible');
+  sysBtn.classList.remove('open');
+}
+function toggleSysMenu(e){
+  if (e) e.stopPropagation();
+  sysMenuOpen = !sysMenuOpen;
+  sysMenu.classList.toggle('visible', sysMenuOpen);
+  sysBtn.classList.toggle('open', sysMenuOpen);
+}
+document.addEventListener('touchstart', function(e){
+  if (!sysMenuOpen) return;
+  if (!sysMenu.contains(e.target) && !sysBtn.contains(e.target)){
+    sysMenuOpen = false;
+    sysMenu.classList.remove('visible');
+    sysBtn.classList.remove('open');
+  }
+},{passive:true});
+
+function openRename(){
+  sysMenuOpen = false; sysMenu.classList.remove('visible'); sysBtn.classList.remove('open');
+  renameInput.value = currentVehicleName;
+  renameStatus.textContent = '';
+  lockEditorFields(renameOvl, 850);
+  renameOvl.classList.add('visible');
+  updateVisualViewportVars();
+  setTimeout(function(){
+    updateVisualViewportVars();
+  }, 200);
+}
+function closeRename(){
+  blurActiveEditor();
+  renameOvl.classList.remove('visible');
+  parkEditorFields(renameOvl);
+  updateVisualViewportVars();
+}
+function saveRename(){
+  var newName = renameInput.value.trim().replace(/[^\x20-\x7E]/g,'');
+  if (!newName){ renameStatus.textContent = '\u26a0 NOME NON VALIDO'; return; }
+  if (newName.length > 32) newName = newName.substring(0, 32);
+  blurActiveEditor();
+
+  renameStatus.textContent = '\u23f3 SALVATAGGIO...';
+  document.getElementById('rbtn-save').disabled = true;
+
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET','./rename?name=' + encodeURIComponent(newName));
+  xhr.timeout = 3000;
+
+  xhr.onload = function(){
+    if (xhr.status === 200){
+      currentVehicleName = newName;
+      menuVname.textContent = renameCurrent.textContent = newName;
+      document.querySelector('.logo').textContent = '\u2b21 ' + newName;
+      renameStatus.textContent = '\u2714 SALVATO \xb7 RICONNETTI A: ' + newName;
+      setTimeout(closeRename, 2200);
+    } else {
+      renameStatus.textContent = '\u2717 ERRORE ' + xhr.status;
+      document.getElementById('rbtn-save').disabled = false;
+    }
+  };
+  xhr.onerror = xhr.ontimeout = function(){
+    currentVehicleName = newName;
+    menuVname.textContent = renameCurrent.textContent = newName;
+    document.querySelector('.logo').textContent = '\u2b21 ' + newName;
+    renameStatus.textContent = '\u2714 APPLICATO \xb7 RICONNETTI A: ' + newName;
+    setTimeout(closeRename, 2200);
+  };
+  xhr.send();
+}
+renameInput.addEventListener('keydown', function(e){
+  if (e.key === 'Enter')  saveRename();
+  if (e.key === 'Escape') closeRename();
+});
+function doReboot(){
+  sysMenuOpen = false; sysMenu.classList.remove('visible'); sysBtn.classList.remove('open');
+  document.getElementById('reboot-item').querySelector('.item-text').textContent = 'Reboot in corso...';
+  var xhr = new XMLHttpRequest(); xhr.open('GET','./reboot'); xhr.send();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DRIVE SETTINGS
+   ═══════════════════════════════════════════════════════════════ */
+var driveOvl    = document.getElementById('drive-overlay');
+var driveStatus = document.getElementById('drive-status');
+var dsFields = {
+  pwmMin:      document.getElementById('ds-pwmMin'),
+  deadZone:    document.getElementById('ds-deadZone'),
+  expo:        document.getElementById('ds-expo'),
+  turnMix:     document.getElementById('ds-turnMix'),
+  spinBand:    document.getElementById('ds-spinBand'),
+  slewRate:    document.getElementById('ds-slewRate'),
+  brakeZero:   document.getElementById('ds-brakeZero'),
+  invertRight: document.getElementById('ds-invertRight'),
+  invertLeft:  document.getElementById('ds-invertLeft'),
+  invertSteering: document.getElementById('ds-invertSteering'),
+  wifiChannel: document.getElementById('ds-wifiChannel')
+};
+
+/* Valori di default (devono coincidere con motor_drive.h DEF_*) */
+var DS_DEFAULTS = { pwmMin:35, deadZone:8, expo:1.8, turnMix:0.85, spinBand:0.0, slewRate:1100, brakeZero:8, invertLeft:false, invertRight:false, invertSteering:false, wifiChannel:6 };
+
+function openDriveSettings(){
+  sysMenuOpen = false; sysMenu.classList.remove('visible'); sysBtn.classList.remove('open');
+  driveStatus.textContent = '';
+  document.getElementById('ds-save').disabled = false;
+  lockEditorFields(driveOvl, 850);
+  /* Carica i valori correnti dal firmware */
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET','./getdrive');
+  xhr.timeout = 3000;
+  xhr.onload = function(){
+    try{
+      var d = JSON.parse(xhr.responseText);
+      dsFields.pwmMin.value    = d.pwmMin;
+      dsFields.deadZone.value  = d.deadZone;
+      dsFields.expo.value      = d.expo;
+      dsFields.turnMix.value   = d.turnMix;
+      dsFields.spinBand.value  = d.spinBand;
+      dsFields.slewRate.value  = (d.slewRate  !== undefined) ? d.slewRate  : DS_DEFAULTS.slewRate;
+      dsFields.brakeZero.value = (d.brakeZero !== undefined) ? d.brakeZero : DS_DEFAULTS.brakeZero;
+      dsFields.invertLeft.checked     = (d.invertLeft !== undefined) ? !!d.invertLeft : DS_DEFAULTS.invertLeft;
+      dsFields.invertRight.checked    = (d.invertRight !== undefined) ? !!d.invertRight : DS_DEFAULTS.invertRight;
+      dsFields.invertSteering.checked = (d.invertSteering !== undefined) ? !!d.invertSteering : DS_DEFAULTS.invertSteering;
+      dsFields.wifiChannel.value = (d.wifiChannel !== undefined) ? d.wifiChannel : DS_DEFAULTS.wifiChannel;
+
+      /* Aggiorna anche le variabili JS locali */
+      PWM_MIN_MOVE = d.pwmMin;
+      DEAD_ZONE    = d.deadZone;
+      EXPO_CURVE   = d.expo;
+      TURN_MIX     = d.turnMix;
+      SPIN_BAND    = d.spinBand;
+      INVERT_MOTOR_LEFT  = dsFields.invertLeft.checked;
+      INVERT_MOTOR_RIGHT = dsFields.invertRight.checked;
+      INVERT_STEERING    = dsFields.invertSteering.checked;
+    }catch(e){
+      driveStatus.textContent = '\u26a0 ERRORE LETTURA';
+    }
+  };
+  xhr.onerror = xhr.ontimeout = function(){
+    /* Popola con i valori JS locali correnti */
+    dsFields.pwmMin.value    = PWM_MIN_MOVE;
+    dsFields.deadZone.value  = DEAD_ZONE;
+    dsFields.expo.value      = EXPO_CURVE;
+    dsFields.turnMix.value   = TURN_MIX;
+    dsFields.spinBand.value  = SPIN_BAND;
+    dsFields.slewRate.value  = DS_DEFAULTS.slewRate;
+    dsFields.brakeZero.value = DS_DEFAULTS.brakeZero;
+    dsFields.invertLeft.checked = INVERT_MOTOR_LEFT;
+    dsFields.invertRight.checked = INVERT_MOTOR_RIGHT;
+    dsFields.invertSteering.checked = INVERT_STEERING;
+    dsFields.wifiChannel.value = DS_DEFAULTS.wifiChannel;
+    driveStatus.textContent = '\u26a0 OFFLINE \xb7 valori locali';
+  };
+  xhr.send();
+  driveOvl.classList.add('visible');
+  updateVisualViewportVars();
+}
+
+function closeDriveSettings(){
+  blurActiveEditor();
+  driveOvl.classList.remove('visible');
+  parkEditorFields(driveOvl);
+  updateVisualViewportVars();
+}
+
+function driveDefaults(){
+  dsFields.pwmMin.value    = DS_DEFAULTS.pwmMin;
+  dsFields.deadZone.value  = DS_DEFAULTS.deadZone;
+  dsFields.expo.value      = DS_DEFAULTS.expo;
+  dsFields.turnMix.value   = DS_DEFAULTS.turnMix;
+  dsFields.spinBand.value  = DS_DEFAULTS.spinBand;
+  dsFields.slewRate.value  = DS_DEFAULTS.slewRate;
+  dsFields.brakeZero.value = DS_DEFAULTS.brakeZero;
+  dsFields.invertLeft.checked = DS_DEFAULTS.invertLeft;
+  dsFields.invertRight.checked = DS_DEFAULTS.invertRight;
+  dsFields.invertSteering.checked = DS_DEFAULTS.invertSteering;
+  dsFields.wifiChannel.value = DS_DEFAULTS.wifiChannel;
+  driveStatus.textContent = '\u21ba DEFAULT RIPRISTINATI \xb7 premi SALVA';
+}
+
+function saveDriveSettings(){
+  var pwmMin    = parseInt(dsFields.pwmMin.value, 10);
+  var deadZone  = parseInt(dsFields.deadZone.value, 10);
+  var expo      = parseFloat(dsFields.expo.value);
+  var turnMix   = parseFloat(dsFields.turnMix.value);
+  var spinBand  = parseFloat(dsFields.spinBand.value);
+  var slewRate  = parseInt(dsFields.slewRate.value, 10);
+  var brakeZero = parseInt(dsFields.brakeZero.value, 10);
+  var invertLeft = !!dsFields.invertLeft.checked;
+  var invertRight = !!dsFields.invertRight.checked;
+  var invertSteering = !!dsFields.invertSteering.checked;
+  var wifiChannel = parseInt(dsFields.wifiChannel.value, 10);
+
+  /* Validazione */
+  if (isNaN(pwmMin)    || pwmMin < 0    || pwmMin > 200)   { driveStatus.textContent = '\u26a0 PWM MIN: 0\u2013200'; return; }
+  if (isNaN(deadZone)  || deadZone < 0  || deadZone > 50)  { driveStatus.textContent = '\u26a0 DEAD ZONE: 0\u201350'; return; }
+  if (isNaN(expo)      || expo < 0.5    || expo > 3.0)     { driveStatus.textContent = '\u26a0 EXPO: 0.5\u20133.0'; return; }
+  if (isNaN(turnMix)   || turnMix < 0.1 || turnMix > 1.0)  { driveStatus.textContent = '\u26a0 TURN MIX: 0.1\u20131.0'; return; }
+  if (isNaN(spinBand)  || spinBand < 0  || spinBand > 0.5) { driveStatus.textContent = '\u26a0 SPIN BAND: 0.0\u20130.5'; return; }
+  if (isNaN(slewRate)  || slewRate < 600 || slewRate > 3000) { driveStatus.textContent = '\u26a0 SLEW RATE: 600\u20133000'; return; }
+  if (isNaN(brakeZero) || brakeZero < 0 || brakeZero > 50) { driveStatus.textContent = '\u26a0 BRAKE ZERO: 0\u201350'; return; }
+  if (isNaN(wifiChannel) || wifiChannel < 1 || wifiChannel > 13) { driveStatus.textContent = '\u26a0 WIFI CH: 1\u201313'; return; }
+  blurActiveEditor();
+
+  driveStatus.textContent = '\u23f3 SALVATAGGIO...';
+  document.getElementById('ds-save').disabled = true;
+
+  var url = './savedrive?pwmMin=' + pwmMin
+    + '&deadZone=' + deadZone
+    + '&expo=' + expo.toFixed(2)
+    + '&turnMix=' + turnMix.toFixed(2)
+    + '&spinBand=' + spinBand.toFixed(2)
+    + '&slewRate=' + slewRate
+    + '&brakeZero=' + brakeZero
+    + '&invertLeft=' + (invertLeft ? 1 : 0)
+    + '&invertRight=' + (invertRight ? 1 : 0)
+    + '&invertSteering=' + (invertSteering ? 1 : 0)
+    + '&wifiChannel=' + wifiChannel;
+
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', url);
+  xhr.timeout = 3000;
+  xhr.onload = function(){
+    if (xhr.status === 200){
+      PWM_MIN_MOVE = pwmMin;
+      DEAD_ZONE    = deadZone;
+      EXPO_CURVE   = expo;
+      TURN_MIX     = turnMix;
+      SPIN_BAND    = spinBand;
+      INVERT_MOTOR_LEFT  = invertLeft;
+      INVERT_MOTOR_RIGHT = invertRight;
+      INVERT_STEERING    = invertSteering;
+      /* Se il canale è cambiato, l'AP si è riavviato — l'utente deve riconnettersi */
+      if (xhr.responseText.indexOf('CH_CHANGED') !== -1) {
+        driveStatus.textContent = '\u2714 SALVATO \xb7 RICONNETTI AL WIFI';
+        driveStatus.style.color = '#ffee00';
+        document.getElementById('ds-save').disabled = false;
+      } else {
+        driveStatus.textContent = '\u2714 SALVATO';
+        driveStatus.style.color = '';
+        document.getElementById('ds-save').disabled = false;
+        setTimeout(closeDriveSettings, 1200);
+      }
+    } else {
+      driveStatus.textContent = '\u2717 ERRORE ' + xhr.status;
+      document.getElementById('ds-save').disabled = false;
+    }
+  };
+  xhr.onerror = xhr.ontimeout = function(){
+    driveStatus.textContent = '\u2717 TIMEOUT';
+    document.getElementById('ds-save').disabled = false;
+  };
+  xhr.send();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   USER GUIDE
+   ═══════════════════════════════════════════════════════════════ */
+var uguideOvl = document.getElementById('uguide-overlay');
+
+function openUserGuide(){
+  // Chiudi eventuali overlay aperti
+  sysMenuOpen = false;
+  sysMenu.classList.remove('visible');
+  sysBtn.classList.remove('open');
+  uguideOvl.classList.add('visible');
+  var box = document.getElementById('uguide-box');
+  if (box) box.scrollTop = 0;
+}
+function closeUserGuide(){
+  uguideOvl.classList.remove('visible');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DRIVE GUIDE
+   ═══════════════════════════════════════════════════════════════ */
+var guideOvl = document.getElementById('guide-overlay');
+
+function openDriveGuide(){
+  guideOvl.classList.add('visible');
+  var box = document.getElementById('guide-box');
+  if (box) box.scrollTop = 0;
+}
+function closeDriveGuide(){
+  guideOvl.classList.remove('visible');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PWA
+   ═══════════════════════════════════════════════════════════════ */
+(function initPWA(){
+  /* roundRect polyfill: usa arcTo per compatibilità con Android/WebView vecchi */
+  function rrect(k, x, y, w, h, r){
+    k.beginPath();
+    k.moveTo(x+r, y);
+    k.lineTo(x+w-r, y);   k.arcTo(x+w, y,   x+w, y+r,   r);
+    k.lineTo(x+w, y+h-r); k.arcTo(x+w, y+h, x+w-r, y+h, r);
+    k.lineTo(x+r, y+h);   k.arcTo(x,   y+h, x,   y+h-r, r);
+    k.lineTo(x,   y+r);   k.arcTo(x,   y,   x+r, y,     r);
+    k.closePath();
+  }
+  function buildIcon(size){
+    var c = document.createElement('canvas'); c.width=c.height=size;
+    var k = c.getContext('2d');
+    var s = size/100;
+    k.fillStyle='#060a0f'; rrect(k,0,0,size,size,size*0.18); k.fill();
+    function rr(x,y,w,h,r){
+      rrect(k,x,y,w,h,r);
+      k.fillStyle='#0a2018'; k.fill();
+      k.strokeStyle='#00ff88'; k.lineWidth=2*s; k.stroke();
+    }
+    rr(25*s,38*s,50*s,38*s,6*s);
+    rr(32*s,14*s,36*s,28*s,5*s);
+    k.beginPath(); k.moveTo(50*s,14*s); k.lineTo(50*s,6*s);
+    k.strokeStyle='#00ff88'; k.lineWidth=2*s; k.lineCap='round'; k.stroke();
+    k.beginPath(); k.arc(50*s,4*s,3*s,0,Math.PI*2); k.fillStyle='#00cc66'; k.fill();
+    [[41,27],[59,27]].forEach(function(e){
+      k.beginPath(); k.arc(e[0]*s,e[1]*s,5*s,0,Math.PI*2); k.fillStyle='#060a0f'; k.fill();
+      k.strokeStyle='#00ff88'; k.lineWidth=1.5*s; k.stroke();
+      k.beginPath(); k.arc(e[0]*s,e[1]*s,2.5*s,0,Math.PI*2); k.fillStyle='#00ff88'; k.fill();
+    });
+    k.fillStyle='#00cc66'; rrect(k,37*s,35*s,26*s,3*s,1.5*s); k.fill();
+    [[29,76],[71,76]].forEach(function(e){
+      k.beginPath(); k.ellipse(e[0]*s,e[1]*s,7*s,5*s,0,0,Math.PI*2);
+      k.fillStyle='#061008'; k.fill(); k.strokeStyle='#00ff88'; k.lineWidth=1.5*s; k.stroke();
+    });
+    return c.toDataURL('image/png');
+  }
+  var icon192 = buildIcon(192);
+  var icon512 = buildIcon(512);
+  var manifest = {
+    name:'ECOBOT-3', short_name:'ECOBOT-3',
+    description:'ECOBOT-3 Cyber Command Unit',
+    start_url:'/', display:'fullscreen',
+    background_color:'#060a0f', theme_color:'#060a0f',
+    icons:[
+      {src:icon192, sizes:'192x192', type:'image/png', purpose:'any maskable'},
+      {src:icon512, sizes:'512x512', type:'image/png', purpose:'any maskable'}
+    ]
+  };
+  var mb = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  document.getElementById('pwa-manifest').href = URL.createObjectURL(mb);
+  document.getElementById('pwa-apple-icon').href = icon192;
+
+  if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+    navigator.serviceWorker.getRegistrations().then(function(regs){
+      regs.forEach(function(r){ r.unregister(); });
+    });
+  }
+})();
+
+/* ── AVVIO ── */
+/* Timeout di sicurezza: rimuove lo splash comunque dopo 5s anche se
+ * window.load non scatta (es. trasferimento chunked incompleto su WiFi
+ * debole). Garantisce che l'utente non resti mai bloccato allo splash. */
+(function(){
+  var _splashTimer = setTimeout(function(){
+    var s = document.getElementById('pwa-splash');
+    if (s && !s.classList.contains('hidden')){
+      s.classList.add('hidden');
+      setTimeout(function(){ if(s.parentNode) s.remove(); }, 550);
+    }
+  }, 5000);
+  window._splashSafetyTimer = _splashTimer;
+})();
+
+window.addEventListener('load', function(){
+  syncRelayStates();
+  syncDriveSettings();
+  setTimeout(function(){
+    var s = document.getElementById('pwa-splash');
+    if (s){ s.classList.add('hidden'); setTimeout(function(){ s.remove(); }, 550); }
+    if (typeof OPEN_AUTO_GUIDE !== 'undefined' && OPEN_AUTO_GUIDE) {
+      setTimeout(function(){ openUserGuide(); }, 600);
+    }
+  }, 1800);
+});
+
+/* Sincronizza i parametri drive JS con il firmware all'avvio */
+function syncDriveSettings(){
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET','./getdrive');
+  xhr.timeout = 3000;
+  xhr.onload = function(){
+    try{
+      var d = JSON.parse(xhr.responseText);
+      PWM_MIN_MOVE = d.pwmMin;
+      DEAD_ZONE    = d.deadZone;
+      EXPO_CURVE   = d.expo;
+      TURN_MIX     = d.turnMix;
+      SPIN_BAND    = d.spinBand;
+      INVERT_MOTOR_LEFT  = (d.invertLeft !== undefined) ? !!d.invertLeft : false;
+      INVERT_MOTOR_RIGHT = (d.invertRight !== undefined) ? !!d.invertRight : false;
+      INVERT_STEERING    = (d.invertSteering !== undefined) ? !!d.invertSteering : false;
+    }catch(e){}
+  };
+  xhr.send();
+}
+
+/* Forza reload se la pagina viene ripresa dalla cache del browser
+   (back/forward cache, tab riaperta) — garantisce stato pulito */
+window.addEventListener('pageshow', function(e){
+  if (e.persisted){
+    window.location.reload();
+    return;
+  }
+  refreshControlSession();
+});
+
+function refreshControlSession(){
+  if (document.hidden) return;
+  consecutiveErrors = 0;
+  backoffUntil = 0;
+  safetyStopAttempts = 0;
+  lockLocked = false;
+  lastLockCheck = 0;
+  setOfflineMode(false);
+  refreshLinkStatus();
+  if (typeof syncDriveSettings === 'function') syncDriveSettings();
+  if (typeof syncRelayStates === 'function') syncRelayStates();
+}
+
+window.addEventListener('online', function(){
+  refreshControlSession();
+});
+
+window.addEventListener('focus', function(){
+  refreshControlSession();
+});
+
+/* FIX #8: cleanup offlineSafetyTimer al pagehide — senza questo il
+ * setInterval continua a girare fino alla GC del tab dopo un normale unload. */
+window.addEventListener('pagehide', function(){
+  if (offlineSafetyTimer){ clearInterval(offlineSafetyTimer); offlineSafetyTimer = null; }
+});
+
+/* STOP immediato quando il browser perde il focus (notifica, switch app,
+   schermo spento). Su mobile i timer JS vengono rallentati/congelati dal
+   browser → il keepalive non arriva → il watchdog ferma i motori dopo 1.5s.
+   Meglio mandare STOP subito + azzerare il joystick localmente.            */
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden && joyPressed){
+    touchId = null;
+    onUp(); /* azzera joystick + invia stop */
+  }
+});
+
+/* Stessa cosa per blur (copre casi non catturati da visibilitychange) */
+window.addEventListener('blur', function(){
+  if (joyPressed){
+    touchId = null;
+    onUp();
+  }
+});
+</script>
+</body>
+</html>
