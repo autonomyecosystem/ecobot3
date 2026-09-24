@@ -1,6 +1,6 @@
-cmake_minimum_required(VERSION 3.16.0)
-
-set(PYTHON_DEPS_CHECKED 1)
-set(EXTRA_COMPONENT_DIRS src)
+cmake_minimum_required(VERSION 3.16)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-project(ECOBOT_3_IDF)
+if(NOT ECOBOT_BOARD)
+    set(ECOBOT_BOARD "d1mini_mx1919")
+endif()
+project(ecobot3_${ECOBOT_BOARD})

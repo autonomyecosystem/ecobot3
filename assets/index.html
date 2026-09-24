@@ -1253,6 +1253,7 @@ body.keyboard-open #drive-box{
 </div>
 
 <script src="./virtualjoystick.js"></script>
+<script src="./control.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    JOYSTICK CANVAS CUSTOM + INVIO COMANDI (NO SINGHIOZZO)
@@ -1286,36 +1287,7 @@ var joyRX = 0, joyRY = 0; /* semiassi utili: usa tutta la finestra del controllo
 /* UI refs */
 var coordsEl  = document.getElementById('coords');
 
-var CLIENT_ID = (function(){
-  var key = 'ecobot_client_id';
-  function makeId(){
-    var n = 0;
-    try{
-      if (window.crypto && window.crypto.getRandomValues){
-        var a = new Uint32Array(1);
-        window.crypto.getRandomValues(a);
-        n = a[0] >>> 0;
-      }
-    }catch(e){}
-    if (!n) n = (Math.floor(Math.random() * 0xFFFFFFFF) >>> 0);
-    if (!n) n = 1;
-    return ('00000000' + n.toString(16)).slice(-8);
-  }
-  try{
-    var id = localStorage.getItem(key);
-    if (!/^[0-9a-f]{8}$/i.test(id || '')){
-      id = makeId();
-      localStorage.setItem(key, id);
-    }
-    return id.toLowerCase();
-  }catch(e){
-    return makeId();
-  }
-})();
-
-function withClientId(url){
-  return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'cid=' + encodeURIComponent(CLIENT_ID);
-}
+function withClientId(url){ return robot.url(url); }
 
 /* iOS keyboard fix: usa la VisualViewport reale per non lasciare gli overlay
  * sotto la tastiera software. Safari mantiene il layout viewport alto anche
@@ -1438,337 +1410,42 @@ function blurActiveEditor(){
   });
 })();
 
-/* ─────────────────────────────────────────────
-   HTTP SEND — NO ABORT, STOP HA PRIORITÀ ASSOLUTA
-   ─────────────────────────────────────────────
-   Regole:
-   1. Una sola XHR in volo alla volta (joyXhrBusy).
-   2. Se occupata, il valore va in `pending` (sovrascrivibile).
-   3. Quando la XHR termina (onload/onerror/ontimeout), se c'è un
-      pending lo invia subito.
-   4. Lo STOP (0,0) ha priorità: se stopRequested=true il pending
-      viene forzato a 0,0 e nessun comando di movimento lo sovrascrive.
-   5. MAI abort() — evita la cascata di NS_BINDING_ABORTED.
-   6. Safety stop (#9): visibilitychange e blur ritentano lo stop
-      fino a MAX_SAFETY_STOP_ATTEMPTS volte se la XHR fallisce.
-   7. Offline banner (#10): dopo OFFLINE_THRESHOLD errori consecutivi
-      mostra il banner rosso e invia stop periodici di sicurezza.
-   ───────────────────────────────────────────── */
-var prevX = 0, prevY = 0;
-var joyXhrBusy   = false;
-var pending      = null;   /* {x, y} oppure null */
-var stopRequested = false; /* true = il prossimo invio DEVE essere 0,0 */
-
-/* Sequence number monotono: mandato su ogni comando di movimento.
- * Il firmware scarta i comandi con seq <= lastJsSeq → nessun comando
- * "vecchio" rimasto nel TCP backlog viene mai applicato ai motori.
- * Gli STOP non portano seq — bypassano sempre il filtro server-side. */
-var seqNum       = 0;
-
-/* ACK / qualità collegamento: il firmware risponde con ACK;seq=...;ms=...
- * La guida viene bloccata se gli ACK diventano troppo vecchi o lenti. */
-var lastAckTime       = 0;
-var lastAckRtt        = 0;
-var lastAckSeq        = 0;
-var ACK_STALE_MS      = 2000;
-/* FIX connessione Android: il log reale mostrava Vcc ~2997 mV e captive probe
- * durante l'uso; timeout/ACK troppo aggressivi mettevano la UI in offline anche
- * con ESP vivo e comandi ricevuti. Manteniamo il blocco guida sui veri ritardi,
- * ma diamo piu' margine al WebView/captive stack Android. */
-var LATENCY_CUTOFF_MS = 900;
-var linkStatusEl      = document.getElementById('link-status');
-
-var lastSentTime = 0;
-/* FIX #11: KEEPALIVE_MS aumentato da 300 a 700 ms.
- * Con WebView Android/captive e alimentazione borderline il vecchio ritmo
- * generava XHR timeout/backoff anche se il robot continuava a rispondere.
- * 700 ms resta entro la finestra di rampa lato firmware, mentre riduce la
- * pressione sul server HTTP ESP8266. Lo sterzo resta event-driven su `changed`. */
-var KEEPALIVE_MS = 700;
-var IDLE_HEARTBEAT_MS = 1200;
-var LOOP_MS      = 100;
-
-var consecutiveErrors = 0;
-var backoffUntil      = 0;
-
-/* FIX #10: banner offline */
-var OFFLINE_THRESHOLD = 25;   /* errori consecutivi prima di mostrare il banner */
-var offlineMode       = false;
-var offlineSafetyTimer = null;
-
-/* FIX #9: safety stop su visibilitychange/blur */
-var MAX_SAFETY_STOP_ATTEMPTS = 3;
-var safetyStopAttempts = 0;
-
-/* Flag: l'ESP ha confermato lo stop corrente */
-var stopConfirmed = true;
-
-function setLinkStatus(state, label){
-  var dot = document.getElementById('status-dot');
-  var color = 'var(--grn)';
-  if (state === 'warn') color = '#ffee00';
-  if (state === 'bad' || state === 'off' || state === 'lock' || state === 'estop') color = '#ff2244';
-  if (dot) dot.style.background = color;
-  if (linkStatusEl){
-    linkStatusEl.textContent = label;
-    linkStatusEl.style.color = color;
-  }
+/* Shared session protocol: the UI retains drawing/controls, transport is in control.js. */
+var prevX=0,prevY=0,joyXhrBusy=false,stopRequested=false,stopConfirmed=true;
+var lastSentTime=0,lastLockCheck=0,lastAckTime=0,lastAckRtt=0;
+var KEEPALIVE_MS=300,IDLE_HEARTBEAT_MS=1200,LOOP_MS=100,LOCK_INTERVAL_MS=4000;
+var MAX_SAFETY_STOP_ATTEMPTS=1,safetyStopAttempts=0,consecutiveErrors=0,backoffUntil=0;
+var offlineMode=false,offlineSafetyTimer=null,lockLocked=false;
+var linkStatusEl=document.getElementById('link-status');
+function setLinkStatus(state,label){
+  if(linkStatusEl){linkStatusEl.textContent=label;linkStatusEl.style.color=state==='ok'?'#00ff88':'#ff2244';}
 }
-
-function parseAckPayload(text){
-  var out = {state:(text || '').split(';')[0] || 'OK'};
-  (text || '').split(';').forEach(function(part){
-    var i = part.indexOf('=');
-    if (i > 0) out[part.slice(0,i)] = part.slice(i+1);
-  });
-  return out;
-}
-
 function refreshLinkStatus(){
-  if (offlineMode){ setLinkStatus('off', 'LINK: OFFLINE'); return; }
-  if (lockLocked){ setLinkStatus('lock', 'LINK: LOCKED'); return; }
-  if (lastAckTime === 0){ setLinkStatus('warn', 'LINK: WAIT ACK'); return; }
-  var age = Date.now() - lastAckTime;
-  if (age > ACK_STALE_MS){ setLinkStatus('bad', 'LINK: ACK ' + age + 'ms'); return; }
-  if (lastAckRtt > LATENCY_CUTOFF_MS){ setLinkStatus('warn', 'LINK: RTT ' + lastAckRtt + 'ms'); return; }
-  setLinkStatus('ok', 'LINK: ' + lastAckRtt + 'ms');
+  if(!robot.sid || (lastAckTime && Date.now()-lastAckTime>2000))setLinkStatus('bad',lockLocked?'LINK: OCCUPATO':'LINK: DISCONNESSO');
+  else setLinkStatus('ok','LINK: '+lastAckRtt+'ms');
 }
-
-function shouldBlockDriveForLatency(){
-  if (offlineMode || lockLocked) return true;
-  if (lastAckTime === 0) return false; /* primo comando: consenti aggancio */
-  var age = Date.now() - lastAckTime;
-  /* ACK vecchio da inattivita': il prossimo comando serve proprio a rinnovarlo. */
-  return (age <= ACK_STALE_MS && lastAckRtt > LATENCY_CUTOFF_MS);
-}
-
-function noteAck(xhr, sentSeq, startedAt, isStop){
-  var now = Date.now();         /* fix #8: unico timestamp per RTT e lastAckTime */
-  var rtt = now - startedAt;
-  var ack = parseAckPayload(xhr.responseText || '');
-  lastAckTime = now;
-  lastAckRtt  = rtt;
-  if (ack.seq) lastAckSeq = parseInt(ack.seq, 10) || sentSeq || 0;
-  if (ack.state === 'ESTOP'){
-    setLinkStatus('estop', 'LINK: E-STOP');
-    return ack;
-  }
-  if (ack.state === 'OLD'){
-    setLinkStatus('warn', 'LINK: OLD SEQ');
-    return ack;
+function setOfflineMode(value){offlineMode=value;}
+var robot=new RobotControl(function(state,rtt){
+  joyXhrBusy=robot.busy;lastAckRtt=rtt||0;
+  lockLocked=state==='LOCKED';
+  if(state==='READY' || state==='ACK' || state==='STOP'){
+    lastAckTime=Date.now();offlineMode=false;if(state==='STOP')stopConfirmed=true;
+  }else{
+    offlineMode=true;joyPressed=false;joyReleased=true;joyDX=joyDY=0;touchId=null;
+    setLinkStatus('bad',state==='ESTOP'?'LINK: ARRESTO':'LINK: '+state);
   }
   refreshLinkStatus();
-  return ack;
+});
+function doLockCheck(){if(!document.hidden)robot.claim();}
+function sendJoyData(x,y){
+  if(document.hidden)return;
+  lastSentTime=Date.now();robot.move(x,y);joyXhrBusy=robot.busy;
 }
-
-/* ── Banner offline (#10) ── */
-var offlineBanner = (function(){
-  var el = document.getElementById('offline-banner');
-  if (!el){
-    el = document.createElement('div');
-    el.id = 'offline-banner';
-    var hud = document.getElementById('hud');
-    if (hud) hud.insertBefore(el, hud.children[1] || null);
-    else document.body.appendChild(el);
-  }
-  el.textContent = 'CONNESSIONE PERSA - TENTATIVO DI RICONNESSIONE';
-  return el;
-})();
-
-function setOfflineMode(isOffline){
-  if (isOffline === offlineMode) return;
-  offlineMode = isOffline;
-  offlineBanner.classList.toggle('visible', isOffline);
-  var hud = document.getElementById('hud');
-  if (hud) hud.classList.toggle('offline-alert-on', isOffline);
-  refreshLinkStatus();
-  if (isOffline){
-    /* Invia stop periodici finché non si riconnette */
-    if (!offlineSafetyTimer){
-      offlineSafetyTimer = setInterval(function(){
-        if (!offlineMode){ clearInterval(offlineSafetyTimer); offlineSafetyTimer = null; return; }
-        sendJoyData(0, 0, true);
-      }, 500);
-    }
-  } else {
-    consecutiveErrors = 0;
-    backoffUntil = 0;
-    if (offlineSafetyTimer){ clearInterval(offlineSafetyTimer); offlineSafetyTimer = null; }
-  }
+function safetyStop(){
+  joyPressed=false;joyReleased=true;joyDX=joyDY=0;touchId=null;
+  robot.halt();joyXhrBusy=false;stopConfirmed=true;refreshLinkStatus();
 }
-
-/* FIX #7: il lock keepalive non usa più un setInterval separato che
- * competeva col canale joystick sul TCP stack dell'ESP a singolo core.
- * Heartbeat STOP esplicito via /jsData.html?x=0&y=0 quando il joystick e' fermo.
- * Mantiene fresco l'ACK senza muovere i motori. Una XHR /lock dedicata
- * resta separata e viene inviata solo quando il joystick è fermo. */
-var LOCK_INTERVAL_MS = 4000;
-var lockLocked    = false; /* true se un altro client ha il lock */
-var lastLockCheck = 0;
-
-function doLockCheck(){
-  var xhr = new XMLHttpRequest();
-  xhr.open('GET', withClientId('./lock'), true);
-  xhr.timeout = 1500;
-  xhr.onload = function(){
-    if (xhr.status === 423){
-      lockLocked = true;
-      coordsEl.textContent = '\u26a0 LOCKED';
-      coordsEl.style.color = '#ff2244';
-      refreshLinkStatus();
-    } else {
-      /* FIX #3: usa il flag JS lockLocked invece di confrontare la stringa
-       * di colore normalizzata dal browser — antipattern fragile. */
-      if (lockLocked){ coordsEl.style.color = ''; }
-      lockLocked = false;
-      refreshLinkStatus();
-    }
-  };
-  xhr.onerror = xhr.ontimeout = function(){};
-  xhr.send();
-}
-
-function sendNow(nx, ny){
-  var isStop = (nx === 0 && ny === 0);
-
-  /* Se un altro client ha il lock, non inviare comandi di movimento */
-  if (lockLocked && !isStop) {
-    joyXhrBusy = false;
-    return;
-  }
-
-  if (!isStop && shouldBlockDriveForLatency()) {
-    /* fix #9: mantieni il comando come pending invece di scartarlo —
-     * appena il link migliora, drainPending lo invierà al prossimo tick. */
-    pending = { x: nx, y: ny };
-    coordsEl.textContent = '⚠ LINK LENTO';
-    refreshLinkStatus();
-    joyXhrBusy = false;
-    setTimeout(drainPending, 100);
-    return;
-  }
-
-  if (Date.now() < backoffUntil){
-    joyXhrBusy = false;
-    /* FIX #8: se stopRequested è true durante il backoff, assicura che
-     * pending contenga lo stop — così drainPending lo invia non appena
-     * il backoff scade, senza perdere il comando di arresto. */
-    if (stopRequested || isStop) {
-      pending = {x:0, y:0};
-    } else {
-      pending = {x:nx, y:ny};
-    }
-    if (pending || stopRequested){
-      setTimeout(drainPending, 50);
-    }
-    return;
-  }
-
-  joyXhrBusy   = true;
-  var startedAt = Date.now();
-  lastSentTime = startedAt;
-  if (isStop) stopRequested = false; /* lo stiamo inviando ora */
-
-  var url = './jsData.html?x=' + nx + '&y=' + ny;
-  var sentSeq = 0;
-  if (!isStop) {
-    /* Seq 1..65535: evita 0, riservato a stop/nessun seq.
-     * Il firmware usa confronto circolare uint16_t. */
-    seqNum = (seqNum % 65535) + 1;
-    sentSeq = seqNum;
-    url += '&seq=' + sentSeq; /* seq solo sui movimenti; stop bypassa il filtro lato server */
-  }
-  url = withClientId(url);
-
-  var xhr = new XMLHttpRequest();
-  xhr.open('GET', url, true);
-  /* Android/captive WebView puo' bloccare per >600ms durante i connectivity
-   * check. Il watchdog firmware ferma comunque i motori: qui evitiamo falsi
-   * offline della UI mentre il link e' ancora recuperabile. */
-  xhr.timeout = 1200;
-
-  xhr.onload = function(){
-    joyXhrBusy = false;
-    if (xhr.status === 423) {
-      var denied = parseAckPayload(xhr.responseText || 'LOCKED');
-      if (denied.state === 'ESTOP') {
-        coordsEl.textContent = '⛔ E-STOP';
-        setLinkStatus('estop', 'LINK: E-STOP');
-      } else {
-        lockLocked = true;
-        coordsEl.textContent = '\u26a0 LOCKED';
-        coordsEl.style.color = '#ff2244';
-        refreshLinkStatus();
-      }
-      return;
-    }
-    noteAck(xhr, sentSeq, startedAt, isStop);
-    consecutiveErrors = 0;
-    backoffUntil = 0;
-    /* FIX #10: torna online se eravamo in modalità offline */
-    setOfflineMode(false);
-    if (isStop) stopConfirmed = true;
-    drainPending();
-  };
-
-  xhr.onerror = xhr.ontimeout = function(){
-    joyXhrBusy = false;
-    consecutiveErrors++;
-    /* FIX #10: dopo OFFLINE_THRESHOLD errori consecutivi attiva il banner */
-    if (consecutiveErrors >= OFFLINE_THRESHOLD) setOfflineMode(true);
-    refreshLinkStatus();
-    var delay = Math.min(100 * Math.pow(2, consecutiveErrors - 1), 800);
-    backoffUntil = Date.now() + delay;
-    /* FIX #8: garantisce che lo stop venga accodato anche in caso di errore */
-    if (stopRequested) pending = {x:0, y:0};
-    if (pending || stopRequested){
-      setTimeout(drainPending, delay + 10);
-    }
-  };
-
-  xhr.send();
-}
-
-/* Svuota il pending: se c'è uno stop richiesto, manda quello */
-function drainPending(){
-  if (joyXhrBusy) return;
-  if (stopRequested){
-    pending = null;
-    stopConfirmed = false;
-    sendNow(0, 0);
-  } else if (pending){
-    var p = pending; pending = null;
-    sendNow(p.x, p.y);
-  }
-}
-
-function sendJoyData(nx, ny, forceStopHeartbeat){
-  var isStop = (nx === 0 && ny === 0);
-
-  /* Stop già confermato: non rimandare */
-  if (isStop && stopConfirmed && !stopRequested && !forceStopHeartbeat) return;
-
-  if (isStop){
-    /* Lo stop ha priorità assoluta: sovrascrive qualsiasi pending */
-    stopRequested = true;
-    stopConfirmed = false;
-    pending = null;
-    if (!joyXhrBusy){
-      sendNow(0, 0);
-    }
-    /* Se occupata, drainPending invierà lo stop appena la XHR termina */
-    return;
-  }
-
-  /* Comando di movimento: solo se non c'è uno stop in attesa */
-  if (stopRequested) return;
-
-  if (!joyXhrBusy){
-    sendNow(nx, ny);
-  } else {
-    pending = { x:nx, y:ny };
-  }
-}
+robot.claim();
 
 /* ── Calcolo dimensioni canvas ── */
 function resizeCanvas(){
@@ -2339,7 +2016,7 @@ function makeTapHandler(el, fn){
   document.querySelectorAll('[data-action="rename"]').forEach(function(el){ makeTapHandler(el, function(){ openRename(); }); });
   document.querySelectorAll('[data-action="drivesettings"]').forEach(function(el){ makeTapHandler(el, function(){ openDriveSettings(); }); });
   document.querySelectorAll('[data-action="reboot"]').forEach(function(el){ makeTapHandler(el, function(){ doReboot(); }); });
-  document.querySelectorAll('[data-action="update"]').forEach(function(el){ makeTapHandler(el, function(){ closeSysMenu(); window.location.href = '/update'; }); });
+  document.querySelectorAll('[data-action="update"]').forEach(function(el){ makeTapHandler(el, function(){ closeSysMenu(); safetyStop(); window.location.href = '/update'; }); });
   document.querySelectorAll('[data-action="rename-cancel"]').forEach(function(el){ makeTapHandler(el, function(){ closeRename(); }); });
   document.querySelectorAll('[data-action="rename-save"]').forEach(function(el){ makeTapHandler(el, function(){ saveRename(); }); });
   document.querySelectorAll('[data-action="uguide-close"]').forEach(function(el){ makeTapHandler(el, function(){ closeUserGuide(); }); });
@@ -2581,7 +2258,7 @@ function saveRename(){
   document.getElementById('rbtn-save').disabled = true;
 
   var xhr = new XMLHttpRequest();
-  xhr.open('GET','./rename?name=' + encodeURIComponent(newName));
+  xhr.open('GET',withClientId('./rename?name=' + encodeURIComponent(newName)));
   xhr.timeout = 3000;
 
   xhr.onload = function(){
@@ -2612,7 +2289,7 @@ renameInput.addEventListener('keydown', function(e){
 function doReboot(){
   sysMenuOpen = false; sysMenu.classList.remove('visible'); sysBtn.classList.remove('open');
   document.getElementById('reboot-item').querySelector('.item-text').textContent = 'Reboot in corso...';
-  var xhr = new XMLHttpRequest(); xhr.open('GET','./reboot'); xhr.send();
+  var xhr = new XMLHttpRequest(); xhr.open('GET',withClientId('./reboot')); xhr.send();
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -2756,7 +2433,7 @@ function saveDriveSettings(){
     + '&wifiChannel=' + wifiChannel;
 
   var xhr = new XMLHttpRequest();
-  xhr.open('GET', url);
+  xhr.open('GET', withClientId(url));
   xhr.timeout = 3000;
   xhr.onload = function(){
     if (xhr.status === 200){
@@ -2972,24 +2649,9 @@ window.addEventListener('pagehide', function(){
   if (offlineSafetyTimer){ clearInterval(offlineSafetyTimer); offlineSafetyTimer = null; }
 });
 
-/* STOP immediato quando il browser perde il focus (notifica, switch app,
-   schermo spento). Su mobile i timer JS vengono rallentati/congelati dal
-   browser → il keepalive non arriva → il watchdog ferma i motori dopo 1.5s.
-   Meglio mandare STOP subito + azzerare il joystick localmente.            */
-document.addEventListener('visibilitychange', function(){
-  if (document.hidden && joyPressed){
-    touchId = null;
-    onUp(); /* azzera joystick + invia stop */
-  }
-});
-
-/* Stessa cosa per blur (copre casi non catturati da visibilitychange) */
-window.addEventListener('blur', function(){
-  if (joyPressed){
-    touchId = null;
-    onUp();
-  }
-});
+document.addEventListener('visibilitychange',function(){if(document.hidden)safetyStop();else refreshControlSession();});
+window.addEventListener('blur',safetyStop);
+window.addEventListener('pagehide',safetyStop);
 </script>
 </body>
 </html>

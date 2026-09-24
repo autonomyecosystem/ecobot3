@@ -1,0 +1,11 @@
+setuptools==68.2.2
+click==7.1.2
+pyserial==3.5
+future==0.18.3
+cryptography==41.0.7
+cffi==1.16.0
+pycparser==2.21
+pyparsing==2.3.1
+pyelftools==0.29
+cmake==3.22.6
+ninja==1.11.1.3

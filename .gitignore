@@ -11,3 +11,14 @@ __pycache__/
 *.pyc
 .env
 .env.*
+.tools/
+build/
+sdkconfig
+sdkconfig.old
+android/.gradle/
+android/**/build/
+android/local.properties
+android/signing.properties
+*.jks
+*.keystore
+*.p12

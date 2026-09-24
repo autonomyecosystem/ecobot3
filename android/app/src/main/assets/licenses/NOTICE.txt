@@ -1,0 +1,4 @@
+ECOBOT-3 includes ESP8266_RTOS_SDK v3.4 (Espressif Systems), FreeRTOS (Amazon), lwIP, wpa_supplicant and mbedTLS.
+AndroidX/Compose (Android Open Source Project), Kotlin and kotlinx.coroutines (JetBrains and contributors) use Apache-2.0.
+USB driver and RAM stub notices and MIT texts are in assets/usb/.
+See the source repository THIRD_PARTY.md for versions and source links.

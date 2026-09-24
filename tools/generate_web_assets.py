@@ -8,22 +8,9 @@ from pathlib import Path
 SOURCES = {
     'html_page': ('index.html', 'Pagina di controllo principale'),
     'vjoystick_js': ('virtualjoystick.js', 'VirtualJoystick library'),
+    'control_js': ('control.js', 'Session protocol client'),
+    'update_page': ('update.html', 'OTA upload'),
 }
-
-
-def read_ino_defines(src: Path):
-    defines = {}
-    for ino in sorted(src.glob('*.ino')):
-        for line in ino.read_text(encoding='utf-8', errors='replace').splitlines():
-            stripped = line.strip()
-            m = re.match(r'^#define\s+(\w+)', stripped)
-            if m:
-                defines[m.group(1)] = True
-            m = re.match(r'^//\s*#define\s+(\w+)', stripped)
-            if m:
-                defines.setdefault(m.group(1), False)
-        break
-    return defines
 
 
 def inject_flags(html: str, defines: dict) -> str:
@@ -56,14 +43,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', default='assets')
     ap.add_argument('--out', default='main/web_assets.h')
+    ap.add_argument('--auto-guide', default='')
     args = ap.parse_args()
     src = Path(args.src).resolve()
     out = Path(args.out).resolve()
-    defines = read_ino_defines(src)
+    defines = {'OPEN_AUTO_GUIDE': args.auto_guide.lower() in ('1', 'y', 'true')}
     pieces = ['#pragma once', '#include <stddef.h>', '#include <stdint.h>', '']
     for var, (filename, comment) in SOURCES.items():
         raw = (src / filename).read_bytes()
-        if filename.endswith('.html'):
+        if filename == 'index.html':
             text = raw.decode('utf-8')
             raw = inject_flags(text, defines).encode('utf-8')
         gz = gzip.compress(raw, mtime=0)

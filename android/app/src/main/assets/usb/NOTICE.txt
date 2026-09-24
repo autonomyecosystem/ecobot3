@@ -1,0 +1,12 @@
+ESP8266 RAM flasher stub, Espressif esp-flasher-stub v1.2.1.
+Source and build instructions: https://github.com/espressif/esp-flasher-stub/tree/v1.2.1
+Binary: https://github.com/espressif/esp-flasher-stub/releases/download/v1.2.1/esp8266.json
+SHA-256: 9ce821527ecb67224bf19cf78bef45a4de5b5f03ac08f100daf8de32499972e3
+Distributed under the accompanying MIT license (upstream Apache-2.0 OR MIT).
+
+USB drivers: usb-serial-for-android 3.10.0, Mike Wakerly / Kai Morich et al.
+https://github.com/mik3y/usb-serial-for-android/tree/v3.10.0
+MIT license; see LICENSE-usb-serial-MIT.txt.
+
+The Android serial workflow was informed by the user's DiylogicInstaller.
+ECOBOT uses its own ESP8266 protocol implementation and offline installation bundle.

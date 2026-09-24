@@ -1,0 +1,1 @@
+Prima versione ECOBOT-3: installazione firmware ESP8266 tramite USB OTG, guida e torretta nella stessa schermata senza scorrimento, STOP, azioni, parametri e aggiornamento firmware sulla rete Wi-Fi locale del robot.

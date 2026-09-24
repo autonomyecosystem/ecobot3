@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECOBOT-3 • Aggiornamento</title>
+<style>body{background:#060a0f;color:#c8f9e2;font:17px system-ui;max-width:650px;margin:40px auto;padding:20px}h1,a{color:#00ff88}button,input{font:inherit;margin:16px 0;padding:14px;max-width:100%;box-sizing:border-box}button{background:#00ff88;border:0;border-radius:8px}progress{width:100%}</style></head>
+<body><h1>Aggiornamento firmware</h1><p>Seleziona il file .bin per la scheda del robot. Durante l’aggiornamento i controlli sono disabilitati. Mantieni acceso il robot.</p>
+<p id="board">Connessione…</p><input type="file" id="file" accept=".bin,application/octet-stream"><br>
+<button id="upload" disabled>Aggiorna</button><progress id="progress" value="0" max="100"></progress><p id="status" role="status"></p><a href="/">Torna ai controlli</a>
+<script src="/control.js"></script><script>
+var info, busy=false, button=document.getElementById('upload'), statusEl=document.getElementById('status');
+var robot=new RobotControl(function(state){ if(!busy) statusEl.textContent=state==='READY'?'Robot pronto':state==='LOCKED'?'Controllo occupato. Chiudi l’altra app o pagina e riprova.':'Connessione non disponibile'; button.disabled=!robot.sid || busy; });
+fetch('/getinfo').then(function(r){return r.json();}).then(function(data){info=data;document.getElementById('board').textContent='Scheda: '+data.board+' • Massimo '+data.otaMaxBytes+' byte';robot.claim();}).catch(function(){statusEl.textContent='Robot non raggiungibile';});
+setInterval(function(){if(!busy && !document.hidden)robot.claim();},3000);
+button.onclick=async function(){
+  var file=document.getElementById('file').files[0];
+  if(!file || file.size<32 || file.size>info.otaMaxBytes){statusEl.textContent='Seleziona un firmware di dimensione valida';return;}
+  if(new Uint8Array(await file.slice(0,1).arrayBuffer())[0]!==0xe9){statusEl.textContent='Il file non è un’immagine ESP8266';return;}
+  if(!confirm('Aggiornare il robot '+info.board+' con '+file.name+'?'))return;
+  busy=true;button.disabled=true;
+  robot.request('/otaon',function(code){
+    if(code!==200){busy=false;statusEl.textContent='Impossibile iniziare: ricollega il robot';return;}
+    var xhr=new XMLHttpRequest();xhr.open('POST',robot.url('/update'));xhr.timeout=120000;xhr.setRequestHeader('Content-Type','application/octet-stream');
+    xhr.upload.onprogress=function(e){if(e.lengthComputable)document.getElementById('progress').value=100*e.loaded/e.total;};
+    xhr.onload=function(){busy=false;robot.sid='';statusEl.textContent=xhr.status===200?'Aggiornamento completato. Attendi il riavvio e ricollega il Wi-Fi.':'Aggiornamento rifiutato: '+xhr.responseText;};
+    xhr.onerror=xhr.ontimeout=function(){busy=false;robot.sid='';statusEl.textContent='Collegamento interrotto. Ricollega il robot e verifica la versione prima di riprovare.';};
+    xhr.send(file);
+  });
+};
+window.addEventListener('pagehide',function(){if(!busy)robot.halt();});
+</script></body></html>

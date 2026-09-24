@@ -4,9 +4,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <limits.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 #include "driver/gpio.h"
 #include "driver/pwm.h"
 #include "esp_event_loop.h"
@@ -22,6 +25,13 @@
 
 #include "app_config.h"
 #include "drive.h"
+#include "control.h"
+#include "query.h"
+#include "dns.h"
+#include "pulse.h"
+#include "driver/hw_timer.h"
+#include "esp8266/gpio_struct.h"
+#include "esp8266/timer_struct.h"
 #include "web_assets.h"
 
 #if __has_include("rom/ets_sys.h")
@@ -56,7 +66,6 @@ static const uint32_t pwm_pins[] = {5, 4, 0, 2};
 
 static const int SERVO_PAN_PIN = 14;
 static const int SERVO_TILT_PIN = 12;
-static const int RELAY_CANNON = 13;
 static const int BUZZER_SIREN = 15;
 
 #if !CONFIG_ECOBOT_DEBUG_SERIAL
@@ -69,7 +78,10 @@ static const int relay_count = 2;
 #endif
 
 static httpd_handle_t web_server;
-static nvs_handle_t nvs_cfg;
+static nvs_handle nvs_cfg;
+static SemaphoreHandle_t state_mutex;
+/* Owned exclusively by the HTTP task. Release before any socket I/O. */
+static bool http_state_locked;
 
 static drive_cfg_t drive_cfg = {
     .pwm_min_move = DEF_PWM_MIN_MOVE,
@@ -93,19 +105,23 @@ static uint32_t relay_timer[4];
 static bool siren_active, siren_silent;
 static uint32_t siren_start_ms, siren_last_update_ms, buzzer_freq;
 static uint8_t siren_mode;
+static pulse_t pulse;
+static volatile uint32_t pulse_pan = 1472, pulse_tilt = 1472, pulse_half;
+static volatile bool pulse_enabled = true;
 
 static int pan_angle = 90, tilt_angle = 90;
 static bool motors_running;
 static int last_joy_x, last_joy_y;
 static uint32_t last_js_cmd_ms, last_motor_apply_ms;
-static uint16_t last_js_seq;
-static bool last_js_seq_valid, emergency_stop_latched;
+static bool emergency_stop_latched;
 static slew_state_t slew_l = {0, true, 0}, slew_r = {0, true, 0};
 
-static bool lock_active;
-static uint32_t lock_last_seen_ms, lock_client_ip, lock_client_id;
+static control_t control;
+static uint32_t session_serial;
 static bool pending_ap_restart, pending_reboot, ota_enabled;
 static uint32_t ap_restart_at_ms, reboot_at_ms, ota_enabled_at_ms;
+static bool ota_busy;
+static uint32_t ota_cid, ota_sid;
 
 static const char *const prefix_names[] = {
     "Topolino", "Minni", "Paperino", "Paperina", "Pippo", "Pluto", "Orazio", "Clarabella",
@@ -118,24 +134,12 @@ static uint32_t now_ms(void) {
     return (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS);
 }
 
-static void delay_us(uint32_t us) {
-#if __has_include("rom/ets_sys.h")
-    ets_delay_us(us);
-#else
-    vTaskDelay(pdMS_TO_TICKS((us / 1000U) + 1U));
-#endif
-}
-
 static int clamp_int(int v, int lo, int hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
 static float clamp_float(float v, float lo, float hi) {
     return v < lo ? lo : (v > hi ? hi : v);
-}
-
-static long map_long(long x, long in_min, long in_max, long out_min, long out_max) {
-    return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
 }
 
 static size_t copy_str(char *dst, const char *src, size_t size) {
@@ -174,8 +178,10 @@ static uint32_t crc32_calc(const uint8_t *data, size_t len) {
 static void verify_web_content(void) {
     bool html_ok = crc32_calc(html_page, html_page_SIZE) == html_page_CRC;
     bool js_ok = crc32_calc(vjoystick_js, vjoystick_js_SIZE) == vjoystick_js_CRC;
-    web_content_ok = html_ok && js_ok;
-    printf("[%s] web content html=%s js=%s\n", LOG_TAG, html_ok ? "OK" : "FAIL", js_ok ? "OK" : "FAIL");
+    bool control_ok = crc32_calc(control_js, control_js_SIZE) == control_js_CRC;
+    bool update_ok = crc32_calc(update_page, update_page_SIZE) == update_page_CRC;
+    web_content_ok = html_ok && js_ok && control_ok && update_ok;
+    if (CONFIG_ECOBOT_DEBUG_SERIAL) printf("[%s] web content html=%s js=%s\n", LOG_TAG, html_ok ? "OK" : "FAIL", js_ok ? "OK" : "FAIL");
 }
 
 static int pwm_channel_for_pin(int pin) {
@@ -191,7 +197,6 @@ static void pwm_pin_write(int pin, int pwm) {
     if (ch >= 0) {
         uint32_t duty = ((uint32_t)pwm * MOTOR_PWM_PERIOD_US) / 255U;
         pwm_set_duty(ch, duty);
-        pwm_start();
     } else if (pin >= 0) {
         gpio_set_level((gpio_num_t)pin, pwm > 0);
     }
@@ -209,8 +214,8 @@ static void apply_motors(motor_out_t m) {
 #if BOARD_L293D
     pwm_pin_write(PWM_LEFT, m.pwm_l);
     pwm_pin_write(PWM_RIGHT, m.pwm_r);
-    gpio_set_level((gpio_num_t)DIR_LEFT, m.dir_l ? 1 : 0);
-    gpio_set_level((gpio_num_t)DIR_RIGHT, m.dir_r ? 0 : 1);
+    if (m.pwm_l) gpio_set_level((gpio_num_t)DIR_LEFT, m.dir_l ? 1 : 0);
+    if (m.pwm_r) gpio_set_level((gpio_num_t)DIR_RIGHT, m.dir_r ? 0 : 1);
 #elif BOARD_D1MINI
     if (m.dir_l) { pwm_pin_write(PWM_LEFT, m.pwm_l); pwm_pin_write(DIR_LEFT, 0); }
     else { pwm_pin_write(DIR_LEFT, m.pwm_l); pwm_pin_write(PWM_LEFT, 0); }
@@ -224,6 +229,7 @@ static void apply_motors(motor_out_t m) {
     else if (m.dir_r) { pwm_pin_write(MX_RIGHT_INA, m.pwm_r); pwm_pin_write(MX_RIGHT_INB, 0); }
     else { pwm_pin_write(MX_RIGHT_INA, 0); pwm_pin_write(MX_RIGHT_INB, m.pwm_r); }
 #endif
+    pwm_start(); /* Commit both bridge inputs together, including direction changes. */
 }
 
 static void slew_reset(void) {
@@ -256,8 +262,23 @@ static void drive_from_joystick(int raw_x, int raw_y) {
     apply_motors((motor_out_t){(int)slew_l.current, (int)slew_r.current, slew_l.dir, slew_r.dir});
 }
 
-static bool seq_newer(uint16_t seq, uint16_t last) {
-    return (int16_t)(seq - last) > 0;
+static void stop_drive(void) {
+    stop_motors();
+    motors_running = false;
+    last_joy_x = last_joy_y = 0;
+}
+
+static void end_control(void) {
+    stop_drive();
+    control_end(&control);
+    if (!ota_busy) ota_enabled = false;
+}
+
+static void http_unlock(void) {
+    if (http_state_locked) {
+        http_state_locked = false;
+        xSemaphoreGive(state_mutex);
+    }
 }
 
 static void build_default_prefix(const uint8_t mac[6]) {
@@ -289,7 +310,8 @@ static void storage_load(void) {
     }
     drive_blob_t b;
     len = sizeof(b);
-    if (nvs_get_blob(nvs_cfg, "drive", &b, &len) == ESP_OK && len == sizeof(b)) {
+    if (nvs_get_blob(nvs_cfg, "drive", &b, &len) == ESP_OK && len == sizeof(b) &&
+        isfinite(b.expo) && isfinite(b.turn_mix) && isfinite(b.spin_band)) {
         drive_cfg.pwm_min_move = clamp_int(b.pwm_min, 0, 200);
         drive_cfg.dead_zone = clamp_int(b.dead_zone, 0, 50);
         drive_cfg.expo_curve = clamp_float(b.expo, 0.5f, 3.0f);
@@ -304,28 +326,29 @@ static void storage_load(void) {
     }
 }
 
-static void storage_save_name(void) {
-    nvs_set_str(nvs_cfg, "name", vehicle_name);
-    nvs_commit(nvs_cfg);
+static esp_err_t storage_save_name(const char *name) {
+    esp_err_t result = nvs_set_str(nvs_cfg, "name", name);
+    return result == ESP_OK ? nvs_commit(nvs_cfg) : result;
 }
 
-static void storage_save_drive(void) {
+static esp_err_t storage_save_drive(const drive_cfg_t *cfg, int channel) {
     drive_blob_t b = {
-        .pwm_min = drive_cfg.pwm_min_move,
-        .dead_zone = drive_cfg.dead_zone,
-        .slew_rate = drive_cfg.slew_rate,
-        .brake_zero = drive_cfg.brake_zero,
-        .wifi_ch = wifi_channel,
-        .expo = drive_cfg.expo_curve,
-        .turn_mix = drive_cfg.turn_mix,
-        .spin_band = drive_cfg.spin_band,
-        .flags = (drive_cfg.invert_left ? 1 : 0) | (drive_cfg.invert_right ? 2 : 0) | (drive_cfg.invert_steering ? 4 : 0),
+        .pwm_min = cfg->pwm_min_move,
+        .dead_zone = cfg->dead_zone,
+        .slew_rate = cfg->slew_rate,
+        .brake_zero = cfg->brake_zero,
+        .wifi_ch = channel,
+        .expo = cfg->expo_curve,
+        .turn_mix = cfg->turn_mix,
+        .spin_band = cfg->spin_band,
+        .flags = (cfg->invert_left ? 1 : 0) | (cfg->invert_right ? 2 : 0) | (cfg->invert_steering ? 4 : 0),
     };
-    nvs_set_blob(nvs_cfg, "drive", &b, sizeof(b));
-    nvs_commit(nvs_cfg);
+    esp_err_t result = nvs_set_blob(nvs_cfg, "drive", &b, sizeof(b));
+    return result == ESP_OK ? nvs_commit(nvs_cfg) : result;
 }
 
 static void http_send(httpd_req_t *req, int status, const char *type, const char *body) {
+    http_unlock();
     char st[32];
     const char *reason = "OK";
     if (status == 204) reason = "No Content";
@@ -333,6 +356,9 @@ static void http_send(httpd_req_t *req, int status, const char *type, const char
     else if (status == 400) reason = "Bad Request";
     else if (status == 403) reason = "Forbidden";
     else if (status == 404) reason = "Not Found";
+    else if (status == 409) reason = "Conflict";
+    else if (status == 413) reason = "Payload Too Large";
+    else if (status == 415) reason = "Unsupported Media Type";
     else if (status == 423) reason = "Locked";
     else if (status == 500) reason = "Internal Server Error";
     else if (status == 503) reason = "Service Unavailable";
@@ -340,7 +366,7 @@ static void http_send(httpd_req_t *req, int status, const char *type, const char
     httpd_resp_set_status(req, st);
     httpd_resp_set_type(req, type ? type : "text/plain");
     httpd_resp_set_hdr(req, "Connection", "close");
-    httpd_resp_send(req, body ? body : "", body ? HTTPD_RESP_USE_STRLEN : 0);
+    httpd_resp_send(req, body ? body : "", body ? strlen(body) : 0);
 }
 
 static void no_cache(httpd_req_t *req) {
@@ -350,12 +376,12 @@ static void no_cache(httpd_req_t *req) {
 
 static int qstr(httpd_req_t *req, const char *key, char *out, size_t out_len) {
     size_t len = httpd_req_get_url_query_len(req) + 1;
-    if (len <= 1) return 0;
-    char *buf = malloc(len);
+    if (len <= 1 || len > 1024) return 0;
+    char *buf = malloc(len * 2);
     if (!buf) return 0;
-    int ok = 0;
-    if (httpd_req_get_url_query_str(req, buf, len) == ESP_OK &&
-        httpd_query_key_value(buf, key, out, out_len) == ESP_OK) ok = 1;
+    char *raw = buf + len;
+    int ok = httpd_req_get_url_query_str(req, buf, len) == ESP_OK &&
+        httpd_query_key_value(buf, key, raw, len) == ESP_OK && ecobot_decode(raw, out, out_len);
     free(buf);
     return ok;
 }
@@ -367,7 +393,10 @@ static int qint(httpd_req_t *req, const char *key, int def, bool *present) {
         return def;
     }
     if (present) *present = true;
-    return atoi(b);
+    char *end;
+    errno = 0;
+    long value = strtol(b, &end, 10);
+    return errno || !b[0] || *end || value < INT_MIN || value > INT_MAX ? def : (int)value;
 }
 
 static float qfloat(httpd_req_t *req, const char *key, float def, bool *present) {
@@ -377,60 +406,44 @@ static float qfloat(httpd_req_t *req, const char *key, float def, bool *present)
         return def;
     }
     if (present) *present = true;
-    return strtof(b, NULL);
+    char *end;
+    float value = strtof(b, &end);
+    return b[0] && !*end && isfinite(value) ? value : def;
 }
 
-static uint32_t req_ip(httpd_req_t *req) {
-    int fd = httpd_req_to_sockfd(req);
-    struct sockaddr_in peer;
-    socklen_t len = sizeof(peer);
-    if (fd >= 0 && getpeername(fd, (struct sockaddr *)&peer, &len) == 0) return peer.sin_addr.s_addr;
-    return 0;
-}
-
-static uint32_t req_cid(httpd_req_t *req) {
-    char s[16];
-    if (!qstr(req, "cid", s, sizeof(s))) return 0;
-    return (uint32_t)strtoul(s, NULL, 16);
-}
-
-static int sta_count(void) {
-    wifi_sta_list_t list;
-    return esp_wifi_ap_get_sta_list(&list) == ESP_OK ? list.num : 0;
+static uint32_t req_hex(httpd_req_t *req, const char *key) {
+    char value[10], *end;
+    if (!qstr(req, key, value, sizeof(value)) || !value[0] ||
+        strspn(value, "0123456789abcdefABCDEF") != strlen(value)) return 0;
+    errno = 0;
+    unsigned long n = strtoul(value, &end, 16);
+    return errno || *end || n > UINT32_MAX ? 0 : (uint32_t)n;
 }
 
 static void check_lock_decay(void) {
-    if (lock_active && now_ms() - lock_last_seen_ms > LOCK_TIMEOUT_MS) {
-        lock_active = false;
-        lock_client_ip = lock_client_id = 0;
-    }
-}
-
-static bool lock_match(uint32_t ip, uint32_t cid) {
-    return ip == lock_client_ip || (cid && lock_client_id && cid == lock_client_id);
+    if (!ota_busy && control_expired(&control, now_ms(), LOCK_TIMEOUT_MS)) end_control();
 }
 
 static bool verify_lock(httpd_req_t *req) {
     check_lock_decay();
-    if (!lock_active) return true;
-    uint32_t ip = req_ip(req), cid = req_cid(req);
-    if (lock_match(ip, cid) || sta_count() <= 1) {
-        lock_client_ip = ip;
-        if (cid) lock_client_id = cid;
-        lock_last_seen_ms = now_ms();
-        return true;
+    if (ota_busy || pending_reboot || pending_ap_restart) {
+        http_send(req, 409, "text/plain", "BUSY");
+        return false;
     }
-    http_send(req, 423, "text/plain", "LOCKED");
-    return false;
+    if (!control_owner(&control, req_hex(req, "cid"), req_hex(req, "sid"))) {
+        http_send(req, 423, "text/plain", "LOCKED");
+        return false;
+    }
+    control.seen_ms = now_ms();
+    return true;
 }
 
 static bool control_session_active(void) {
-    return motors_running ||
-           (lock_active && now_ms() - lock_last_seen_ms <= LOCK_TIMEOUT_MS) ||
-           (last_js_cmd_ms && now_ms() - last_js_cmd_ms <= 30000U);
+    return control.active || motors_running || ota_busy;
 }
 
 static void redirect_launch(httpd_req_t *req) {
+    http_unlock();
     httpd_resp_set_status(req, "302 Found");
     httpd_resp_set_hdr(req, "Location", "http://192.168.4.1/launch");
     no_cache(req);
@@ -438,6 +451,7 @@ static void redirect_launch(httpd_req_t *req) {
 }
 
 static esp_err_t h_html(httpd_req_t *req) {
+    http_unlock();
     if (!web_content_ok) {
         http_send(req, 503, "text/plain", "Web content CRC error - reflash.");
         return ESP_OK;
@@ -458,6 +472,7 @@ static esp_err_t h_html(httpd_req_t *req) {
 }
 
 static esp_err_t h_vjoy(httpd_req_t *req) {
+    http_unlock();
     httpd_resp_set_hdr(req, "Cache-Control", "public, max-age=3600");
     httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
     httpd_resp_set_hdr(req, "Vary", "Accept-Encoding");
@@ -474,49 +489,39 @@ static void ack(char *out, size_t len, const char *state, uint16_t seq, int x, i
 static esp_err_t h_jsdata(httpd_req_t *req) {
     no_cache(req);
     if (!verify_lock(req)) return ESP_OK;
-    int x = qint(req, "x", 0, NULL), y = qint(req, "y", 0, NULL);
-    bool stop = x == 0 && y == 0;
-    char response[96];
-    if (emergency_stop_latched && !stop) {
-        ack(response, sizeof(response), "ESTOP", 0, 0, 0);
-        http_send(req, 423, "text/plain", response);
+    if (ota_enabled) { http_send(req, 409, "text/plain", "OTA_ARMED"); return ESP_OK; }
+    int x = qint(req, "x", INT_MIN, NULL), y = qint(req, "y", INT_MIN, NULL);
+    int seq = qint(req, "seq", 0, NULL);
+    if (x < -100 || x > 100 || y < -100 || y > 100 || seq < 1 || seq > 65535) {
+        http_send(req, 400, "text/plain", "INVALID");
         return ESP_OK;
     }
-    if (stop) {
-        last_js_seq = 0;
-        last_js_seq_valid = false;
+    bool stop = x == 0 && y == 0;
+    char response[96];
+    /* Even a duplicated STOP stops; it never moves the sequence barrier backwards. */
+    if (stop) stop_drive();
+    bool fresh = control_sequence(&control, (uint16_t)seq);
+    if (emergency_stop_latched && !stop) {
+        ack(response, sizeof(response), "ESTOP", seq, 0, 0);
+        http_send(req, 423, "text/plain", response);
+    } else if (!fresh && !stop) {
+        ack(response, sizeof(response), "OLD", seq, x, y);
+        http_send(req, 409, "text/plain", response);
+    } else {
+        last_joy_x = x; last_joy_y = y;
+        last_js_cmd_ms = now_ms();
+        if (!stop) drive_from_joystick(x, y);
+        motors_running = abs(x) > drive_cfg.dead_zone || abs(y) > drive_cfg.dead_zone;
+        ack(response, sizeof(response), stop ? "STOP" : "ACK", seq, x, y);
+        http_send(req, 200, "text/plain", response);
     }
-    bool has_seq;
-    int raw_seq = qint(req, "seq", 0, &has_seq);
-    uint16_t seq = 0;
-    if (!stop && has_seq) {
-        if (raw_seq <= 0 || raw_seq > 65535) {
-            ack(response, sizeof(response), "OLD", 0, x, y);
-            http_send(req, 200, "text/plain", response);
-            return ESP_OK;
-        }
-        seq = (uint16_t)raw_seq;
-        if (last_js_seq_valid && !seq_newer(seq, last_js_seq)) {
-            ack(response, sizeof(response), "OLD", seq, x, y);
-            http_send(req, 200, "text/plain", response);
-            return ESP_OK;
-        }
-        last_js_seq = seq;
-        last_js_seq_valid = true;
-    }
-    drive_from_joystick(x, y);
-    last_joy_x = x;
-    last_joy_y = y;
-    last_js_cmd_ms = now_ms();
-    motors_running = abs(x) > drive_cfg.dead_zone || abs(y) > drive_cfg.dead_zone;
-    ack(response, sizeof(response), stop ? "STOP" : "ACK", seq, x, y);
-    http_send(req, 200, "text/plain", response);
     return ESP_OK;
 }
 
 static esp_err_t h_servo(httpd_req_t *req) {
     no_cache(req);
     if (!verify_lock(req)) return ESP_OK;
+    if (ota_enabled) { http_send(req, 409, "text/plain", "OTA_ARMED"); return ESP_OK; }
     bool p;
     int v = qint(req, "pan", pan_angle, &p);
     if (p) pan_angle = clamp_int(v, 0, 180);
@@ -544,6 +549,7 @@ static void siren_start(void) {
 static esp_err_t h_action(httpd_req_t *req) {
     no_cache(req);
     if (!verify_lock(req)) return ESP_OK;
+    if (ota_enabled) { http_send(req, 409, "text/plain", "OTA_ARMED"); return ESP_OK; }
     bool present;
     int t = qint(req, "type", 0, &present);
     if (!present) {
@@ -582,46 +588,10 @@ static esp_err_t h_action(httpd_req_t *req) {
     return ESP_OK;
 }
 
+/* Legacy direction endpoints remain, but cannot bypass session/sequence safety. */
 static esp_err_t h_move(httpd_req_t *req) {
-    no_cache(req);
-    if (!verify_lock(req)) return ESP_OK;
-    char d[8];
-    if (!qstr(req, "dir", d, sizeof(d))) {
-        http_send(req, 404, "text/plain", "Move: undefined");
-        return ESP_OK;
-    }
-    if (!strcmp(d, "F")) { drive_from_joystick(0, (int)JOY_RADIUS); http_send(req, 200, "text/plain", "FWD"); }
-    else if (!strcmp(d, "B")) { drive_from_joystick(0, -(int)JOY_RADIUS); http_send(req, 200, "text/plain", "BWD"); }
-    else if (!strcmp(d, "L")) { drive_from_joystick(-(int)JOY_RADIUS, 0); http_send(req, 200, "text/plain", "LFT"); }
-    else if (!strcmp(d, "R")) { drive_from_joystick((int)JOY_RADIUS, 0); http_send(req, 200, "text/plain", "RGT"); }
-    else if (!strcmp(d, "S")) { stop_motors(); http_send(req, 200, "text/plain", "STP"); }
-    else { http_send(req, 404, "text/plain", "Move: undefined"); return ESP_OK; }
-    if (!strcmp(d, "S")) { last_joy_x = last_joy_y = 0; motors_running = false; }
-    else { last_js_cmd_ms = now_ms(); motors_running = true; }
-    return ESP_OK;
-}
-
-static esp_err_t h_movedir(httpd_req_t *req) {
-    no_cache(req);
-    if (!verify_lock(req)) return ESP_OK;
-    const char *dirs[] = {"F", "B", "L", "R", "S"};
-    char val_s[32];
-    const char *d = NULL;
-    for (int i = 0; i < 5; i++) if (qstr(req, dirs[i], val_s, sizeof(val_s))) { d = dirs[i]; break; }
-    if (!d) { http_send(req, 400, "text/plain", "No dir"); return ESP_OK; }
-    if (!strcmp(d, "S")) {
-        stop_motors(); last_joy_x = last_joy_y = 0; motors_running = false;
-        http_send(req, 200, "text/plain", "OK"); return ESP_OK;
-    }
-    int val = atoi(val_s), joy_x = 0, joy_y = 0, jr = (int)JOY_RADIUS;
-    if (!strcmp(d, "F")) joy_y = clamp_int(map_long(abs(val), 4000, 16000, 0, jr), 0, jr);
-    else if (!strcmp(d, "B")) joy_y = -clamp_int(map_long(abs(val), 4000, 16000, 0, jr), 0, jr);
-    else if (!strcmp(d, "R")) joy_x = clamp_int(map_long(abs(val), 2000, 10000, 0, jr), 0, jr);
-    else if (!strcmp(d, "L")) joy_x = -clamp_int(map_long(abs(val), 2000, 10000, 0, jr), 0, jr);
-    drive_from_joystick(joy_x, joy_y);
-    last_joy_x = joy_x; last_joy_y = joy_y; last_js_cmd_ms = now_ms();
-    motors_running = abs(joy_x) > drive_cfg.dead_zone || abs(joy_y) > drive_cfg.dead_zone;
-    http_send(req, 200, "text/plain", "OK");
+    if (qint(req, "S", 0, NULL)) { end_control(); http_send(req, 200, "text/plain", "STOP"); }
+    else http_send(req, 400, "text/plain", "USE_JS_DATA_WITH_SESSION_AND_SEQUENCE");
     return ESP_OK;
 }
 
@@ -632,6 +602,8 @@ static bool ssid_char_ok(char c) {
 
 static esp_err_t h_rename(httpd_req_t *req) {
     no_cache(req);
+    if (!verify_lock(req)) return ESP_OK;
+    stop_drive();
     char n[ECOBOT_MAX_NAME_LEN + 1];
     if (!qstr(req, "name", n, sizeof(n)) || !n[0]) {
         http_send(req, 400, "text/plain", "ERR: name mancante");
@@ -641,28 +613,30 @@ static esp_err_t h_rename(httpd_req_t *req) {
         http_send(req, 400, "text/plain", "ERR: carattere non valido nel nome");
         return ESP_OK;
     }
+    if (storage_save_name(n) != ESP_OK) { http_send(req, 500, "text/plain", "STORAGE_FAILED"); return ESP_OK; }
     copy_str(vehicle_name, n, sizeof(vehicle_name));
     vehicle_name_auto = false;
-    storage_save_name();
     copy_str(ap_ssid, vehicle_name, sizeof(ap_ssid));
     char r[48];
     snprintf(r, sizeof(r), "OK:%s", vehicle_name);
-    http_send(req, 200, "text/plain", r);
     pending_ap_restart = true;
     ap_restart_at_ms = now_ms();
+    http_send(req, 200, "text/plain", r);
     return ESP_OK;
 }
 
 static esp_err_t h_reboot(httpd_req_t *req) {
     no_cache(req);
+    if (!verify_lock(req)) return ESP_OK;
+    stop_drive();
     stop_motors();
     motors_running = false;
     buzzer_freq = 0;
     siren_active = false;
     for (int i = 0; i < relay_count; i++) if (i != 1) relay_set(i, false);
-    http_send(req, 200, "text/plain", "REBOOTING...");
     pending_reboot = true;
     reboot_at_ms = now_ms();
+    http_send(req, 200, "text/plain", "REBOOTING...");
     return ESP_OK;
 }
 
@@ -708,29 +682,35 @@ static esp_err_t h_getdrive(httpd_req_t *req) {
 
 static esp_err_t h_savedrive(httpd_req_t *req) {
     no_cache(req);
-    bool p;
+    if (!verify_lock(req)) return ESP_OK;
+    stop_drive();
     int old_channel = wifi_channel;
-    bool old_inv_l = drive_cfg.invert_left, old_inv_r = drive_cfg.invert_right, old_inv_s = drive_cfg.invert_steering;
-    drive_cfg.pwm_min_move = clamp_int(qint(req, "pwmMin", drive_cfg.pwm_min_move, &p), 0, 200);
-    drive_cfg.dead_zone = clamp_int(qint(req, "deadZone", drive_cfg.dead_zone, &p), 0, 50);
-    drive_cfg.expo_curve = clamp_float(qfloat(req, "expo", drive_cfg.expo_curve, &p), 0.5f, 3.0f);
-    drive_cfg.turn_mix = clamp_float(qfloat(req, "turnMix", drive_cfg.turn_mix, &p), 0.1f, 1.0f);
-    drive_cfg.spin_band = clamp_float(qfloat(req, "spinBand", drive_cfg.spin_band, &p), 0.0f, 0.5f);
-    drive_cfg.slew_rate = clamp_int(qint(req, "slewRate", drive_cfg.slew_rate, &p), 600, 3000);
-    drive_cfg.brake_zero = clamp_int(qint(req, "brakeZero", drive_cfg.brake_zero, &p), 0, 50);
-    wifi_channel = clamp_int(qint(req, "wifiChannel", wifi_channel, &p), 1, 13);
-    drive_cfg.invert_left = qint(req, "invertLeft", drive_cfg.invert_left, &p) != 0;
-    drive_cfg.invert_right = qint(req, "invertRight", drive_cfg.invert_right, &p) != 0;
-    drive_cfg.invert_steering = qint(req, "invertSteering", drive_cfg.invert_steering, &p) != 0;
-    if (drive_cfg.invert_left != old_inv_l || drive_cfg.invert_right != old_inv_r || drive_cfg.invert_steering != old_inv_s) {
-        stop_motors();
-        motors_running = false;
+    drive_cfg_t next = drive_cfg;
+    next.pwm_min_move = qint(req, "pwmMin", -1, NULL);
+    next.dead_zone = qint(req, "deadZone", -1, NULL);
+    next.expo_curve = qfloat(req, "expo", NAN, NULL);
+    next.turn_mix = qfloat(req, "turnMix", NAN, NULL);
+    next.spin_band = qfloat(req, "spinBand", NAN, NULL);
+    next.slew_rate = qint(req, "slewRate", -1, NULL);
+    next.brake_zero = qint(req, "brakeZero", -1, NULL);
+    int channel = qint(req, "wifiChannel", -1, NULL);
+    int inv_l = qint(req, "invertLeft", -1, NULL), inv_r = qint(req, "invertRight", -1, NULL);
+    int inv_s = qint(req, "invertSteering", -1, NULL);
+    if (next.pwm_min_move < 0 || next.pwm_min_move > 200 || next.dead_zone < 0 || next.dead_zone > 50 ||
+        !isfinite(next.expo_curve) || next.expo_curve < .5f || next.expo_curve > 3.f ||
+        !isfinite(next.turn_mix) || next.turn_mix < .1f || next.turn_mix > 1.f ||
+        !isfinite(next.spin_band) || next.spin_band < 0.f || next.spin_band > .5f ||
+        next.slew_rate < 600 || next.slew_rate > 3000 || next.brake_zero < 0 || next.brake_zero > 50 ||
+        channel < 1 || channel > 13 || inv_l < 0 || inv_l > 1 || inv_r < 0 || inv_r > 1 || inv_s < 0 || inv_s > 1) {
+        http_send(req, 400, "text/plain", "INVALID_DRIVE_CONFIG"); return ESP_OK;
     }
-    storage_save_drive();
+    next.invert_left = inv_l; next.invert_right = inv_r; next.invert_steering = inv_s;
+    if (storage_save_drive(&next, channel) != ESP_OK) { http_send(req, 500, "text/plain", "STORAGE_FAILED"); return ESP_OK; }
+    drive_cfg = next; wifi_channel = channel;
     if (wifi_channel != old_channel) {
-        http_send(req, 200, "text/plain", "OK:CH_CHANGED");
         pending_ap_restart = true;
         ap_restart_at_ms = now_ms();
+        http_send(req, 200, "text/plain", "OK:CH_CHANGED");
     } else {
         http_send(req, 200, "text/plain", "OK");
     }
@@ -738,23 +718,56 @@ static esp_err_t h_savedrive(httpd_req_t *req) {
 }
 
 static esp_err_t h_lock(httpd_req_t *req) {
+    no_cache(req);
     check_lock_decay();
-    uint32_t ip = req_ip(req), cid = req_cid(req);
-    if (!lock_active) {
-        lock_active = true; lock_client_ip = ip; lock_client_id = cid; lock_last_seen_ms = now_ms();
-        http_send(req, 200, "text/plain", "OK");
-    } else if (lock_match(ip, cid) || sta_count() <= 1) {
-        lock_client_ip = ip; if (cid) lock_client_id = cid; lock_last_seen_ms = now_ms();
-        http_send(req, 200, "text/plain", "OK");
-    } else {
+    uint32_t cid = req_hex(req, "cid");
+    if (!cid) { http_send(req, 400, "text/plain", "CID_REQUIRED"); return ESP_OK; }
+    if (qint(req, "release", 0, NULL)) {
+        if (!verify_lock(req)) return ESP_OK;
+        end_control();
+        http_send(req, 200, "text/plain", "RELEASED");
+    } else if (ota_busy || pending_reboot || pending_ap_restart) {
+        http_send(req, 409, "text/plain", "BUSY");
+    } else if (control.active && control.cid != cid) {
         http_send(req, 423, "text/plain", "LOCKED");
+    } else {
+        if (!control.active) {
+            stop_drive();
+            if (!++session_serial) ++session_serial;
+            control_begin(&control, cid, session_serial, now_ms());
+        }
+        control.seen_ms = now_ms();
+        char response[96];
+        snprintf(response, sizeof(response), "OK;sid=%08lx;seq=%u;protocol=2",
+                 (unsigned long)control.sid, control.seq);
+        http_send(req, 200, "text/plain", response);
     }
     return ESP_OK;
 }
 
 static esp_err_t h_stop(httpd_req_t *req) {
-    stop_motors(); last_joy_x = last_joy_y = 0; motors_running = false;
-    http_send(req, 200, "text/plain", "Stop");
+    no_cache(req);
+    end_control();
+    http_send(req, 200, "text/plain", "STOP");
+    return ESP_OK;
+}
+
+static esp_err_t h_info(httpd_req_t *req) {
+    const esp_partition_t *part = esp_ota_get_next_update_partition(NULL);
+#if BOARD_L293D
+    const char *board = "esp12e_l293d";
+#elif BOARD_D1MINI
+    const char *board = "d1mini_dual_pwm";
+#else
+    const char *board = "d1mini_mx1919";
+#endif
+    char result[256];
+    snprintf(result, sizeof(result), "{\"protocol\":2,\"board\":\"%s\",\"version\":\"1.0.0\","
+             "\"otaMaxBytes\":%lu,\"watchdogMs\":%u,\"ssid\":\"%s\",\"debugSerial\":%s}",
+             board, (unsigned long)(part ? part->size : 0), MOTOR_WATCHDOG_MS, ap_ssid,
+             CONFIG_ECOBOT_DEBUG_SERIAL ? "true" : "false");
+    no_cache(req);
+    http_send(req, 200, "application/json", result);
     return ESP_OK;
 }
 
@@ -784,72 +797,132 @@ static esp_err_t h_captive_success(httpd_req_t *req) {
     return ESP_OK;
 }
 
+static void stop_outputs(void) {
+    stop_drive();
+    pulse_half = 0;
+    buzzer_freq = 0; siren_active = false; siren_silent = false;
+    for (int i = 0; i < relay_count; ++i) {
+        if (i != 1) relay_set(i, false);
+        relay_state[i] = false; relay_timer[i] = 0;
+    }
+}
+
+static esp_err_t h_update_page(httpd_req_t *req) {
+    http_unlock();
+    no_cache(req);
+    httpd_resp_set_type(req, "text/html; charset=utf-8");
+    httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+    return httpd_resp_send(req, (const char *)update_page, update_page_SIZE);
+}
+
 static esp_err_t h_ota_get(httpd_req_t *req) {
-    ota_enabled = true;
-    ota_enabled_at_ms = now_ms();
-    http_send(req, 200, "text/html",
-              "<form method='POST' action='/update' enctype='application/octet-stream'>"
-              "<input type='file' name='firmware'><button>UPLOAD</button></form>");
+    if (!verify_lock(req)) return ESP_OK;
+    stop_outputs();
+    ota_enabled = true; ota_enabled_at_ms = now_ms();
+    ota_cid = control.cid; ota_sid = control.sid;
+    http_send(req, 200, "text/plain", "OTA_READY");
     return ESP_OK;
 }
 
 static esp_err_t h_ota_post(httpd_req_t *req) {
-    if (!ota_enabled || now_ms() - ota_enabled_at_ms > OTA_ACTIVE_MS) {
-        http_send(req, 403, "text/plain", "OTA disabled. Visit /otaon first.");
-        return ESP_OK;
+    if (!verify_lock(req)) return ESP_OK;
+    if (!ota_enabled || now_ms() - ota_enabled_at_ms > OTA_ACTIVE_MS ||
+        ota_cid != control.cid || ota_sid != control.sid) {
+        http_send(req, 403, "text/plain", "OTA_DISABLED"); return ESP_OK;
     }
     const esp_partition_t *part = esp_ota_get_next_update_partition(NULL);
-    esp_ota_handle_t ota;
-    if (!part || esp_ota_begin(part, OTA_SIZE_UNKNOWN, &ota) != ESP_OK) {
-        http_send(req, 500, "text/plain", "OTA begin failed");
-        return ESP_OK;
+    char type[64];
+    if (httpd_req_get_hdr_value_str(req, "Content-Type", type, sizeof(type)) != ESP_OK ||
+        strcmp(type, "application/octet-stream")) {
+        http_send(req, 415, "text/plain", "OCTET_STREAM_REQUIRED"); return ESP_OK;
     }
+    if (!part || req->content_len < 32 || req->content_len > part->size) {
+        http_send(req, 413, "text/plain", "INVALID_SIZE"); return ESP_OK;
+    }
+    stop_outputs();
+    ota_busy = true; ota_enabled = false;
+    pulse_enabled = false;
+    hw_timer_disarm();
+    GPIO.out_w1tc = PULSE_PAN | PULSE_TILT | PULSE_BUZZ;
+    http_unlock(); /* Flash/network waits must never block the control task. */
+    esp_ota_handle_t ota = 0;
+    bool begun = false, good = true;
     char buf[1024];
-    int remaining = req->content_len;
-    while (remaining > 0) {
-        int r = httpd_req_recv(req, buf, remaining > (int)sizeof(buf) ? sizeof(buf) : remaining);
-        if (r <= 0 || esp_ota_write(ota, buf, r) != ESP_OK) {
-            esp_ota_abort(ota);
-            http_send(req, 500, "text/plain", "OTA write failed");
-            return ESP_OK;
+    size_t remaining = req->content_len;
+    uint32_t started = now_ms();
+    while (remaining && good) {
+        int n = httpd_req_recv(req, buf, remaining > sizeof(buf) ? sizeof(buf) : remaining);
+        if (n <= 0 || now_ms() - started > 120000U) { good = false; break; }
+        if (!begun) {
+            /* esp_ota_end validates the complete ESP8266 image/checksum. */
+            if ((uint8_t)buf[0] != 0xe9 || esp_ota_begin(part, req->content_len, &ota) != ESP_OK) {
+                good = false; break;
+            }
+            begun = true;
         }
-        remaining -= r;
+        if (esp_ota_write(ota, buf, n) != ESP_OK) good = false;
+        remaining -= n;
     }
-    if (esp_ota_end(ota) != ESP_OK || esp_ota_set_boot_partition(part) != ESP_OK) {
-        http_send(req, 500, "text/plain", "OTA finalize failed");
-        return ESP_OK;
-    }
-    http_send(req, 200, "text/plain", "OK: rebooting");
-    pending_reboot = true;
-    reboot_at_ms = now_ms();
+    /* v3.4 has no esp_ota_abort. end frees its handle even when validation fails. */
+    if (begun && esp_ota_end(ota) != ESP_OK) good = false;
+    good = good && begun && !remaining;
+    esp_app_desc_t incoming;
+    if (good && (esp_ota_get_partition_description(part, &incoming) != ESP_OK ||
+        memcmp(incoming.project_name, esp_ota_get_app_description()->project_name,
+               sizeof(incoming.project_name)) != 0)) good = false;
+    if (good && esp_ota_set_boot_partition(part) != ESP_OK) good = false;
+    xSemaphoreTake(state_mutex, portMAX_DELAY);
+    http_state_locked = true;
+    ota_busy = false;
+    pulse = (pulse_t){0};
+    pulse_enabled = true;
+    hw_timer_alarm_us(100, false);
+    end_control();
+    if (good) { pending_reboot = true; reboot_at_ms = now_ms(); }
+    http_send(req, good ? 200 : 400, "text/plain", good ? "OK:REBOOTING" : "OTA_FAILED");
     return ESP_OK;
 }
 
-static esp_err_t h_notfound(httpd_req_t *req) {
-    if (control_session_active()) http_send(req, 204, "text/plain", "");
-    else redirect_launch(req);
-    return ESP_OK;
+static esp_err_t h_control_js(httpd_req_t *req) {
+    http_unlock();
+    no_cache(req);
+    httpd_resp_set_type(req, "application/javascript");
+    httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+    return httpd_resp_send(req, (const char *)control_js, control_js_SIZE);
 }
 
-static void route(const char *uri, httpd_method_t method, esp_err_t (*handler)(httpd_req_t *)) {
-    httpd_uri_t r = {.uri = uri, .method = method, .handler = handler, .user_ctx = NULL};
-    httpd_register_uri_handler(web_server, &r);
+typedef esp_err_t (*handler_t)(httpd_req_t *req);
+static esp_err_t dispatch(httpd_req_t *req) {
+    xSemaphoreTake(state_mutex, portMAX_DELAY);
+    http_state_locked = true;
+    esp_err_t result = ((handler_t)req->user_ctx)(req);
+    http_unlock();
+    return result;
+}
+
+static void route(const char *uri, httpd_method_t method, handler_t handler) {
+    httpd_uri_t r = {.uri = uri, .method = method, .handler = dispatch, .user_ctx = (void *)handler};
+    ESP_ERROR_CHECK(httpd_register_uri_handler(web_server, &r));
 }
 
 static void http_start(void) {
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
     cfg.server_port = ECOBOT_HTTP_PORT;
-    cfg.max_uri_handlers = 32;
-    cfg.uri_match_fn = httpd_uri_match_wildcard;
-    httpd_start(&web_server, &cfg);
+    cfg.max_uri_handlers = 40;
+    cfg.recv_wait_timeout = 2;
+    cfg.send_wait_timeout = 2;
+    cfg.stack_size = 6144;
+    ESP_ERROR_CHECK(httpd_start(&web_server, &cfg));
     route("/", HTTP_GET, h_html);
+    route("/control.js", HTTP_GET, h_control_js);
+    route("/getinfo", HTTP_GET, h_info);
     route("/joystick.html", HTTP_GET, h_html);
     route("/virtualjoystick.js", HTTP_GET, h_vjoy);
     route("/jsData.html", HTTP_GET, h_jsdata);
     route("/servo", HTTP_GET, h_servo);
     route("/action", HTTP_GET, h_action);
     route("/move", HTTP_GET, h_move);
-    route("/movedir", HTTP_GET, h_movedir);
+    route("/movedir", HTTP_GET, h_move);
     route("/rename", HTTP_GET, h_rename);
     route("/reboot", HTTP_GET, h_reboot);
     route("/getname", HTTP_GET, h_getname);
@@ -861,7 +934,7 @@ static void http_start(void) {
     route("/S", HTTP_GET, h_stop);
     route("/launch", HTTP_GET, h_launch);
     route("/otaon", HTTP_GET, h_ota_get);
-    route("/update", HTTP_GET, h_ota_get);
+    route("/update", HTTP_GET, h_update_page);
     route("/update", HTTP_POST, h_ota_post);
     route("/generate_204", HTTP_GET, h_captive_android);
     route("/gen_204", HTTP_GET, h_captive_android);
@@ -870,7 +943,6 @@ static void http_start(void) {
     route("/connecttest.txt", HTTP_GET, h_captive_success);
     route("/ncsi.txt", HTTP_GET, h_captive_success);
     route("/favicon.ico", HTTP_GET, h_captive_android);
-    route("/*", HTTP_GET, h_notfound);
 }
 
 static esp_err_t wifi_event(void *ctx, system_event_t *event) {
@@ -904,11 +976,11 @@ static void wifi_start_ap(void) {
 
     esp_wifi_set_mode(WIFI_MODE_AP);
     wifi_config_t ap = {0};
-    copy_str((char *)ap.ap.ssid, ap_ssid, sizeof(ap.ap.ssid));
+    memcpy(ap.ap.ssid, ap_ssid, strlen(ap_ssid));
     ap.ap.ssid_len = strlen(ap_ssid);
     ap.ap.channel = (uint8_t)wifi_channel;
     ap.ap.authmode = WIFI_AUTH_OPEN;
-    ap.ap.max_connection = 1;
+    ap.ap.max_connection = 2;
     esp_wifi_set_config(ESP_IF_WIFI_AP, &ap);
     esp_wifi_set_max_tx_power(56);
     esp_wifi_start();
@@ -919,11 +991,11 @@ static void wifi_restart_ap(void) {
     motors_running = false;
     esp_wifi_stop();
     wifi_config_t ap = {0};
-    copy_str((char *)ap.ap.ssid, ap_ssid, sizeof(ap.ap.ssid));
+    memcpy(ap.ap.ssid, ap_ssid, strlen(ap_ssid));
     ap.ap.ssid_len = strlen(ap_ssid);
     ap.ap.channel = (uint8_t)wifi_channel;
     ap.ap.authmode = WIFI_AUTH_OPEN;
-    ap.ap.max_connection = 1;
+    ap.ap.max_connection = 2;
     esp_wifi_set_config(ESP_IF_WIFI_AP, &ap);
     esp_wifi_start();
 }
@@ -931,60 +1003,32 @@ static void wifi_restart_ap(void) {
 static void dns_task(void *arg) {
     (void)arg;
     int sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (sock < 0) { vTaskDelete(NULL); return; }
     struct sockaddr_in a = {0};
     a.sin_family = AF_INET;
     a.sin_addr.s_addr = htonl(INADDR_ANY);
     a.sin_port = htons(ECOBOT_DNS_PORT);
-    bind(sock, (struct sockaddr *)&a, sizeof(a));
+    if (bind(sock, (struct sockaddr *)&a, sizeof(a)) < 0) { close(sock); vTaskDelete(NULL); return; }
     uint8_t buf[512];
     while (1) {
         struct sockaddr_in src;
         socklen_t sl = sizeof(src);
         int n = recvfrom(sock, buf, sizeof(buf), 0, (struct sockaddr *)&src, &sl);
-        if (n >= 12 && !(buf[2] & 0x80)) {
-            int p = 12;
-            while (p < n && buf[p]) p += 1 + buf[p];
-            p += 5;
-            if (p + 16 <= (int)sizeof(buf)) {
-                buf[2] = 0x81; buf[3] = 0x80; buf[6] = 0; buf[7] = 1;
-                buf[8] = buf[9] = buf[10] = buf[11] = 0;
-                uint8_t *r = buf + p;
-                uint8_t ans[16] = {0xC0,0x0C,0,1,0,1,0,0,0,60,0,4,AP_IP0,AP_IP1,AP_IP2,AP_IP3};
-                memcpy(r, ans, sizeof(ans));
-                sendto(sock, buf, p + 16, 0, (struct sockaddr *)&src, sl);
-            }
-        }
+        if (n <= 0) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }
+        size_t length = ecobot_dns_reply(buf, (size_t)n, sizeof(buf));
+        if (length) sendto(sock, buf, length, 0, (struct sockaddr *)&src, sl);
     }
 }
 
-static void servo_task(void *arg) {
+static void IRAM_ATTR pulse_isr(void *arg) {
     (void)arg;
-    gpio_out(SERVO_PAN_PIN);
-    gpio_out(SERVO_TILT_PIN);
-    while (1) {
-        uint32_t pan = 544U + ((uint32_t)clamp_int(pan_angle, 0, 180) * (2400U - 544U)) / 180U;
-        uint32_t tilt = 544U + ((uint32_t)clamp_int(tilt_angle, 0, 180) * (2400U - 544U)) / 180U;
-        gpio_set_level((gpio_num_t)SERVO_PAN_PIN, 1); delay_us(pan); gpio_set_level((gpio_num_t)SERVO_PAN_PIN, 0);
-        gpio_set_level((gpio_num_t)SERVO_TILT_PIN, 1); delay_us(tilt); gpio_set_level((gpio_num_t)SERVO_TILT_PIN, 0);
-        vTaskDelay(pdMS_TO_TICKS(20));
-    }
-}
-
-static void buzzer_task(void *arg) {
-    (void)arg;
-    gpio_out(BUZZER_SIREN);
-    int level = 0;
-    while (1) {
-        uint32_t f = buzzer_freq;
-        if (!f) {
-            gpio_set_level((gpio_num_t)BUZZER_SIREN, 0);
-            vTaskDelay(pdMS_TO_TICKS(5));
-            continue;
-        }
-        level = !level;
-        gpio_set_level((gpio_num_t)BUZZER_SIREN, level);
-        delay_us(500000U / f);
-    }
+    if (!pulse_enabled) { GPIO.out_w1tc = PULSE_PAN | PULSE_TILT | PULSE_BUZZ; return; }
+    pulse_event_t event = pulse_step(&pulse, pulse_pan, pulse_tilt, pulse_half);
+    GPIO.out_w1tc = event.clear;
+    GPIO.out_w1ts = event.set;
+    /* FRC1 configured at APB/16 = 5 MHz. Motor PWM uses the separate WDEV timer. */
+    frc1.load.data = event.delay * 5;
+    frc1.ctrl.en = 1;
 }
 
 static void siren_update(void) {
@@ -1030,8 +1074,7 @@ static void update_estop(void) {
         last_joy_x = last_joy_y = 0;
     } else if (emergency_stop_latched) {
         emergency_stop_latched = false;
-        last_js_seq_valid = false;
-        last_js_seq = 0;
+        end_control();
     }
 #endif
 }
@@ -1039,6 +1082,7 @@ static void update_estop(void) {
 static void app_loop_task(void *arg) {
     (void)arg;
     while (1) {
+        xSemaphoreTake(state_mutex, portMAX_DELAY);
         uint32_t n = now_ms();
         if (ota_enabled && n - ota_enabled_at_ms > OTA_ACTIVE_MS) ota_enabled = false;
         if (pending_reboot && n - reboot_at_ms >= 200U) esp_restart();
@@ -1051,7 +1095,7 @@ static void app_loop_task(void *arg) {
         if (motors_running) {
             uint32_t elapsed = n - last_js_cmd_ms;
             if (elapsed > MOTOR_WATCHDOG_MS) {
-                stop_motors(); motors_running = false; last_joy_x = last_joy_y = 0;
+                end_control();
             } else if (n - last_motor_apply_ms >= MOTOR_APPLY_INTERVAL_MS) {
                 last_motor_apply_ms = n;
                 int rx = last_joy_x, ry = last_joy_y;
@@ -1061,14 +1105,18 @@ static void app_loop_task(void *arg) {
                     rx = (int)((float)rx * fade);
                     ry = (int)((float)ry * fade);
                 }
-                if (!rx && !ry) { stop_motors(); motors_running = false; last_joy_x = last_joy_y = 0; }
+                if (!rx && !ry) { end_control(); }
                 else drive_from_joystick(rx, ry);
             }
         }
         if (relay_timer[0] && n - relay_timer[0] >= CANNON_MS) { relay_set(0, false); relay_timer[0] = 0; }
         if (relay_timer[3] && n - relay_timer[3] >= FIRE_IR_MS) { relay_set(3, false); relay_timer[3] = 0; relay_state[3] = false; }
         siren_update();
-        vTaskDelay(pdMS_TO_TICKS(5));
+        pulse_pan = 544U + ((uint32_t)pan_angle * 1856U) / 180U;
+        pulse_tilt = 544U + ((uint32_t)tilt_angle * 1856U) / 180U;
+        pulse_half = buzzer_freq ? 500000U / buzzer_freq : 0;
+        xSemaphoreGive(state_mutex);
+        vTaskDelay(1); /* The SDK defaults to 100 Hz: pdMS_TO_TICKS(5) would busy-loop. */
     }
 }
 
@@ -1087,25 +1135,34 @@ static void hardware_init(void) {
     gpio_config(&e);
 #endif
     stop_motors();
+    gpio_out(SERVO_PAN_PIN); gpio_out(SERVO_TILT_PIN); gpio_out(BUZZER_SIREN);
+    ESP_ERROR_CHECK(hw_timer_init(pulse_isr, NULL));
+    ESP_ERROR_CHECK(hw_timer_alarm_us(100, false));
 }
 
 void app_main(void) {
-    nvs_flash_init();
-    nvs_open("ecobot", NVS_READWRITE, &nvs_cfg);
+    state_mutex = xSemaphoreCreateMutex();
+    ESP_ERROR_CHECK(state_mutex ? ESP_OK : ESP_ERR_NO_MEM);
+    hardware_init();
+    session_serial = esp_random();
+    esp_err_t nvs_result = nvs_flash_init();
+    if (nvs_result == ESP_ERR_NVS_NO_FREE_PAGES) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        nvs_result = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(nvs_result);
+    ESP_ERROR_CHECK(nvs_open("ecobot", NVS_READWRITE, &nvs_cfg));
     storage_load();
     verify_web_content();
 
     tcpip_adapter_init();
-    esp_event_loop_init(wifi_event, NULL);
+    ESP_ERROR_CHECK(esp_event_loop_init(wifi_event, NULL));
     wifi_init_with_ssid();
-    hardware_init();
     wifi_start_ap();
 
-    xTaskCreate(dns_task, "dns", 3072, NULL, 4, NULL);
-    xTaskCreate(servo_task, "servo", 2048, NULL, 5, NULL);
-    xTaskCreate(buzzer_task, "buzzer", 2048, NULL, 4, NULL);
+    ESP_ERROR_CHECK(xTaskCreate(dns_task, "dns", 3072, NULL, 4, NULL) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     http_start();
-    xTaskCreate(app_loop_task, "ecobot_loop", 4096, NULL, 5, NULL);
+    ESP_ERROR_CHECK(xTaskCreate(app_loop_task, "ecobot_loop", 4096, NULL, 5, NULL) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
 
-    printf("[%s] ready SSID=%s URL=http://192.168.4.1/\n", LOG_TAG, ap_ssid);
+    if (CONFIG_ECOBOT_DEBUG_SERIAL) printf("[%s] ready SSID=%s URL=http://192.168.4.1/\n", LOG_TAG, ap_ssid);
 }
