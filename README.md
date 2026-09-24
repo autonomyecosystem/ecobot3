@@ -10,6 +10,16 @@ Stato delle prove e attività residue: [piano e avanzamento](docs/PIANO_MIGRAZIO
 e [collaudo](docs/COLLAUDO.md). La compilazione e i test software non sostituiscono
 la verifica dei motori e del flash su ciascuna scheda fisica.
 
+## Landing del progetto
+
+[Landing ECOBOT-3](landing/index.html): origini nel progetto scolastico Robotica
+Creativa, robot, firmware e app Android. Include una [guida pratica](landing/guida.html)
+e risorse tecniche scaricabili. È un sito statico indipendente dalla WebUI del robot.
+
+Per l’anteprima: `python3 -m http.server 8080 --bind 127.0.0.1 --directory landing`,
+poi aprire `http://127.0.0.1:8080`. Fonti, verifica e pubblicazione sono descritte
+in [landing/README.md](landing/README.md).
+
 ## Uso dal telefono
 
 Richiede Android 10 o successivo. Installa l’APK di test prodotto in
