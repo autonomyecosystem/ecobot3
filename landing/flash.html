@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6ef">
+  <meta name="description" content="Procedura ECOBOT-3 per installare il firmware via USB OTG, verificare la scheda ESP8266 e iniziare la guida Wi-Fi.">
+  <title>Flash USB e primo avvio — ECOBOT-3</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="brand" href="index.html">ECOBOT<span class="brand-number">–3</span></a>
+      <a class="text-link" href="index.html">Il progetto <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="guide wrap" id="contenuto">
+    <a class="back-link" href="index.html">← Torna alla landing</a>
+    <p class="eyebrow">PROCEDURA OPERATIVA / ECOBOT-3</p>
+    <h1>Flash USB.<br>Un primo avvio <em>senza sorprese.</em></h1>
+    <p class="lead">Il flash iniziale si esegue dall’app Android ECOBOT-3, con la scheda collegata al telefono. La pagina web serve per leggere la procedura e, dopo l’installazione, per guidare il robot.</p>
+
+    <nav class="guide-nav" aria-label="Indice della procedura">
+      <a href="#prima">Prima di iniziare</a>
+      <a href="#senza-play">Play Store bloccato</a>
+      <a href="#variante">Scegli la variante</a>
+      <a href="#flash">Installa via USB</a>
+      <a href="#verifica">Verifica e guida</a>
+      <a href="#ota">Aggiornamento OTA</a>
+    </nav>
+
+    <section id="prima" aria-labelledby="prima-title">
+      <p class="eyebrow">01 / PRIMA DI INIZIARE</p>
+      <h2 id="prima-title">Prepara telefono, scheda e banco.</h2>
+      <ul>
+        <li>Telefono Android 10 o successivo con USB host/OTG.</li>
+        <li>Adattatore OTG e <strong>cavo dati</strong>: un cavo solo ricarica non permette il flash.</li>
+        <li>Scheda ESP8266 con almeno 4 MB di memoria flash.</li>
+        <li>Robot con i motori senza alimentazione durante tutta la scrittura.</li>
+        <li>Un piano stabile e un adulto presente per alimentazione, cablaggi e prime prove.</li>
+      </ul>
+      <p class="note"><strong>Il browser non esegue il flash USB.</strong> Chrome, Safari e Firefox possono aprire la guida locale del robot dopo l’installazione. Il trasferimento iniziale usa l’app Android e il suo servizio USB.</p>
+      <div class="downloads">
+        <a href="https://play.google.com/store/apps/details?id=it.ecobot.controller" target="_blank" rel="noopener noreferrer">ECOBOT-3 su Google Play <span>↗ app</span></a>
+        <a href="mailto:bytefullness@gmail.com?subject=ECOBOT-3%20%E2%80%94%20richiesta%20di%20test">Richiedi accesso al test dell’app <span>↗ email</span></a>
+      </div>
+      <p class="small-text">Il collegamento Play diventerà disponibile pubblicamente dopo l’approvazione della release. Durante il test chiuso l’accesso è limitato agli account iscritti alla traccia.</p>
+    </section>
+
+    <section id="senza-play" aria-labelledby="senza-play-title">
+      <p class="eyebrow">NOTA PER IL BANCO DI PROVA</p>
+      <h2 id="senza-play-title">Se il Play Store è bloccato.</h2>
+      <p>Per il collaudo del robot puoi installare sul telefono da banco l’APK release firmato fornito dal referente, usando un cavo dati e l’autorizzazione Android per l’installazione da quella sorgente. L’app ECOBOT-3 può quindi eseguire il flash USB anche senza Play Store.</p>
+      <ol>
+        <li>Usa solo l’APK release originale del progetto: non usare AAB, build debug o mirror non verificati.</li>
+        <li>Con ADB autorizzato sul banco, esegui <code>adb install -r ECOBOT-3-1.0.1-release.apk</code>; in alternativa apri l’APK dal file manager e conferma l’aggiornamento.</li>
+        <li>Apri ECOBOT-3 e segui la procedura dal punto <a href="#variante">Scegli la variante</a>.</li>
+      </ol>
+      <p class="small-text">Se Android segnala che le firme non coincidono, l’APK già presente proviene da un altro canale. Non disinstallarlo senza salvare prima i dati del banco: per il collaudo puoi continuare con la versione già installata oppure chiedere al referente una procedura di sostituzione.</p>
+      <p class="note"><strong>Questo installa l’app per il collaudo hardware.</strong> Non equivale all’iscrizione al test chiuso Google Play. Per il conteggio Play servono account reali iscritti alla traccia chiusa e dispositivi sui quali Google Play sia disponibile; usa il telefono da banco per verificare flash, Wi-Fi, comandi e STOP.</p>
+    </section>
+
+    <section id="variante" aria-labelledby="variante-title">
+      <p class="eyebrow">02 / RICONOSCI IL CABLAGGIO</p>
+      <h2 id="variante-title">La USB riconosce il chip, non il driver.</h2>
+      <p>Scegli nell’app la riga che corrisponde alla scheda e al driver motori realmente montato. Se il modello non è sicuro, scollega l’alimentazione e controlla la serigrafia del driver prima di procedere.</p>
+      <div class="table-scroll">
+        <table>
+          <caption>Varianti firmware ECOBOT-3</caption>
+          <thead><tr><th scope="col">Scheda</th><th scope="col">Driver motori</th><th scope="col">Scelta nell’app</th></tr></thead>
+          <tbody>
+            <tr><td>D1 mini</td><td>MX1919H</td><td><code>d1mini_mx1919</code></td></tr>
+            <tr><td>ESP-12E</td><td>L293D</td><td><code>esp12e_l293d</code></td></tr>
+            <tr><td>D1 mini</td><td>Dual PWM</td><td><code>d1mini_dual_pwm</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">L298N non è una variante ECOBOT-3 attuale. Non scegliere una riga solo perché il connettore USB viene rilevato: la polarità dei motori dipende dal cablaggio.</p>
+    </section>
+
+    <section id="flash" aria-labelledby="flash-title">
+      <p class="eyebrow">03 / INSTALLA VIA USB</p>
+      <h2 id="flash-title">Segui l’app, poi aspetta la verifica.</h2>
+      <ol>
+        <li>Togli alimentazione ai motori e collega la scheda al telefono con l’adattatore OTG.</li>
+        <li>Apri ECOBOT-3 e scegli <strong>«No, installa via USB»</strong>.</li>
+        <li>Seleziona la variante corretta e premi <strong>«Cerca scheda USB»</strong>. Autorizza il dispositivo nella finestra di Android.</li>
+        <li>Controlla la conferma: scheda, driver e sostituzione delle impostazioni devono essere quelli attesi.</li>
+        <li>Premi <strong>«Installa firmware»</strong>. Non scollegare il cavo, non chiudere l’app e non alimentare i motori.</li>
+        <li>Attendi scrittura, verifica finale e messaggio di completamento. Solo dopo scegli <strong>«Passa alla guida»</strong>.</li>
+      </ol>
+      <h3>Se serve il BOOT manuale</h3>
+      <p>Su una scheda senza reset automatico tieni premuto FLASH/BOOT, premi e rilascia RESET, poi rilascia FLASH/BOOT. Nell’app attiva «Ho attivato BOOT manualmente» e ripeti la ricerca. Un ESP-12E senza interfaccia USB richiede un adattatore seriale a 3,3 V e il cablaggio di avvio corretto.</p>
+      <p class="note"><strong>Interruzione:</strong> se il cavo si stacca o annulli la scrittura, il firmware può restare incompleto. Non usare il robot: ripeti il flash via USB dalla stessa procedura.</p>
+    </section>
+
+    <section id="verifica" aria-labelledby="verifica-title">
+      <p class="eyebrow">04 / VERIFICA IL PRIMO AVVIO</p>
+      <h2 id="verifica-title">Prima le ruote sollevate, poi il percorso.</h2>
+      <ol>
+        <li>Alimenta il robot e attendi la rete Wi-Fi ECOBOT-3. La rete è locale e non offre Internet.</li>
+        <li>Nell’app scegli <strong>«Sì, vai alla guida»</strong>, indica il nome della rete e conferma la connessione Android.</li>
+        <li>Controlla che la scheda e il protocollo mostrati siano corretti.</li>
+        <li>Con le ruote sollevate prova STOP, rilascio del joystick, direzioni, torretta e azioni.</li>
+        <li>Ripeti la prova a bassa velocità sul pavimento, con il pulsante STOP sempre raggiungibile.</li>
+      </ol>
+      <p>Da un browser collegato alla stessa rete puoi aprire <code>http://192.168.4.1/</code>. iPhone e iPad possono usare questa pagina locale dopo il flash, ma non installano il firmware via USB.</p>
+      <p class="note">Il Wi-Fi del robot è aperto e i comandi usano HTTP locale: chiunque sia collegato alla stessa rete può inviare richieste. Usa ECOBOT-3 in un laboratorio supervisionato e non inserire dati personali nel nome della rete.</p>
+    </section>
+
+    <section id="ota" aria-labelledby="ota-title">
+      <p class="eyebrow">05 / AGGIORNAMENTO OTA</p>
+      <h2 id="ota-title">Aggiorna solo la partizione applicativa.</h2>
+      <p>Dopo il primo flash puoi aggiornare dalla app o dalla WebUI del robot. Seleziona il file applicativo della stessa variante, con nome <code>ecobot3_&lt;variante&gt;.bin</code>, per esempio <code>ecobot3_d1mini_mx1919.bin</code>.</p>
+      <ul>
+        <li>Non usare le immagini USB complete come file OTA.</li>
+        <li>Ferma il robot e tieni le ruote senza carico.</li>
+        <li>Attendi controllo dimensione, integrità e variante prima del riavvio.</li>
+        <li>Se il robot non riparte, torna al flash USB: il rollback automatico non è garantito.</li>
+      </ul>
+      <div class="downloads">
+        <a href="guida.html#firmware">Guida tecnica firmware e app <span>↗</span></a>
+        <a href="risorse/collaudo.md" download>Registro delle prove e del collaudo <span>↓ .md</span></a>
+        <a href="privacy.html">Privacy e funzionamento locale <span>↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-bottom"><p>ECOBOT-3 · Robotica Creativa · Prof. Giuseppe David</p><div><a href="index.html">Il progetto</a><a href="guida.html">Guida</a><a href="privacy.html">Privacy</a><a href="mailto:bytefullness@gmail.com">Contatti</a></div></div>
+  </footer>
+</body>
+</html>

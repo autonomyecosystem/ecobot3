@@ -27,6 +27,7 @@ fun EcobotRoot(robot: RobotViewModel, usb: UsbInstallViewModel, connect: (Boolea
     MaterialTheme(colorScheme = palette) {
         when(route) {
             "guide" -> EcobotApp(robot, connect, wifiSettings, back)
+            "privacy" -> PrivacyScreen(onBack = back)
             else -> Surface(color = Ink, modifier = Modifier.fillMaxSize()) {
                 Column(Modifier.safeDrawingPadding().fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -61,6 +62,7 @@ fun EcobotRoot(robot: RobotViewModel, usb: UsbInstallViewModel, connect: (Boolea
                             }
                         }
                         Text("Funziona senza Internet. Il firmware delle tre schede supportate è già incluso.", color = Muted, fontSize = 14.sp)
+                        TextButton(onClick = { route = "privacy" }) { Text("Informativa privacy") }
                     } else {
                         UsbInstaller(usb, installation, onGuide = { route = "guide" }, onBack = back)
                     }

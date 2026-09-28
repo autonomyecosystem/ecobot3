@@ -75,6 +75,35 @@ l'installazione da Play o il collaudo fisico. Le prove sotto restano aperte.
 
 ## Da verificare su hardware prima della produzione
 
+### Aggiornamento app 1.0.1 / code 2
+
+Il 25 settembre è stata aggiunta l’informativa privacy offline. Nuovo AAB:
+`8ae14f13f6b0d0b501ded4a6bfdba083f4cdee69bbe1d62147296021b0305893`,
+candidato `2-8ae14f13f6b0d0b5`. Build release, 12 JUnit, lint senza errori,
+9 test publisher, firma APK v2/allineamento 16 KB e firma integrale AAB passati.
+L’HTML incluso in APK/AAB è identico a `store/privacy-it.html`.
+
+Quattro test strumentali passati su Huawei LIO-L29 / Android 10. Due tentativi
+precedenti fallivano con «No compose hierarchies» mentre il display tornava
+spento; esito positivo mantenendo temporaneamente il telefono acceso via USB.
+Il valore `stay_on_while_plugged_in` è stato ripristinato a 0 al termine.
+Verifica manuale: apertura dell’informativa, lettura fino all’ultima sezione,
+ritorno alla scelta iniziale. Screenshot locali `build/privacy-*.png`.
+
+Log: `build/android-privacy-release-build.log`,
+`build/play-publisher-privacy-tests.log`,
+`build/android-privacy-device-tests-display-on.log`. I log dei tentativi
+falliti restano distinti. SchoolAssistant: TypeScript, 73 test e build passati
+dopo l’aggiunta dei manuali alla selezione documentale. Nessun servizio riavviato.
+
+Nella Console salvati otto elementi della checklist di configurazione:
+scheda italiana, categoria/contatto, accesso, annunci, IARC, governo, finanza,
+salute. Data safety in bozza; privacy e pubblico non completati.
+Evidenza: `build/play-console-scheda-2026-09-25.png`.
+Queste operazioni non attestano approvazione Google o prove hardware.
+
+### Prove fisiche ancora aperte
+
 | Prova | Risultato richiesto | Stato |
 | --- | --- | --- |
 | USB OTG CH340 e CP210x | permesso, reset automatico, scrittura e MD5, avvio AP | Da eseguire |

@@ -29,13 +29,30 @@ Per l’installazione iniziale servono un telefono con USB host/OTG, un cavo
 dati e una scheda con almeno 4 MB di flash. I moduli privi di USB richiedono
 un adattatore seriale compatibile. Il robot e gli accessori non sono inclusi.
 
-**Categoria proposta:** Strumenti.
+**Categoria salvata:** App → Strumenti.
 
 **Assistenza:** bytefullness@gmail.com.
 
 **Account Play scelto:** `<ID-account-sviluppatore>`, già usato per Diylogic Installer.
 
-**Da completare in Console:** URL informativa pubblicata, paesi, pubblico
-destinatario e questionario IARC. Il nome sviluppatore segue l’account esistente.
-Non sono stati assegnati una classificazione per età o requisiti Families
-senza conoscere il pubblico effettivo.
+**Stato al 25 settembre 2026:** testi italiani, icona, banner e due screenshot
+reali salvati nella scheda predefinita, pronta per essere inviata in revisione.
+Icona e banner dichiarati creati/modificati con AI; screenshot reali esclusi
+dall’etichetta. Email di assistenza salvata e pubblicata. Nessun sito o numero
+di telefono inventato. Il nome sviluppatore segue l’account esistente.
+
+**Pubblico indicato dal titolare:** utenti dagli 8 anni in su. La selezione
+Play deve comprendere 6–8 (include 8 anni), 9–12, 13–15, 16–17, 18+.
+La dichiarazione finale Families non è stata salvata: prima completare
+l’informativa pubblica e verificare la versione con informativa nell’app.
+Non dichiarare 13+ per aggirare i requisiti dei minori.
+
+**IARC completato:** tutti gli altri tipi di app, risposte negative per
+contenuti sensibili, contenuti online, condivisione utenti, prodotti adulti,
+posizione condivisa, acquisti digitali, premi, browser e notizie/lezioni.
+Risultato in Europa: **PEGI 3**, distinto dal pubblico previsto 8+.
+
+**Ancora aperti:** URL privacy che il titolare pubblicherà, pubblico/Families,
+invio definitivo Sicurezza dei dati (bozza salvata), paesi e dichiarazione
+servizio in primo piano con video reale USB. Nessun invio complessivo alla
+revisione o rilascio in produzione eseguito in questa fase.

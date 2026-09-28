@@ -12,9 +12,14 @@ la verifica dei motori e del flash su ciascuna scheda fisica.
 
 ## Landing del progetto
 
+Manuali del repository: [manuale d’uso](docs/MANUALE_USO.md) per installazione,
+guida e risoluzione dei problemi; [guida tecnica](docs/GUIDA_TECNICA.md) per
+build, protocollo, verifiche, manutenzione e pubblicazione.
+
 [Landing ECOBOT-3](landing/index.html): origini nel progetto scolastico Robotica
 Creativa, robot, firmware e app Android. Include una [guida pratica](landing/guida.html)
-e risorse tecniche scaricabili. È un sito statico indipendente dalla WebUI del robot.
+e la [procedura di flash USB](landing/flash.html), oltre alle risorse tecniche
+scaricabili. È un sito statico indipendente dalla WebUI del robot.
 
 Per l’anteprima: `python3 -m http.server 8080 --bind 127.0.0.1 --directory landing`,
 poi aprire `http://127.0.0.1:8080`. Fonti, verifica e pubblicazione sono descritte
@@ -22,10 +27,11 @@ in [landing/README.md](landing/README.md).
 
 ## Uso dal telefono
 
-Richiede Android 10 o successivo. Installa l’APK di test prodotto in
-`android/app/build/outputs/apk/debug/app-debug.apk` aprendo il file sul telefono
-e autorizzando l’installazione per l’app che lo apre. L’AAB serve alla
-distribuzione Play Store, non si installa direttamente.
+Richiede Android 10 o successivo. Per il banco senza Play Store usa l’APK release
+firmato consegnato dal referente, aprilo dal file manager oppure installalo via
+ADB con `adb install -r`. L’AAB serve alla distribuzione Play Store, non si
+installa direttamente. La procedura completa è in
+[flash USB](landing/flash.html).
 
 **Robot già pronto:** scegli «Sì, vai alla guida», accendi il robot, inserisci
 l’SSID visibile nelle impostazioni Wi-Fi e conferma la richiesta di Android.
@@ -151,11 +157,17 @@ android/gradlew -p android :app:bundleRelease
 immagini e il catalogo. Ricompila il firmware dopo ogni sua modifica, prima
 di creare un nuovo APK. La build fallisce se manca un’immagine.
 
-Il progetto usa `it.ecobot.controller`, versione 1.0.0/code 1, min API 29 e
+Il progetto usa `it.ecobot.controller`, versione 1.0.1/code 2, min API 29 e
 target API 36. Per firmare il bundle configura una **propria** chiave di upload
 in `android/signing.properties`, usando il modello `.example`. Senza quella
 configurazione viene prodotto un AAB non firmato. Non inserire chiavi o
 password nel repository.
+
+La schermata iniziale offre l’informativa privacy anche senza Internet.
+La build include automaticamente `store/privacy-it.html`, la stessa pagina
+da pubblicare sul sito e indicare in Play Console. La versione 1.0.0/code 1
+rimane il rilascio già verificato sul test interno; la nuova build richiede
+i propri controlli prima del caricamento.
 
 Per scheda store, grafica e privacy: [distribuzione](docs/DISTRIBUZIONE.md).
 Per il contratto condiviso app/WebUI: [protocollo](docs/PROTOCOLLO.md).

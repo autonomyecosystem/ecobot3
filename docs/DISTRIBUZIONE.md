@@ -37,8 +37,9 @@ descrive formati e dimensioni. Preparare almeno due schermate reali per telefono
 
 1. Completare `docs/COLLAUDO.md` per le tre schede e almeno Android 10 e 16.
 2. Pubblicare l’informativa completa con il contatto indicato su un
-   URL pubblico; registrarlo nella scheda Play. La bozza con segnaposto non
-   deve essere pubblicata come informativa definitiva.
+   URL pubblico; registrarlo nella scheda Play. Il file `store/privacy-it.html`
+   è pronto, senza segnaposto, e il titolare ha scelto di pubblicarlo personalmente.
+   Deve essere leggibile senza login, restrizioni geografiche o download obbligatori.
 3. Riutilizzare la chiave ECOBOT già predisposta tramite
    `android/signing.properties`. Il certificato è in `store/`; chiave privata
    e recupero cifrato sono nei dati SchoolAssistant. Aggiornare il backup
@@ -71,7 +72,57 @@ ripetendo il flash. La [dichiarazione FGS di Google Play](https://support.google
 richiede la descrizione dell’uso e una dimostrazione. Non sono usati intent a
 schermo intero né servizi di posizione.
 
-Il pubblico destinatario e il questionario IARC restano da definire dal
-titolare; non assumere automaticamente che un’app per robot sia destinata ai
-bambini. Verificare gli eventuali requisiti di accesso alla produzione
-mostrati nell’account Play prima di programmare la pubblicazione.
+## Scheda compilata il 25 settembre 2026
+
+Salvati nella Console autenticata:
+
+- Nome ECOBOT-3, descrizioni italiane, icona, banner e due screenshot reali.
+  Icona e banner etichettati come creati/modificati con AI; screenshot non etichettati.
+- Categoria corretta da Gioco ad **App / Strumenti**, assistenza
+  `bytefullness@gmail.com` salvata e pubblicata.
+- Accesso: nessun account; istruzioni inglesi per il collegamento Wi-Fi o USB
+  al robot fisico, necessario per provare comandi e installazione. Nessuna demo.
+- Annunci assenti, app non governativa, nessuna funzionalità finanziaria o salute.
+- Questionario IARC completato: **PEGI 3** in Europa.
+- Sicurezza dei dati: bozza senza raccolta/condivisione di dati utente da parte
+  dello sviluppatore o di terzi; nessuna attestazione di cifratura HTTP o audit.
+  Google ne blocca l’invio definitivo finché il pubblico non è configurato.
+
+Il titolare ha indicato **dagli 8 anni in su**. Le fasce Play da selezionare sono
+6–8 (per includere 8 anni), 9–12, 13–15, 16–17 e 18+. La dichiarazione Families
+è rimasta non confermata: manca l’URL privacy e la versione 1 sul test interno
+non contiene l’informativa. La nuova 1.0.1/code 2 aggiunge l’informativa offline
+alla schermata iniziale, usando lo stesso HTML consegnato per il sito.
+Verificare i requisiti [Families](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en)
+e [User Data](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en)
+prima della dichiarazione finale, compresi i flussi Wi-Fi e la rinomina del robot.
+
+Il titolare pubblicherà personalmente l’HTML; acquisire e verificare il suo
+URL, poi completare privacy, pubblico e Sicurezza dei dati. La scheda è salvata,
+ma non inviata alla revisione complessiva. Video FGS e prove hardware restano
+da eseguire; una simulazione non sostituisce la dimostrazione del flash USB.
+
+La Console richiede per l’accesso alla produzione un **test chiuso con almeno
+12 tester iscritti per almeno 14 giorni**; al controllo risultano 0 partecipanti.
+Il test interno esistente non assolve questo requisito. Completare prima la
+configurazione, predisporre il test chiuso e raccogliere prove reali; non
+registrare `productionAccess: passed` in anticipo.
+
+### Se il Play Store è bloccato sul telefono da banco
+
+Il telefono collegato via USB può essere usato per la prova fisica installando
+l’APK release firmato con ADB (`adb install -r`) oppure dal file manager dopo
+aver autorizzato quella sorgente. Questa installazione serve a verificare flash
+USB, rete Wi-Fi, comandi, STOP e OTA; non produce un’iscrizione al test chiuso
+Google Play.
+Se Android rifiuta l’aggiornamento per certificato diverso, non cancellare
+l’app già presente senza una copia dei dati: il telefono può continuare il
+collaudo con quella versione o essere sostituito seguendo la procedura del
+referente.
+
+Testers Community è un canale facoltativo di reclutamento e richiede a sua volta
+un dispositivo con Google Play. Se il Play Store è bloccato, usare il telefono
+da banco solo per il collaudo e raccogliere i 12 account tester su altri
+dispositivi compatibili, inviando loro il link di opt-in della traccia chiusa.
+Non distribuire APK ECOBOT da mirror non verificati e non considerare un
+sideload come prova di adesione Play.

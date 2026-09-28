@@ -72,7 +72,8 @@ def source_digest():
     for name in sorted(set(names)):
         if (name.startswith(('main/', 'assets/', 'config/', 'android/')) or
                 name in ['CMakeLists.txt', 'Makefile', 'sdkconfig.defaults', 'partitions.csv', 'version.txt',
-                         'tools/package-firmware.py', 'tools/build-firmware.sh', 'tools/generate_web_assets.py']):
+                         'tools/package-firmware.py', 'tools/build-firmware.sh', 'tools/generate_web_assets.py',
+                         'store/privacy-it.html']):
             path = ROOT / name
             if path.is_file():
                 entries.append([name, digest(path.read_bytes())])

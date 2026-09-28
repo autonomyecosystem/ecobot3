@@ -8,6 +8,8 @@ from play_release import ROOT, read_json, write_json, source_digest, report_file
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--candidate', required=True)
+parser.add_argument('--build-log', type=Path, default=ROOT / 'build/android-signed-release-build.log')
+parser.add_argument('--publisher-log', type=Path, default=ROOT / 'build/play-publisher-tests.log')
 args = parser.parse_args()
 if not re.fullmatch(r'[1-9][0-9]*-[a-f0-9]{16}', args.candidate):
     raise SystemExit('ID candidato non valido')
@@ -17,8 +19,8 @@ folder = data / 'ecobot-play' / args.candidate
 candidate = read_json(folder / 'candidate.json')
 if source_digest() != candidate['sourceSha256'] or digest((folder / 'app-release.aab').read_bytes()) != candidate['artifact']['sha256']:
     raise SystemExit('Sorgenti o bundle diversi dal candidato')
-build_log = ROOT / 'build/android-signed-release-build.log'
-publisher_log = ROOT / 'build/play-publisher-tests.log'
+build_log = args.build_log.resolve()
+publisher_log = args.publisher_log.resolve()
 lint = ROOT / 'android/app/build/reports/lint-results-release.xml'
 unit = sorted((ROOT / 'android/app/build/test-results/testReleaseUnitTest').glob('TEST-*.xml'))
 if 'BUILD SUCCESSFUL' not in build_log.read_text() or not publisher_log.read_text().rstrip().endswith('OK'):

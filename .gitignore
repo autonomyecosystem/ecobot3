@@ -16,6 +16,7 @@ build/
 sdkconfig
 sdkconfig.old
 android/.gradle/
+android/.kotlin/
 android/**/build/
 android/local.properties
 android/signing.properties

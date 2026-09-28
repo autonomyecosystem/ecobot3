@@ -14,8 +14,8 @@ android {
         applicationId = "it.ecobot.controller"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     if (signingFile.exists()) signingConfigs.create("upload") {
@@ -35,6 +35,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/firmwareAssets"))
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/privacyAssets"))
     lint { abortOnError = true }
 }
 dependencies {
@@ -64,3 +65,8 @@ val packageFirmware by tasks.registering(Exec::class) {
     commandLine("python3", repo.resolve("tools/package-firmware.py"), "--out", layout.buildDirectory.dir("generated/firmwareAssets").get().asFile)
 }
 tasks.named("preBuild").configure { dependsOn(packageFirmware) }
+val packagePrivacy by tasks.registering(Sync::class) {
+    from(rootProject.projectDir.parentFile.resolve("store/privacy-it.html"))
+    into(layout.buildDirectory.dir("generated/privacyAssets"))
+}
+tasks.named("preBuild").configure { dependsOn(packagePrivacy) }

@@ -2,8 +2,9 @@
 
 Sito statico italiano, autonomo e senza dipendenze runtime. `index.html` racconta
 le origini scolastiche, il robot, il firmware e l’app; `guida.html` raccoglie
-percorso didattico, primo avvio, varianti e risorse. Non sostituisce la WebUI
-in `assets/` e non viene incorporato nel firmware.
+percorso didattico, primo avvio, varianti e risorse; `flash.html` contiene la
+procedura operativa per il flash USB, il BOOT manuale, la verifica e l’OTA.
+Non sostituisce la WebUI in `assets/` e non viene incorporato nel firmware.
 
 ## Anteprima
 
@@ -28,8 +29,16 @@ Il collegamento YouTube apre il video solo su azione dell’utente.
 
 Prima di una pubblicazione successiva aggiornare la disponibilità dell’app
 (attualmente test interno, senza pulsante pubblico Play), stato del collaudo
-e copie della documentazione in `risorse/`. Impostare URL canonico e metadati
-social assoluti quando si conosce l’indirizzo pubblico definitivo.
+e copie della documentazione in `risorse/`. Il flash iniziale resta un flusso
+Android via USB OTG: la landing documenta e collega la procedura, ma non scrive
+direttamente il firmware dal browser. Impostare URL canonico, `og:url`,
+`og:image`, sitemap e metadati social assoluti quando si conosce l’indirizzo
+pubblico definitivo.
+
+`flash.html` include anche il percorso per un telefono da banco senza Play
+Store: APK release firmato e installazione ADB/file manager. Questo percorso è
+solo per il collaudo fisico; il sideload non iscrive un account al test chiuso
+Google Play e non sostituisce i tester necessari alla pubblicazione.
 
 ## Fonti e risorse
 
@@ -63,5 +72,6 @@ node tools/check-landing.mjs
 Avvia prima il server sopra. `ECOBOT_LANDING_URL` permette di cambiare URL;
 `ECOBOT_LANDING_RESULTS` cambia la destinazione delle schermate (predefinita:
 `build/landing-checks`). Verifica layout desktop/mobile, tastiera, menu, FAQ,
-illustrazione, download, link interni, assenza di richieste esterne e fallback
-senza JavaScript. Non esegue comandi sul robot.
+illustrazione, procedura flash, download, link interni, assenza di richieste
+esterne e fallback senza JavaScript. Non esegue comandi sul robot e non tenta
+di flashare la scheda dal browser.
