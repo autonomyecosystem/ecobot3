@@ -1,6 +1,6 @@
 # ECOBOT-3 — manuale d’uso
 
-Revisione: 25 settembre 2026. Per utenti dagli 8 anni in su, con supervisione
+Revisione: 28 settembre 2026. Per utenti dagli 8 anni in su, con supervisione
 adulta consigliata per i minori. Questo repository comprende firmware ESP8266,
 app Android, pagina di controllo del robot e landing del progetto scolastico.
 
@@ -35,6 +35,14 @@ l’informativa privacy offline; non è ancora stata caricata su Play.
 Per l’installazione locale, trasferire l’APK release al telefono, aprirlo e
 autorizzare l’installazione per l’app che gestisce il file quando Android lo
 richiede. L’AAB è destinato a Google Play e non si installa direttamente.
+
+Se il Play Store è bloccato sul telefono da banco, usare soltanto l’APK release
+firmato consegnato dal referente: aprirlo dal file manager oppure installarlo
+con ADB autorizzato (`adb install -r ECOBOT-3-1.0.1-release.apk`). Questo percorso
+serve al collaudo fisico e non iscrive il telefono al test chiuso Google Play.
+Se Android segnala firme diverse, non disinstallare l’app già presente senza
+salvare prima i dati: una build debug, una release locale e una copia firmata
+da Play possono avere certificati incompatibili.
 
 Una build debug e quella release possono avere firme diverse: Android
 rifiuta un aggiornamento con firma incompatibile. Prima di rimuovere una
@@ -73,6 +81,9 @@ USB sostituisce anche le impostazioni: non migra la vecchia EEPROM Arduino.
 La notifica di installazione mantiene visibile il lavoro del servizio Android.
 Se la scrittura viene interrotta, ripetere l’installazione USB prima di usare
 il robot; un trasferimento incompleto non è un esito riuscito.
+
+La procedura illustrata e il percorso per un telefono senza Play Store sono
+disponibili anche nella [pagina flash della landing](../landing/flash.html).
 
 ## 5. Collegare il Wi-Fi
 
@@ -152,6 +163,21 @@ seguita e messaggio d’errore, senza inviare credenziali o dati personali.
 | Altro client ha il controllo | Chiudere l’altra sessione o arrestare e riacquisire in modo esplicito |
 | Nome Wi-Fi non trovato dopo rinomina | Cercare il nuovo SSID e aggiornare il campo nell’app |
 | APK non si aggiorna | Verificare firma e versione; non confondere debug, release e AAB |
+| Play Store bloccato | Usare l’APK release firmato via file manager o ADB; non usare mirror |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | L’app esistente ha un certificato diverso; non cancellare dati senza copia |
 | OTA rifiutato | Usare il binario applicativo corretto, non l’immagine USB completa |
 
 Per compilazione, pin e rilascio vedere la [guida tecnica](GUIDA_TECNICA.md).
+
+## 11. Partecipare al test chiuso
+
+La pubblicazione su Google Play può richiedere almeno 12 tester iscritti
+continuativamente per 14 giorni. Il referente invia il link di opt-in della
+traccia chiusa e raccoglie feedback tramite un canale dedicato. È utile invitare
+16 persone per avere un margine se qualcuno abbandona.
+
+Testers Community può aiutare a trovare partecipanti, ma richiede a sua volta
+un dispositivo con Google Play. Un APK installato via ADB sul telefono da banco
+serve al collaudo del robot e non sostituisce l’iscrizione Play. Non automatizzare
+clic, aperture dell’app o installazioni: i tester devono aderire e provare
+realmente l’app con i propri account e dispositivi.

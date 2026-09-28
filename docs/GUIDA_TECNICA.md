@@ -1,6 +1,6 @@
 # ECOBOT-3 — guida tecnica e manutenzione
 
-Revisione: 25 settembre 2026. Per uso del robot vedere il
+Revisione: 28 settembre 2026. Per uso del robot vedere il
 [manuale d’uso](MANUALE_USO.md). Prima di modificare firmware o app leggere
 il [piano concordato](PIANO_MIGRAZIONE_E_APP.md) e il [collaudo](COLLAUDO.md).
 
@@ -104,6 +104,12 @@ flash. Il servizio Android è `connectedDevice`; preservare il consenso USB
 e la conferma della variante. OTA usa invece il solo binario applicativo
 della variante e aggiorna una partizione senza sostituire l’intera flash.
 
+Per un telefono da banco senza Play Store installare l’APK release firmato dal
+referente con file manager o ADB (`adb install -r`). Il sideload è valido per il
+collaudo di flash, Wi-Fi, comandi e STOP, ma non conta come iscrizione al test
+chiuso. Se Android rifiuta l’aggiornamento per certificato diverso, conservare
+l’app già presente e i suoi dati: non disinstallarla come prima soluzione.
+
 ## 5. Verifiche prima di consegnare
 
 ```bash
@@ -159,6 +165,13 @@ richiede inoltre un test chiuso con almeno 12 iscritti per 14 giorni per
 l’accesso alla produzione. Dettagli in [distribuzione](DISTRIBUZIONE.md) e
 [dossier SchoolAssistant](SCHOOLASSISTANT_PLAY.md).
 
+Per organizzare il coinvolgimento usare una lista email o un Google Group nella
+traccia chiusa, condividere il link di opt-in e mantenere un calendario di
+promemoria e attività brevi. Registrare feedback, problemi e risoluzioni in un
+registro; non simulare installazioni, aperture o clic e non considerare il
+telefono da banco come sostituto dei tester Play. La procedura Google è descritta
+nel [requisito ufficiale per i test degli account personali](https://support.google.com/googleplay/android-developer/answer/14151465?hl=it).
+
 ## 7. Landing, documenti e continuità
 
 ```bash
@@ -166,7 +179,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory landing
 ```
 
 Aprire `http://127.0.0.1:8080`. La [guida della landing](../landing/README.md)
-descrive verifiche e pubblicazione. Per l’informativa il file autonomo
+e la [procedura di flash](../landing/flash.html) descrivono verifiche e
+pubblicazione. Per l’informativa il file autonomo
 `store/privacy-it.html` è consegnabile senza asset esterni. Aggiornare anche
 `landing/privacy.html` quando cambia il testo privacy.
 

@@ -1,6 +1,6 @@
 # Collaudo ECOBOT-3
 
-Registro aggiornato al 25 settembre 2026. Distinguere i risultati software dalle prove
+Registro aggiornato al 28 settembre 2026. Distinguere i risultati software dalle prove
 fisiche: nessuna scheda ESP8266 è stata flashata in questa sessione.
 
 ## Eseguito
@@ -31,6 +31,12 @@ fisiche: nessuna scheda ESP8266 è stata flashata in questa sessione.
   «Utilizza USB per»; dopo riattivazione e annullamento del dialogo le prove passano.
 - Verifica visiva delle schermate iniziale e «Torretta e guida» sul telefono;
   screenshot in `store/graphics/screenshots/`, con sole barre di sistema ritagliate.
+- 28 settembre: telefono da banco Huawei LIO-L29 / Android 10 collegato via ADB;
+  ECOBOT-3 1.0.1/code 2 già presente, percorso «No, installa via USB» aperto
+  fino a «Installa sul robot». Nessuna scheda ESP8266 era collegata, quindi non
+  è stata eseguita una scrittura fisica. L’APK release locale è stato rifiutato
+  con `INSTALL_FAILED_UPDATE_INCOMPATIBLE` per certificato diverso; non sono
+  stati cancellati app o dati.
 
 Log locali in `build/*-build.log`, `build/firmware-tests.log`,
 `build/android-build.log`, `build/android-final-build.log`, `build/android-device-tests.log`; report JUnit e
