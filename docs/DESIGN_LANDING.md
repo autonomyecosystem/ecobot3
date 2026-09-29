@@ -41,3 +41,22 @@ JavaScript e rispetto di `prefers-reduced-motion`. Le verifiche browser coprono
 Il sito rimane statico, con CSP limitata alla stessa origine. La distribuzione
 segue GitHub privato, registrazione ACC e Cloudflare Pages. La fonte editoriale
 è `Ecobot-3-fw/landing/`, la copia pubblicabile `Ecobot3-site/public/`.
+
+## Anteprima dei collegamenti
+
+`assets/ecobot3-social.png` (1200 × 630) applica la stessa identità alle anteprime
+Open Graph di landing, guida, procedura USB e privacy. Include mascotte, titolo
+e dominio, con contenuti centrali leggibili anche in formato ridotto.
+Il generatore `Ecobot3-site/scripts/render-social-card.mjs` usa solo SVG e font
+locali e rende la composizione con Playwright; non richiede chiamate esterne.
+
+Per rigenerarla dalla radice del repository sito:
+
+```sh
+ECOBOT_PLAYWRIGHT_MODULE=/percorso/playwright/index.mjs \
+ECOBOT_BROWSER=/percorso/chrome \
+node scripts/render-social-card.mjs
+```
+
+L'immagine PNG è un file pubblicato sul dominio: i servizi di condivisione
+possono conservare in cache una precedente anteprima finché non la aggiornano.
