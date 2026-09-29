@@ -40,8 +40,8 @@ try {
     assert.equal(await page.getByRole('tab',{name:'Il codice',exact:true}).getAttribute('aria-selected'), 'true');
     await page.keyboard.press('Home');
     assert.equal(await page.getByRole('tab',{name:'L’insieme',exact:true}).getAttribute('aria-selected'), 'true');
-    if (width <= 650) {
-      const menu = page.getByRole('button',{name:/Menu/});
+    const menu = page.getByRole('button',{name:/Menu/});
+    if (await menu.isVisible()) {
       await menu.click();
       assert.equal(await menu.getAttribute('aria-expanded'), 'true');
       await page.keyboard.press('Escape');

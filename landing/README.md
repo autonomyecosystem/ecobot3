@@ -47,6 +47,14 @@ Google Play e non sostituisce i tester necessari alla pubblicazione.
 
 ## Fonti e risorse
 
+La revisione grafica del 29 settembre 2026 usa un'identità solare ispirata a
+Daitarn 3, su richiesta del docente che ha indicato l'origine del numero del
+progetto. La mascotte `assets/ecobot-solare.svg` e il nuovo simbolo sono SVG
+originali; l'illustrazione del robot di laboratorio resta esplorabile a parte.
+Barlow Condensed ExtraBold è incluso localmente con licenza SIL OFL
+(`assets/barlow-OFL.txt`), senza CDN o richieste esterne. La scheda completa è
+in [`DESIGN_LANDING.md`](../docs/DESIGN_LANDING.md).
+
 - Scheda originale `Restyle_2026-27/Modelli_originali/Scheda progetto Robotica Educativa.docx`.
 - Scheda corrente `Restyle_2026-27/Schede/04_Robotica_educativa_e_creativa.docx`.
 - `README.md`, `docs/PROTOCOLLO.md`, `docs/COLLAUDO.md` e piano corrente del repository.

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="none">
+  <title>La mascotte solare di ECOBOT-3</title>
+  <desc>Un robot immaginario in stile anime, con armatura blu, spalle rosse e un sole dorato sul petto. Un’illustrazione originale per il progetto di robotica creativa.</desc>
+  <defs>
+    <linearGradient id="sun" x1="320" y1="62" x2="320" y2="510" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe49a"/><stop offset="1" stop-color="#ed9e32"/></linearGradient>
+    <linearGradient id="blue" x1="188" y1="235" x2="418" y2="482" gradientUnits="userSpaceOnUse"><stop stop-color="#448bda"/><stop offset="1" stop-color="#1a4489"/></linearGradient>
+    <linearGradient id="steel" x1="282" y1="235" x2="352" y2="322" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8e5"/><stop offset="1" stop-color="#a9b9d0"/></linearGradient>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#08152b" opacity=".16"/></pattern>
+  </defs>
+  <circle cx="320" cy="284" r="239" stroke="#f4c35e" stroke-opacity=".27"/>
+  <circle cx="320" cy="284" r="222" fill="url(#sun)"/>
+  <circle cx="320" cy="284" r="211" stroke="#08152b" stroke-opacity=".18"/>
+  <path d="M320 26v27m0 463v27M62 284h27m463 0h27M137 101l19 19m328 328 19 19M137 467l19-19m328-328 19-19" stroke="#f4c35e" stroke-width="2"/>
+  <path d="m33 427 136-41M501 135l106-31M526 469l72 25M53 176l59 21" stroke="#6b86ac" stroke-opacity=".6"/>
+  <path d="M76 101v22m-11-11h22M564 348v18m-9-9h18M141 533v14m-7-7h14" stroke="#f7edcf" stroke-width="2"/>
+  <path d="m549 174 6 13 14 6-14 6-6 14-6-14-13-6 13-6Z" fill="#f7edcf"/>
+  <circle cx="98" cy="344" r="3" fill="#f7edcf"/><circle cx="530" cy="536" r="3" fill="#f4c35e"/>
+  <!-- Mascotte originale: armatura, emblema solare e volto a campiture. -->
+  <g stroke="#101e37" stroke-width="5" stroke-linejoin="round">
+    <path d="m223 325-59-78-43 15 21 137 96 18Z" fill="#1b437a"/><path d="m417 325 59-78 43 15-21 137-96 18Z" fill="#1b437a"/>
+    <path d="m134 275 29-15 48 67-58 37Z" fill="#477fbd" stroke-width="3"/><path d="m506 275-29-15-48 67 58 37Z" fill="#477fbd" stroke-width="3"/>
+    <path d="m158 352-53 88-6 104 62 38 51-27 16-168Z" fill="#dbe1e6"/><path d="m482 352 53 88 6 104-62 38-51-27-16-168Z" fill="#bacbdc"/>
+    <path d="m107 445 51 23 45-26-9 101-33 21-43-26Z" fill="#4d7daf"/><path d="m533 445-51 23-45-26 9 101 33 21 43-26Z" fill="#28528c"/>
+    <path d="m124 318 102-14 25 66-61 72-99-22Z" fill="#ec524a"/><path d="m516 318-102-14-25 66 61 72 99-22Z" fill="#cd3741"/>
+    <path d="m124 318 15 64-48 38 99 22 61-72-51 29-61-17" fill="#ad2c3d" stroke-width="3"/><path d="m516 318-15 64 48 38-99 22-61-72 51 29 61-17" fill="#9b2d40" stroke-width="3"/>
+    <path d="m136 327 76-10 9 23-78 10Z" fill="#ff8170" stroke="none"/><path d="m504 327-76-10-9 23 78 10Z" fill="#f36c5e" stroke="none"/>
+    <path d="m269 294-45 34-35 93 40 123 91 40 91-40 40-123-35-93-45-34Z" fill="url(#blue)"/>
+    <path d="m224 328 41 44-27 83 18 73-27 16-40-123Z" fill="#153466"/><path d="m416 328-41 44 27 83-18 73 27 16 40-123Z" fill="#112c59"/>
+    <path d="m269 294-14 39 65 57 65-57-14-39Z" fill="#101e37"/><path d="m283 291-5 29 42 35 42-35-5-29Z" fill="#aebed3"/>
+    <path d="m229 340 91 44 91-44-16 63-75 45-75-45Z" fill="#f2bb4f"/>
+    <path d="m229 340 91 44 91-44-32 34-59 32-59-32Z" fill="#ffdf83" stroke="none"/>
+    <path d="m245 403 75 45 75-45-16-13-59 35-59-35Z" fill="#d58b2f" stroke-width="3"/>
+    <circle cx="320" cy="403" r="41" fill="#101e37"/><circle cx="320" cy="403" r="30" fill="#f7c85e" stroke="#ffdf83" stroke-width="3"/>
+    <path d="m320 377 5 16 15-7-9 14 16 5-17 4 7 15-14-10-6 16-3-17-15 7 10-14-16-6 17-3-8-15 15 9Z" fill="#fff4cb" stroke="none"/><circle cx="320" cy="403" r="9" fill="#ec8241" stroke="none"/>
+    <path d="m257 455 63 26 63-26-9 42-54 24-54-24Z" fill="#598dc1"/><path d="m266 502 54 23 54-23-5 35-49 23-49-23Z" fill="#d0dbe2"/><path d="M320 483v34m0 12v28" stroke-width="3"/>
+    <path d="m230 544 41-7 49 23 49-23 42 7-36 48H265Z" fill="#cf4148"/><path d="m287 546 33 14 33-14v39h-66Z" fill="#f2bd50"/>
+    <path d="M303 558h32l-13 9 13 4-13 9h-19" stroke="#101e37" stroke-width="5" stroke-linecap="square"/>
+    <path d="m252 181 35-40h66l35 40 12 70-31 54-49 20-49-20-31-54Z" fill="#2360a5"/>
+    <path d="m252 181 35-40h33l-26 61-23 65-21-8-10-8Z" fill="#4b92d5" stroke-width="3"/><path d="m388 181-35-40h-33l26 61 23 65 21-8 10-8Z" fill="#16437d" stroke-width="3"/>
+    <path d="m246 209-17 7 6 58 33 20 9-44Z" fill="#e5eced"/><path d="m394 209 17 7-6 58-33 20-9-44Z" fill="#a2b6d0"/>
+    <path d="m314 201-28-6-72-75 23 86 44 37 39-15 39 15 44-37 23-86-72 75-28 6Z" fill="#f6c257"/>
+    <path d="m214 120 70 93 36 15-39 15-44-37Z" fill="#dc9331" stroke-width="3"/><path d="m426 120-70 93-36 15 39 15 44-37Z" fill="#ffe48a" stroke-width="3"/>
+    <path d="m303 144 17-38 17 38-6 74h-22Z" fill="#e94c45"/><path d="m320 106 17 38-6 74h-11Z" fill="#b62e3f" stroke="none"/>
+    <path d="m278 230 42-10 42 10-5 56-37 30-37-30Z" fill="url(#steel)"/>
+    <path d="m276 229 44 9 44-9-9 31-35-9-35 9Z" fill="#101e37" stroke-width="3"/>
+    <path d="m285 239 28 6-8 7-18-4m68-9-28 6 8 7 18-4" fill="#ffe18b" stroke="none"/>
+    <path d="m320 251-8 23 8 5 8-5Z" fill="#6e87a6" stroke-width="2"/><path d="m304 287 16 5 16-5m-30 9 14 10 14-10" stroke-width="3"/>
+    <path d="m254 436 10 5-7 27-6-18m142-18-10 5 7 27 6-18" fill="#a0c8e5" stroke="none"/>
+    <path d="m120 485 6-26 10 5-6 25m375-4-6-26-10 5 6 25" stroke="#92b5d4" stroke-width="3"/>
+  </g>
+  <path d="m91 420 99 22 39 102 36 48H161l-62-48Z" fill="url(#dots)"/>
+  <path d="M83 599h474" stroke="#f4c35e" stroke-opacity=".55"/><path d="M83 594v10m474-10v10" stroke="#f4c35e"/>
+  <g fill="#f4c35e"><path d="m312 612 8-5 8 5-8 5Z"/><circle cx="301" cy="612" r="2"/><circle cx="339" cy="612" r="2"/></g>
+</svg>

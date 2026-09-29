@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6ef">
+  <meta name="theme-color" content="#101e37">
   <meta name="description" content="ECOBOT-3 nasce dal progetto scolastico Robotica Creativa: materiali di recupero, lavoro di gruppo e un firmware ESP8266 che mette le idee in movimento.">
   <meta property="og:title" content="ECOBOT-3 — Le idee prendono movimento.">
   <meta property="og:description" content="Dalla Robotica Creativa al primo movimento: scopri il progetto scolastico, il robot, il firmware e l’app.">
@@ -11,6 +11,7 @@
   <meta property="og:locale" content="it_IT">
   <title>ECOBOT-3 — Le idee prendono movimento.</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 
@@ -24,7 +25,7 @@
   <a class="skip-link" href="#contenuto">Vai al contenuto</a>
   <header class="site-header">
     <div class="header-inner wrap">
-      <a class="brand" href="#inizio" aria-label="ECOBOT-3, inizio pagina"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2v6M6 15H3v12h3m28-12h3v12h-3"/><rect x="7" y="9" width="26" height="25" rx="8"/><path d="M14 26h12"/><circle cx="14" cy="18" r="2"/><circle cx="26" cy="18" r="2"/></svg><span>ECOBOT<span class="brand-number">–3</span></span></a>
+      <a class="brand" href="#inizio" aria-label="ECOBOT-3, inizio pagina"><img src="assets/favicon.svg" width="38" height="38" alt=""><span>ECOBOT<span class="brand-number">–3</span></span></a>
       <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu <span aria-hidden="true">☰</span></button>
       <nav id="navigation" aria-label="Navigazione principale">
         <a href="#progetto">Il progetto</a><a href="#robot">Il robot</a><a href="#firmware">Firmware</a><a href="#app">L’app</a><a href="flash.html">Flash USB</a>
@@ -33,16 +34,38 @@
     </div>
   </header>
   <main id="contenuto">
+    <div class="hero-shell">
     <section class="hero wrap" id="inizio" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> DALLA SCUOLA, CON CURIOSITÀ</p>
+        <p class="eyebrow"><span class="dot"></span> PICCOLI ROBOT. GRANDI IDEE.</p>
+        <p class="hero-kicker">ECOBOT<span>—3</span> <span class="kicker-rule" aria-hidden="true"></span></p>
         <h1 id="hero-title">Le idee<br>prendono<br><em>movimento.</em></h1>
         <p class="hero-description">Materiali di recupero, mani all’opera e voglia di provare. <strong>ECOBOT-3 è il frutto di Robotica Creativa:</strong> un progetto scolastico in cui si impara costruendo, insieme.</p>
-        <div class="hero-actions"><a class="button button-dark" href="#progetto">Scopri il progetto <span aria-hidden="true">↘</span></a><a class="text-link" href="flash.html">Come si installa <span aria-hidden="true">↗</span></a></div>
+        <div class="hero-actions"><a class="button button-dark" href="#robot">Entra nel laboratorio <span aria-hidden="true">↗</span></a><a class="text-link" href="flash.html">Come si installa <span aria-hidden="true">↗</span></a></div>
         <p class="school-note"><span class="small-mark" aria-hidden="true">✳</span> I.C. “Federico De Roberto” · Catania<br><span>Robotica educativa e creativa</span></p>
       </div>
-      <div class="robot-board" id="robot">
-        <div class="board-top"><span class="mono">QUADERNO DI LABORATORIO / 01</span><span class="board-cross" aria-hidden="true">+</span></div>
+      <figure class="solar-stage">
+        <div class="scene-top mono"><span>ROBOTICA CREATIVA</span><span>UNITÀ / 03</span></div>
+        <span class="hero-three" aria-hidden="true">3</span>
+        <img class="solar-mascot" src="assets/ecobot-solare.svg" width="640" height="640" fetchpriority="high" alt="La mascotte di ECOBOT-3: un robot immaginario blu, rosso e oro, davanti a un grande sole.">
+        <figcaption><span class="solar-symbol" aria-hidden="true">✳</span><span>GRANDE IMMAGINAZIONE.<br><strong>ENERGIA CREATIVA.</strong></span><span class="scene-index" aria-hidden="true">E—03</span></figcaption>
+      </figure>
+    </section>
+
+    </div>
+
+    <div class="principles" aria-label="I principi del progetto"><div class="wrap"><span><b aria-hidden="true">↺</b> Recuperare con creatività</span><span><b aria-hidden="true">✳</b> Imparare facendo</span><span><b aria-hidden="true">↔</b> Costruire insieme</span><span><b aria-hidden="true">⌁</b> Sperimentare davvero</span></div></div>
+
+    <section class="workshop section wrap" id="robot" aria-labelledby="workshop-title">
+      <div class="workshop-copy">
+        <p class="eyebrow">DALL’IMMAGINAZIONE AL BANCO DI SCUOLA</p>
+        <h2 id="workshop-title">Il nostro superpotere?<br><em>Costruire insieme.</em></h2>
+        <p class="lead">Un po’ di meraviglia, materiali di recupero e un circuito da scoprire. Il nostro robot prende forma così: una prova alla volta.</p>
+        <p>Esplora il telaio, i circuiti e il codice. Sono gli ingredienti di ECOBOT-3; a renderlo unico sono le idee di chi lo costruisce.</p>
+        <aside class="origin-note" aria-label="L’ispirazione del nome"><span class="origin-three" aria-hidden="true">3</span><div><p class="eyebrow">UN NUMERO, UNA SCINTILLA</p><p>Il <strong>3</strong> di ECOBOT-3 è un omaggio a <strong>Daitarn 3</strong>. I colori, il sole e lo spirito dei robot animati degli anni Ottanta incontrano la nostra voglia di inventare.</p></div></aside>
+      </div>
+      <div class="robot-board">
+        <div class="board-top"><span class="mono">OFFICINA ECOBOT / ESP8266</span><span class="board-cross" aria-hidden="true">+</span></div>
         <div class="robot-art" data-active-part="all">
           <svg viewBox="0 0 620 500" role="img" aria-labelledby="robot-title robot-desc">
             <title id="robot-title">Un’idea di robot, pezzo per pezzo</title>
@@ -107,8 +130,6 @@
         <p id="part-description" class="board-caption" role="tabpanel" aria-labelledby="tab-all" tabindex="0">Un’illustrazione dell’idea: ogni gruppo dà al suo robot una forma diversa.</p>
       </div>
     </section>
-
-    <div class="principles" aria-label="I principi del progetto"><div class="wrap"><span><b aria-hidden="true">↺</b> Recuperare con creatività</span><span><b aria-hidden="true">✳</b> Imparare facendo</span><span><b aria-hidden="true">↔</b> Costruire insieme</span><span><b aria-hidden="true">⌁</b> Sperimentare davvero</span></div></div>
 
     <section class="section wrap story" id="progetto" aria-labelledby="story-title">
       <div class="section-side"><p class="eyebrow">01 / LE NOSTRE RADICI</p><p class="margin-note">Prima del robot,<br>c’è un’idea di scuola.<span aria-hidden="true">↳</span></p></div>
