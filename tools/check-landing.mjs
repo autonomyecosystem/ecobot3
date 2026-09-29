@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
@@ -18,10 +18,18 @@ const report = [];
 try {
   for (const [name, width, height] of [['desktop',1440,1000],['tablet',768,1024],['mobile',390,844],['small',320,740]]) {
     const page = await browser.newPage({viewport:{width,height}, reducedMotion:'reduce'});
-    const errors = [], external = [];
+    const errors = [], external = [], refusedPrefetches = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => { if (!request.url().startsWith(base)) external.push(request.url()); });
-    page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
+    page.on('response', response => {
+      if (response.status() < 400) return;
+      // Cloudflare Speed Brain refuses speculative fetches for downloads.
+      // Only that explicit response is informational; real failures still fail.
+      const purpose = response.request().headers()['sec-purpose'] || '';
+      if (response.status() === 503 && purpose.includes('prefetch') && response.headers()['cf-speculation-refused']) {
+        refusedPrefetches.push(response.url());
+      } else errors.push(`${response.status()} ${response.url()}`);
+    });
     await page.goto(base, {waitUntil:'networkidle'});
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.title(), 'ECOBOT-3 — Le idee prendono movimento.');
@@ -75,10 +83,13 @@ try {
     await page.goto(base + 'guida.html');
     const download = page.waitForEvent('download');
     await page.getByRole('link',{name:/Guida tecnica firmware e app/}).click();
-    assert.equal((await download).suggestedFilename(), 'guida-tecnica.md');
+    const downloaded = await download;
+    assert.equal(downloaded.suggestedFilename(), 'guida-tecnica.md');
+    assert.equal(await downloaded.failure(), null);
+    assert.deepEqual(await readFile(await downloaded.path()), await readFile(new URL('../landing/risorse/guida-tecnica.md', import.meta.url)), 'Guida scaricata diversa dalla sorgente');
     assert.deepEqual(errors, [], `${name}: browser errors`);
     assert.deepEqual(external, [], `${name}: richieste esterne senza clic`);
-    report.push({viewport:name,width,height,result:'passed'});
+    report.push({viewport:name,width,height,result:'passed',refusedPrefetches});
     await page.close();
   }
   const fallback = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});

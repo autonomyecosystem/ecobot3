@@ -21,9 +21,15 @@ una sottocartella.
 
 ## Pubblicazione
 
-La cartella `landing/` è la radice pubblicabile; non servire la radice del
-repository, che contiene file di lavoro e configurazioni private.
-Nessun deployment pubblico viene eseguito come parte della creazione.
+Il 29 settembre 2026 il docente ha scelto `https://ecobot3.scuoleaperte.eu/`
+e autorizzato il rilascio con passaggio su GitHub. La cartella `landing/` è
+la sorgente editoriale; `../../Ecobot3-site/public/` è la copia pubblicabile
+del repository privato `autonomyecosystem/ecobot3-site`, branch `main`.
+Progetto Cloudflare Pages: `scuoleaperte-ecobot3`. Il dossier ACC registra
+candidato ed esito; l'executor DIYLOGIC non è abilitato per questo sito.
+Non servire la radice del repository firmware, che contiene file di lavoro
+e configurazioni private. Il resoconto della pubblicazione verificata è in
+[`PUBBLICAZIONE_WEB.md`](../docs/PUBBLICAZIONE_WEB.md).
 Il sito non installa cookie, non usa storage, analytics, CDN o font remoti.
 Il collegamento YouTube apre il video solo su azione dell’utente.
 
@@ -31,9 +37,8 @@ Prima di una pubblicazione successiva aggiornare la disponibilità dell’app
 (attualmente test interno, senza pulsante pubblico Play), stato del collaudo
 e copie della documentazione in `risorse/`. Il flash iniziale resta un flusso
 Android via USB OTG: la landing documenta e collega la procedura, ma non scrive
-direttamente il firmware dal browser. Impostare URL canonico, `og:url`,
-`og:image`, sitemap e metadati social assoluti quando si conosce l’indirizzo
-pubblico definitivo.
+direttamente il firmware dal browser. URL canonici, `og:url`, `og:image`,
+sitemap e metadati social assoluti puntano a `ecobot3.scuoleaperte.eu`.
 
 `flash.html` include anche il percorso per un telefono da banco senza Play
 Store: APK release firmato e installazione ADB/file manager. Questo percorso è
