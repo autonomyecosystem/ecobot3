@@ -37,7 +37,7 @@
 
     <nav class="guide-nav" aria-label="Indice della procedura">
       <a href="#prima">Prima di iniziare</a>
-      <a href="#senza-play">Play Store bloccato</a>
+      <a href="#download-app">Scarica l’app</a>
       <a href="#variante">Scegli la variante</a>
       <a href="#flash">Installa via USB</a>
       <a href="#verifica">Verifica e guida</a>
@@ -56,23 +56,23 @@
       </ul>
       <p class="note"><strong>Il browser non esegue il flash USB.</strong> Chrome, Safari e Firefox possono aprire la guida locale del robot dopo l’installazione. Il trasferimento iniziale usa l’app Android e il suo servizio USB.</p>
       <div class="downloads">
-        <a href="https://play.google.com/store/apps/details?id=it.ecobot.controller" target="_blank" rel="noopener noreferrer">ECOBOT-3 su Google Play <span>↗ app</span></a>
-        <a href="mailto:bytefullness@gmail.com?subject=ECOBOT-3%20%E2%80%94%20richiesta%20di%20test">Richiedi accesso al test dell’app <span>↗ email</span></a>
+        <a href="https://github.com/autonomyecosystem/ecobot3-app/releases/latest" target="_blank" rel="noopener noreferrer">Scarica l’APK da GitHub <span>↗ release ufficiale</span></a>
+        <a href="https://play.google.com/store/apps/details?id=it.ecobot.controller" target="_blank" rel="noopener noreferrer">Apri la scheda Google Play <span>↗ app</span></a>
       </div>
-      <p class="small-text">Il collegamento Play diventerà disponibile pubblicamente dopo l’approvazione della release. Durante il test chiuso l’accesso è limitato agli account iscritti alla traccia.</p>
+      <p class="small-text">Se la scheda Play non è ancora disponibile nel tuo paese o per il tuo account, usa la release APK ufficiale su GitHub. Il link Play diventerà operativo dopo l’approvazione della pubblicazione.</p>
     </section>
 
-    <section id="senza-play" aria-labelledby="senza-play-title">
-      <p class="eyebrow">NOTA PER IL BANCO DI PROVA</p>
-      <h2 id="senza-play-title">Se il Play Store è bloccato.</h2>
-      <p>Per il collaudo del robot puoi installare sul telefono da banco l’APK release firmato fornito dal referente, usando un cavo dati e l’autorizzazione Android per l’installazione da quella sorgente. L’app ECOBOT-3 può quindi eseguire il flash USB anche senza Play Store.</p>
+    <section id="download-app" aria-labelledby="download-app-title">
+      <p class="eyebrow">DOWNLOAD PUBBLICO / ECOBOT-3</p>
+      <h2 id="download-app-title">Scarica l’app dalla release ufficiale.</h2>
+      <p>Il repository pubblico <a href="https://github.com/autonomyecosystem/ecobot3-app" target="_blank" rel="noopener noreferrer">autonomyecosystem/ecobot3-app</a> raccoglie le release firmate dell’app Android. Apri la release più recente, scarica l’APK e controlla il checksum pubblicato insieme al file.</p>
       <ol>
-        <li>Usa solo l’APK release originale del progetto: non usare AAB, build debug o mirror non verificati.</li>
-        <li>Con ADB autorizzato sul banco, esegui <code>adb install -r ECOBOT-3-1.0.1-release.apk</code>; in alternativa apri l’APK dal file manager e conferma l’aggiornamento.</li>
-        <li>Apri ECOBOT-3 e segui la procedura dal punto <a href="#variante">Scegli la variante</a>.</li>
+        <li>Scarica soltanto l’APK dalla pagina <a href="https://github.com/autonomyecosystem/ecobot3-app/releases/latest" target="_blank" rel="noopener noreferrer">Latest release</a>; non usare mirror o build debug.</li>
+        <li>Apri il file scaricato dal file manager. Android può chiedere di autorizzare temporaneamente l’installazione per l’app che lo apre.</li>
+        <li>Conferma l’aggiornamento, apri ECOBOT-3 e segui la procedura dal punto <a href="#variante">Scegli la variante</a>.</li>
       </ol>
-      <p class="small-text">Se Android segnala che le firme non coincidono, l’APK già presente proviene da un altro canale. Non disinstallarlo senza salvare prima i dati del banco: per il collaudo puoi continuare con la versione già installata oppure chiedere al referente una procedura di sostituzione.</p>
-      <p class="note"><strong>Questo installa l’app per il collaudo hardware.</strong> Non equivale all’iscrizione al test chiuso Google Play. Per il conteggio Play servono account reali iscritti alla traccia chiusa e dispositivi sui quali Google Play sia disponibile; usa il telefono da banco per verificare flash, Wi-Fi, comandi e STOP.</p>
+      <p class="small-text">Se Android segnala che le firme non coincidono, l’app già presente proviene da un altro canale. Non procedere con file di origine incerta: conserva i dati necessari e contatta l’assistenza.</p>
+      <p class="note"><strong>Usa sempre la release ufficiale.</strong> Il download GitHub serve a installare l’app quando Google Play non è disponibile; la pubblicazione e gli aggiornamenti su Play seguono il loro normale processo di revisione.</p>
     </section>
 
     <section id="variante" aria-labelledby="variante-title">
@@ -137,12 +137,13 @@
         <a href="guida.html#firmware">Guida tecnica firmware e app <span>↗</span></a>
         <a href="risorse/collaudo.md" download>Registro delle prove e del collaudo <span>↓ .md</span></a>
         <a href="privacy.html">Privacy e funzionamento locale <span>↗</span></a>
+        <a href="condizioni.html">Condizioni d’uso e sicurezza <span>↗</span></a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-bottom"><p>ECOBOT-3 · Robotica Creativa · Prof. Giuseppe David</p><div><a href="index.html">Il progetto</a><a href="guida.html">Guida</a><a href="privacy.html">Privacy</a><a href="mailto:bytefullness@gmail.com">Contatti</a></div></div>
+    <div class="wrap footer-bottom"><p>ECOBOT-3 · Robotica Creativa · Prof. Giuseppe David</p><div><a href="index.html">Il progetto</a><a href="guida.html">Guida</a><a href="privacy.html">Privacy</a><a href="condizioni.html">Condizioni</a><a href="mailto:bytefullness@gmail.com">Contatti</a></div></div>
   </footer>
 </body>
 </html>

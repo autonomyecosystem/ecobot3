@@ -59,12 +59,16 @@ try {
     await page.screenshot({path:join(results,`${name}.png`),fullPage:true});
     if (name === 'desktop') await page.screenshot({path:join(results,'desktop-hero.png')});
 
-    for (const path of ['index.html','guida.html','flash.html','privacy.html']) {
+    for (const path of ['index.html','guida.html','flash.html','privacy.html','condizioni.html']) {
       await page.goto(base + path, {waitUntil:'networkidle'});
       if (path === 'flash.html') {
         assert.equal(await page.title(), 'Flash USB e primo avvio — ECOBOT-3');
         assert.equal(await page.getByRole('heading',{name:/Flash USB/}).count(), 1);
         assert.match(await page.locator('main').innerText(), /No, installa via USB/);
+      }
+      if (path === 'condizioni.html') {
+        assert.equal(await page.title(), 'Condizioni d’uso — ECOBOT-3');
+        assert.match(await page.locator('main').innerText(), /Uso responsabile/);
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${name}/${path}: overflow`);
       assert.deepEqual(await page.locator('img').evaluateAll(images => images.filter(img => !img.complete || !img.naturalWidth).map(img => img.src)), []);

@@ -12,10 +12,11 @@ la verifica dei motori e del flash su ciascuna scheda fisica.
 
 ## Uso dal telefono
 
-Richiede Android 10 o successivo. Installa l’APK di test prodotto in
-`android/app/build/outputs/apk/debug/app-debug.apk` aprendo il file sul telefono
-e autorizzando l’installazione per l’app che lo apre. L’AAB serve alla
-distribuzione Play Store, non si installa direttamente.
+Richiede Android 10 o successivo. Per l’installazione dell’app usa l’APK release
+pubblicato in [ECOBOT-3 su GitHub](https://github.com/autonomyecosystem/ecobot3-app/releases/latest).
+Scarica il file dalla release più recente, verifica il checksum allegato e
+aprilo dal file manager Android. L’AAB serve alla distribuzione Play Store, non
+si installa direttamente.
 
 **Robot già pronto:** scegli «Sì, vai alla guida», accendi il robot, inserisci
 l’SSID visibile nelle impostazioni Wi-Fi e conferma la richiesta di Android.

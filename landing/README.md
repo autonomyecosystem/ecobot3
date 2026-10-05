@@ -33,17 +33,19 @@ e configurazioni private. Il resoconto della pubblicazione verificata è in
 Il sito non installa cookie, non usa storage, analytics, CDN o font remoti.
 Il collegamento YouTube apre il video solo su azione dell’utente.
 
-Prima di una pubblicazione successiva aggiornare la disponibilità dell’app
-(attualmente test interno, senza pulsante pubblico Play), stato del collaudo
-e copie della documentazione in `risorse/`. Il flash iniziale resta un flusso
-Android via USB OTG: la landing documenta e collega la procedura, ma non scrive
-direttamente il firmware dal browser. URL canonici, `og:url`, `og:image`,
-sitemap e metadati social assoluti puntano a `ecobot3.scuoleaperte.eu`.
+La landing presenta il download pubblico dell’APK release nel repository
+`https://github.com/autonomyecosystem/ecobot3-app/releases/latest`. Il link
+Google Play punta al package `it.ecobot.controller` e resta accompagnato da una
+nota di disponibilità finché la scheda non è verificata pubblicamente. Il flash
+iniziale resta un flusso Android via USB OTG: la landing documenta e collega la
+procedura, ma non scrive direttamente il firmware dal browser. URL canonici,
+`og:url`, `og:image`, sitemap e metadati social assoluti puntano a
+`ecobot3.scuoleaperte.eu`.
 
-`flash.html` include anche il percorso per un telefono da banco senza Play
-Store: APK release firmato e installazione ADB/file manager. Questo percorso è
-solo per il collaudo fisico; il sideload non iscrive un account al test chiuso
-Google Play e non sostituisce i tester necessari alla pubblicazione.
+`flash.html` spiega al pubblico come scaricare l’APK dalla release ufficiale,
+verificare il checksum e installarlo dal file manager Android. I dettagli di
+build e collaudo riservati allo sviluppo restano nella documentazione tecnica
+del repository firmware.
 
 ## Fonti e risorse
 
