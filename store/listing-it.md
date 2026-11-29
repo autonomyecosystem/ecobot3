@@ -33,7 +33,7 @@ un adattatore seriale compatibile. Il robot e gli accessori non sono inclusi.
 
 **Assistenza:** bytefullness@gmail.com.
 
-**Account Play scelto:** `<ID-account-sviluppatore>`, già usato per Diylogic Installer.
+**Account Play scelto:** lo stesso di Diylogic Installer; ID nel profilo locale `store/play-account.json`.
 
 **Stato al 25 settembre 2026:** testi italiani, icona, banner e due screenshot
 reali salvati nella scheda predefinita, pronta per essere inviata in revisione.

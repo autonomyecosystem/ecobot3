@@ -6,10 +6,9 @@ versione **1 (1.0.0)** sul **test interno**: stato API `completed`, AAB con
 SHA-256 identico al candidato locale. La traccia produzione è vuota.
 Il 403 è risolto: i due publisher hanno ora i permessi corretti sull'app ECOBOT.
 Il docente ha autorizzato
-il flusso come Diylogic e indicato l’account `<ID-account-sviluppatore>`,
-`bytefullness@gmail.com`. Il publisher SchoolAssistant e le verifiche sono
-in [SCHOOLASSISTANT_PLAY.md](SCHOOLASSISTANT_PLAY.md); il primo collegamento
-Console è descritto in [PRIMO_ACCESSO_PLAY.md](PRIMO_ACCESSO_PLAY.md).
+il flusso come Diylogic, sullo stesso account sviluppatore. Profilo account,
+publisher SchoolAssistant, verifiche e primo collegamento Console sono
+registrati nei documenti operativi locali, esclusi dal repository pubblico.
 
 Pacchetto in `build/distribution/`: `ECOBOT-3-1.0.0-release.apk` installabile,
 `ECOBOT-3-1.0.0-release.aab` per Play, tre immagini OTA, tre immagini USB,

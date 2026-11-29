@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
 import sqlite3
 import subprocess
 
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHOOL = ROOT.parent / 'schoolassistant'
 config = json.loads((SCHOOL / 'installation.json').read_text())
 data = (SCHOOL / config['data']).resolve()
-keytool = Path('/home/utente/.local/opt/jdk-17.0.20.1+1/bin/keytool')
+keytool = Path(os.environ['JAVA_HOME']) / 'bin/keytool' if os.environ.get('JAVA_HOME') else Path(shutil.which('keytool') or 'keytool')
 private = data / 'session/ecobot-signing'
 
 

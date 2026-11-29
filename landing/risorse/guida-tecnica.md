@@ -6,7 +6,7 @@ ECOBOT?»**: **«Sì, vai alla guida»** apre direttamente i comandi;
 **«No, installa via USB»** apre l’installazione. La WebUI resta disponibile
 all’indirizzo `http://192.168.4.1/`, anche su Safari.
 
-Stato delle prove e attività residue: [piano e avanzamento](docs/PIANO_MIGRAZIONE_E_APP.md)
+Stato delle prove e attività residue: [stato del progetto](https://github.com/autonomyecosystem/ecobot3-app/blob/main/docs/STATO.md)
 e [collaudo](docs/COLLAUDO.md). La compilazione e i test software non sostituiscono
 la verifica dei motori e del flash su ciascuna scheda fisica.
 

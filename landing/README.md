@@ -28,8 +28,8 @@ del repository privato `autonomyecosystem/ecobot3-site`, branch `main`.
 Progetto Cloudflare Pages: `scuoleaperte-ecobot3`. Il dossier ACC registra
 candidato ed esito; l'executor DIYLOGIC non è abilitato per questo sito.
 Non servire la radice del repository firmware, che contiene file di lavoro
-e configurazioni private. Il resoconto della pubblicazione verificata è in
-[`PUBBLICAZIONE_WEB.md`](../docs/PUBBLICAZIONE_WEB.md).
+e configurazioni private. Il resoconto della pubblicazione verificata è nel documento operativo locale
+`docs/PUBBLICAZIONE_WEB.md`, escluso dal repository pubblico.
 Il sito non installa cookie, non usa storage, analytics, CDN o font remoti.
 Il collegamento YouTube apre il video solo su azione dell’utente.
 

@@ -1,11 +1,19 @@
 # ECOBOT-3: continuità del lavoro
 
-Prima di intervenire sul firmware o sull'app Android, leggere
-[`docs/PIANO_MIGRAZIONE_E_APP.md`](docs/PIANO_MIGRAZIONE_E_APP.md).
+Repository pubblico: https://github.com/autonomyecosystem/ecobot3-app (MIT per
+il codice, CC BY-SA 4.0 per la documentazione). Lo sviluppo è condiviso con i
+collaboratori del repository.
 
-Il documento registra le decisioni concordate con l'utente e lo stato del
-progetto al 24 settembre 2026. L'utente ha chiesto di salvare il piano affinché
-la prossima sessione possa prenderne in carico l'attuazione. Quando chiede di
-proseguire, partire dalla ricognizione e dalle attività indicate nel piano,
-verificare lo stato corrente del repository e aggiornare il documento con i
-progressi effettivi.
+Prima di intervenire su firmware o app leggere [`README.md`](README.md),
+[`docs/STATO.md`](docs/STATO.md) e [`docs/PROTOCOLLO.md`](docs/PROTOCOLLO.md).
+Le modifiche al protocollo restano compatibili con WebUI e app già distribuite:
+si aggiungono campi, endpoint e codici, senza cambiare quelli esistenti.
+
+Nel checkout del docente esistono anche documenti operativi **locali**, esclusi
+da Git perché contengono account, deleghe e cronologia delle pubblicazioni:
+`docs/PIANO_MIGRAZIONE_E_APP.md` (diario delle decisioni concordate e degli
+avanzamenti), `docs/SCHOOLASSISTANT_PLAY.md`, `docs/PRIMO_ACCESSO_PLAY.md`,
+`docs/PUBBLICAZIONE_WEB.md`, `store/play-account.json` e
+`store/release-policy.json`. Se presenti, leggere il diario e aggiornarlo con i
+progressi effettivi. Non aggiungerli al repository e non copiarne ID, email,
+URL della Console o percorsi locali nei file pubblici.

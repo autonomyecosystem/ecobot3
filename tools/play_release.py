@@ -24,7 +24,8 @@ from cryptography.hazmat.primitives.asymmetric import padding
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = 'it.ecobot.controller'
-JAVA = Path('/home/utente/.local/opt/jdk-17.0.20.1+1/bin/java')
+# JDK 17 from JAVA_HOME, otherwise the first java on PATH.
+JAVA = Path(os.environ['JAVA_HOME']) / 'bin/java' if os.environ.get('JAVA_HOME') else Path(shutil.which('java') or 'java')
 BUNDLETOOL = ROOT / '.tools/bundletool-all-1.18.1.jar'
 BUNDLETOOL_SHA = '675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c'
 API = 'https://androidpublisher.googleapis.com/androidpublisher/v3'
@@ -204,7 +205,8 @@ class PlayApi:
         credential = read_json(file)
         if (credential.get('type') != 'service_account' or credential.get('token_uri') != TOKEN or
                 credential.get('client_email') != reference['clientEmail'] or
-                credential.get('project_id') != '<progetto-google-cloud>'):
+                # A service account e-mail is <name>@<project>.iam.gserviceaccount.com.
+                credential.get('project_id') != reference['clientEmail'].split('@')[-1].split('.')[0]):
             raise ValueError('Identità publisher diversa dal profilo')
         encode = lambda raw: base64.urlsafe_b64encode(raw).rstrip(b'=')
         stamp = int(time.time())

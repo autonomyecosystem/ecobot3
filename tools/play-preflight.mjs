@@ -13,7 +13,7 @@ if (args.some(arg => arg !== '--online') || args.length > 1) {
 const online = args.includes('--online');
 const tokenUrl = 'https://oauth2.googleapis.com/token';
 const api = 'https://androidpublisher.googleapis.com/androidpublisher/v3';
-const expectedProject = '<progetto-google-cloud>';
+const expectedProject = profile.googleCloudProject;
 const checks = [];
 
 async function probe(token, packageName) {

@@ -2,7 +2,8 @@
 
 Revisione: 28 settembre 2026. Per uso del robot vedere il
 [manuale d’uso](MANUALE_USO.md). Prima di modificare firmware o app leggere
-il [piano concordato](PIANO_MIGRAZIONE_E_APP.md) e il [collaudo](COLLAUDO.md).
+lo [stato del progetto](STATO.md), il [protocollo](PROTOCOLLO.md) e il
+[collaudo](COLLAUDO.md).
 
 ## 1. Struttura e responsabilità
 
@@ -130,9 +131,10 @@ Il publisher richiede evidenze distinte per software, hardware e setup Play.
 
 ## 6. Preparare e pubblicare su Google Play
 
-Account `<ID-account-sviluppatore>`, app Console `<ID-app-console>`. La delega
-del titolare è già registrata in `store/release-policy.json`; le credenziali
-private rimangono nei percorsi ACC, mai nel repository. Usare il publisher
+Account sviluppatore, app Console e delega del titolare sono registrati nei
+profili `store/play-account.json` e `store/release-policy.json`. Sono file
+locali esclusi da Git; le credenziali private rimangono nei percorsi ACC, mai
+nel repository. Usare il publisher
 dedicato ECOBOT e non modificare il runner ACC vincolato a Diylogic.
 
 ```bash
@@ -162,8 +164,8 @@ Per completare la scheda: pubblicare l’HTML privacy scelto dal titolare,
 verificare il suo URL, completare pubblico 8+/Families e bozza Data safety,
 documentare il servizio USB con video reale e impostare i paesi. La Console
 richiede inoltre un test chiuso con almeno 12 iscritti per 14 giorni per
-l’accesso alla produzione. Dettagli in [distribuzione](DISTRIBUZIONE.md) e
-[dossier SchoolAssistant](SCHOOLASSISTANT_PLAY.md).
+l’accesso alla produzione. Dettagli in [distribuzione](DISTRIBUZIONE.md) e nel
+dossier SchoolAssistant `docs/SCHOOLASSISTANT_PLAY.md`, locale e non pubblicato.
 
 Per organizzare il coinvolgimento usare una lista email o un Google Group nella
 traccia chiusa, condividere il link di opt-in e mantenere un calendario di

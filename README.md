@@ -1,173 +1,172 @@
-# ECOBOT-3 — firmware ESP8266 e app Android
+# ECOBOT-3 · Robotica Creativa
 
-Un’unica app per installare il firmware via USB OTG e guidare il robot sul suo
-Wi-Fi, senza Internet. La prima schermata chiede **«Il robot ha già il firmware
-ECOBOT?»**: **«Sì, vai alla guida»** apre direttamente i comandi;
-**«No, installa via USB»** apre l’installazione. La WebUI resta disponibile
-all’indirizzo `http://192.168.4.1/`, anche su Safari.
+**Piccoli robot, grandi idee.** ECOBOT-3 è il robot didattico del progetto
+**Robotica Creativa** del [Team Scuole Aperte](https://scuoleaperte.eu/il-team.html),
+un gruppo di docenti di Catania. Il progetto nasce all'I.C. "Federico De Roberto".
+Questo repository raccoglie tutto ciò che serve per far muovere il robot:
+firmware per ESP8266, pagina di guida integrata, app Android e documentazione.
 
-Stato delle prove e attività residue: [piano e avanzamento](docs/PIANO_MIGRAZIONE_E_APP.md)
-e [collaudo](docs/COLLAUDO.md). La compilazione e i test software non sostituiscono
-la verifica dei motori e del flash su ciascuna scheda fisica.
+[Sito del progetto](https://ecobot3.scuoleaperte.eu/) ·
+[Scarica l'app Android](https://github.com/autonomyecosystem/ecobot3-app/releases/latest) ·
+[Installazione via USB](https://ecobot3.scuoleaperte.eu/flash) ·
+[Manuale d'uso](docs/MANUALE_USO.md) ·
+[Protocollo](docs/PROTOCOLLO.md)
 
-## Landing del progetto
+## Il progetto didattico
 
-Manuali del repository: [manuale d’uso](docs/MANUALE_USO.md) per installazione,
-guida e risoluzione dei problemi; [guida tecnica](docs/GUIDA_TECNICA.md) per
-build, protocollo, verifiche, manutenzione e pubblicazione.
+[Robotica Creativa](https://scuoleaperte.eu/progetti/progetto-robotica-creativa.html)
+è un laboratorio di tecnologia, scienze e creatività per la scuola secondaria di
+primo grado e, in continuità, per le classi quinte della primaria. Gli studenti
+progettano e costruiscono robot capaci di muoversi nello spazio. Il telaio nasce
+da materiali di recupero, come vecchi PC e periferiche; i ruoli ruotano e ogni
+contributo conta.
 
-[Landing ECOBOT-3](landing/index.html): origini nel progetto scolastico Robotica
-Creativa, robot, firmware e app Android. Include una [guida pratica](landing/guida.html)
-e la [procedura di flash USB](landing/flash.html), oltre alle risorse tecniche
-scaricabili. È un sito statico indipendente dalla WebUI del robot.
+Il percorso segue quattro tappe:
 
-Per l’anteprima: `python3 -m http.server 8080 --bind 127.0.0.1 --directory landing`,
-poi aprire `http://127.0.0.1:8080`. Fonti, verifica e pubblicazione sono descritte
-in [landing/README.md](landing/README.md).
+1. **Immagina**: si sceglie una piccola sfida, si disegna il progetto e si
+   riconoscono i componenti.
+2. **Costruisci**: si montano telaio, ruote e supporti. L'adulto verifica
+   cablaggi, alimentazione e batterie.
+3. **Sperimenta**: si prevede il movimento, si prova un percorso, si confrontano
+   distanze e tempi.
+4. **Racconta**: si prepara la carta d'identità del robot e si descrive una
+   modifica, il suo effetto e il tentativo successivo.
 
-## Uso dal telefono
+Il "3" del nome è un omaggio a Daitarn 3 e ai robot animati degli anni Ottanta.
+Il progetto fa parte di [Scuole Aperte](https://scuoleaperte.eu/), la piattaforma
+del team per una scuola inclusiva, laboratoriale e aperta al territorio.
+[Guarda la sintesi del laboratorio su YouTube](https://www.youtube.com/watch?v=uEFPKoT3FII).
 
-Richiede Android 10 o successivo. Per il banco senza Play Store usa l’APK release
-firmato consegnato dal referente, aprilo dal file manager oppure installalo via
-ADB con `adb install -r`. L’AAB serve alla distribuzione Play Store, non si
-installa direttamente. La procedura completa è in
-[flash USB](landing/flash.html).
+## Come funziona
 
-**Robot già pronto:** scegli «Sì, vai alla guida», accendi il robot, inserisci
-l’SSID visibile nelle impostazioni Wi-Fi e conferma la richiesta di Android.
-La rete è aperta e non ha Internet. Per collegamento manuale usa «Apri
-impostazioni Wi-Fi», resta sulla rete del robot e poi «Sono già collegato al
-Wi-Fi del robot». L’app riconosce il protocollo 2; un vecchio firmware va
-aggiornato tramite il percorso USB.
-
-**Prima installazione:** telefono con USB host/OTG, cavo **dati**, scheda ESP8266
-con almeno 4 MB di flash. Togli alimentazione ai motori e collega la scheda
-al telefono. Scegli la variante hardware corretta, conferma la sostituzione
-di firmware e impostazioni, autorizza l’USB. Le tre immagini sono incluse
-nell’app. La scrittura a 115200 baud richiede alcuni minuti: attendi la
-verifica prima di scollegare. Al termine scegli «Passa alla guida».
-
-Per schede senza reset automatico: tieni FLASH/BOOT, premi e rilascia RESET,
-rilascia FLASH e seleziona BOOT manuale. Un modulo ESP-12E senza interfaccia USB
-richiede un adattatore USB seriale con segnali a 3,3 V e cablaggio di boot.
-Il chip viene identificato prima della scrittura; il driver motori deve
-essere scelto dall’utente perché non è rilevabile dalla porta seriale.
-Un’interruzione del flash USB richiede una nuova installazione via USB.
-
-**Guida:** «Torretta e guida» raccoglie entrambi i controlli touch e le quattro
-azioni in una schermata fissa, senza scroll. Il pulsante Wi-Fi apre il pannello
-di connessione; soltanto parametri e manutenzione scorrono. Trascina il joystick
-e rilascialo per fermarti. STOP arresta il
-robot e invalida la sessione. Dopo cambio app, perdita di rete o errore si
-riprende esplicitamente il controllo. Sono disponibili torretta, cannone,
-sirena, luci, infrarossi, parametri, rinomina SSID, riavvio e aggiornamento OTA.
-
-**OTA:** seleziona il solo file applicativo `ecobot3_<scheda>.bin`, scegli
-«Riprendi controllo» se necessario dopo il selettore file, quindi conferma.
-Il firmware ferma le uscite, controlla dimensione, checksum e identità della
-scheda e cambia partizione di avvio solo dopo una scrittura valida. La WebUI
-offre lo stesso aggiornamento in `/update`. Le immagini USB complete non
-sono file OTA.
-
-## Build firmware su Linux x86-64
-
-Servono Git, curl, tar, make, compilatore C, Python con supporto venv; Node.js
-per i test WebUI. Il setup scarica dipendenze fissate e le isola in `.tools/`.
-SDK ufficiale **ESP8266_RTOS_SDK v3.4**, commit
-`89a3f254b63819035f65d9c5dcdae8864f1a6a8a`, GCC 8.4 esp-2020r3 e Python 3.9.23.
-La directory `.pio-local/` preesistente non viene usata né modificata.
-
-```bash
-tools/setup-firmware.sh
-tools/build-firmware.sh d1mini_mx1919
-tools/build-firmware.sh esp12e_l293d
-tools/build-firmware.sh d1mini_dual_pwm
-tools/test-firmware.sh
+```text
+ Telefono o tablet                   ECOBOT-3 (ESP8266)
+┌──────────────────┐   Wi-Fi aperto  ┌───────────────────────────┐
+│ App Android      │ ──────────────▶ │ Access point 192.168.4.1  │
+│ oppure browser   │  HTTP locale,   │ Firmware ECOBOT-3         │──▶ motori
+│ (anche iPhone)   │  senza Internet │ WebUI integrata           │──▶ torretta pan/tilt
+└──────────────────┘ ◀────────────── │ STOP prioritario, watchdog│──▶ luci, sirena, IR, cannone
+                       ACK e stato   └───────────────────────────┘
 ```
 
-Le sorgenti firmware sono solo in `main/`; gli asset gzip sono generati da
-`assets/` durante la build con timestamp zero. I risultati e le configurazioni
-sono separati in `build/<scheda>/`. Per personalizzare:
+Il robot crea una propria rete Wi-Fi e ospita la pagina di guida: per comandarlo
+non serve Internet. Il telefono si collega direttamente al robot. Il firmware
+ferma i motori se i comandi smettono di arrivare.
+
+## Contenuto del repository
+
+| Percorso | Contenuto |
+| --- | --- |
+| [`main/`](main) | Firmware in C per ESP8266_RTOS_SDK v3.4: guida, torretta, azioni, OTA, Wi-Fi |
+| [`assets/`](assets) | WebUI servita dal robot, compresa la pagina di aggiornamento `/update` |
+| [`android/`](android) | App Android nativa in Kotlin e Jetpack Compose: guida e installazione USB OTG |
+| [`config/`](config) | Le tre configurazioni hardware supportate |
+| [`docs/`](docs) | Manuale d'uso, guida tecnica, protocollo, collaudo, distribuzione |
+| [`landing/`](landing) | Sito statico del progetto, pubblicato su ecobot3.scuoleaperte.eu |
+| [`store/`](store) | Scheda Google Play, grafica e informativa privacy |
+| [`tests/`](tests), [`tools/`](tools) | Test e script di build, confezionamento e verifica |
+
+## Per iniziare
+
+**Il robot ha già il firmware?** Collega il telefono alla rete Wi-Fi del robot.
+Con Android usa l'app ECOBOT-3. Con qualsiasi browser, compreso Safari, apri
+`http://192.168.4.1/`.
+
+**Robot nuovo?** Installa l'app su un telefono Android 10 o successivo e scegli
+«No, installa via USB». Servono un adattatore USB OTG e un cavo dati. Le immagini
+firmware per le tre schede sono incluse nell'app. La procedura completa è sul
+[sito](https://ecobot3.scuoleaperte.eu/flash).
+
+L'APK firmato è nelle [release](https://github.com/autonomyecosystem/ecobot3-app/releases/latest),
+con checksum in `SHA256SUMS`. La pubblicazione su Google Play è in preparazione.
+
+### Hardware supportato
+
+| Variante | Scheda | Driver motori |
+| --- | --- | --- |
+| `d1mini_mx1919` (consigliata) | Wemos D1 mini | MX1919H |
+| `esp12e_l293d` | ESP-12E con motor shield | L293D |
+| `d1mini_dual_pwm` | Wemos D1 mini | doppio PWM/DIR |
+
+Torretta pan/tilt su GPIO14/GPIO12, buzzer GPIO15, cannone GPIO13, luci GPIO1,
+infrarossi GPIO3. Flash minima 4 MB. I dettagli dei pin sono nella
+[guida tecnica](docs/GUIDA_TECNICA.md).
+
+## Sviluppo
+
+### Firmware (Linux x86-64)
+
+Servono Git, curl, tar, make, un compilatore C e Python con venv. Per i test
+della WebUI serve anche Node.js. Il setup scarica SDK, toolchain e dipendenze
+in versioni fissate e li isola in `.tools/`.
 
 ```bash
-tools/build-firmware.sh d1mini_mx1919 menuconfig
-```
-
-Non cambiare la variante motori all’interno della directory di un’altra
-scheda: la build verifica la corrispondenza. Dopo modifiche a `sdkconfig.defaults`,
-per ripartire dai valori aggiornati elimina **solo** il file locale
-`build/<scheda>/sdkconfig` e ricompila. Diagnostica seriale disabilitata nella
-configurazione distribuita; attivandola, luci e infrarossi su GPIO1/GPIO3 vengono
-disabilitati.
-
-### Flash da computer
-
-Per la prima migrazione dal firmware Arduino le impostazioni vengono azzerate;
-non è prevista migrazione EEPROM. Con motori non alimentati e porta corretta:
-
-```bash
-tools/build-firmware.sh d1mini_mx1919 -p /dev/ttyUSB0 erase_flash
+tools/setup-firmware.sh                 # una volta
+tools/build-firmware.sh d1mini_mx1919   # oppure esp12e_l293d, d1mini_dual_pwm
+tools/test-firmware.sh                  # test C (ASan/UBSan), WebUI e asset
 tools/build-firmware.sh d1mini_mx1919 -p /dev/ttyUSB0 flash
 ```
 
-La build stampa anche il comando esptool completo. Layout flash 4 MB:
+La WebUI in `assets/` viene compressa e incorporata nel firmware a ogni build.
+La versione del firmware si trova in [`version.txt`](version.txt).
 
-| Area | Offset | Dimensione |
-| --- | --- | --- |
-| Bootloader | `0x00000` | fino a `0x8000` |
-| Tabella partizioni | `0x08000` | `0x1000` |
-| NVS | `0x09000` | `0x6000` |
-| Selezione OTA | `0x0f000` | `0x2000` |
-| PHY (riservata) | `0x11000` | `0x1000` |
-| Applicazione OTA 0 | `0x20000` | `0x180000` (1.572.864 byte) |
-| Applicazione OTA 1 | `0x1a0000` | `0x180000` |
+### App Android
 
-Il confezionamento Android unisce bootloader, tabella, selezione OTA iniziale
-e applicazione con spazi `0xff`, azzerando anche NVS. Il catalogo SHA-256 viene
-controllato nell’app; lo stub Espressif rilegge il digest MD5 della flash prima
-del riavvio. Questi controlli verificano l’integrità, non autenticano un utente
-sulla rete aperta.
-
-### Pin mantenuti
-
-| Variante | Motore sinistro | Motore destro |
-| --- | --- | --- |
-| `d1mini_mx1919` | INA GPIO5, INB GPIO4 | INA GPIO0, INB GPIO2 |
-| `esp12e_l293d` | PWM GPIO5, DIR GPIO0 | PWM GPIO4, DIR GPIO2 |
-| `d1mini_dual_pwm` | PWM GPIO5, DIR/PWM GPIO4 | PWM GPIO0, DIR/PWM GPIO2 |
-
-Comuni: pan GPIO14, tilt GPIO12, buzzer GPIO15, cannone GPIO13, luci GPIO1,
-infrarossi GPIO3. Servo e sirena usano FRC1, i motori il timer WDEV del driver
-PWM SDK. Le temporizzazioni elettriche vanno confermate sul robot.
-
-## Build Android
-
-Compila prima **tutte e tre** le varianti firmware. JDK 17, Android SDK con
-`platforms;android-36` e `build-tools;35.0.0`; licenze SDK accettate secondo
-l’installazione locale. Imposta `JAVA_HOME` e `ANDROID_HOME`, oppure
-`sdk.dir` in `android/local.properties` (non tracciato).
+JDK 17 e Android SDK con piattaforma 36. Compila prima le tre varianti firmware:
+l'app le include per l'installazione USB.
 
 ```bash
 android/gradlew -p android :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
-android/gradlew -p android :app:connectedDebugAndroidTest
-android/gradlew -p android :app:bundleRelease
 ```
 
-`preBuild` esegue `tools/package-firmware.py` e include automaticamente le tre
-immagini e il catalogo. Ricompila il firmware dopo ogni sua modifica, prima
-di creare un nuovo APK. La build fallisce se manca un’immagine.
+Pacchetto `it.ecobot.controller`, Android 10 o successivo, target API 36. Per una
+build release firmata usa una **tua** chiave in `android/signing.properties`,
+partendo dal modello `.example`. Chiavi e password non vanno mai nel repository.
 
-Il progetto usa `it.ecobot.controller`, versione 1.0.1/code 2, min API 29 e
-target API 36. Per firmare il bundle configura una **propria** chiave di upload
-in `android/signing.properties`, usando il modello `.example`. Senza quella
-configurazione viene prodotto un AAB non firmato. Non inserire chiavi o
-password nel repository.
+### Scrivere un client
 
-La schermata iniziale offre l’informativa privacy anche senza Internet.
-La build include automaticamente `store/privacy-it.html`, la stessa pagina
-da pubblicare sul sito e indicare in Play Console. La versione 1.0.0/code 1
-rimane il rilascio già verificato sul test interno; la nuova build richiede
-i propri controlli prima del caricamento.
+App e WebUI parlano lo stesso protocollo HTTP locale, documentato in
+[`docs/PROTOCOLLO.md`](docs/PROTOCOLLO.md). Il documento descrive sessione e
+lock, sequenze e ACK, STOP, watchdog, `/getinfo` e `/status`, codici di errore
+e OTA. Contiene anche indicazioni per app native Android e iOS.
 
-Per scheda store, grafica e privacy: [distribuzione](docs/DISTRIBUZIONE.md).
-Per il contratto condiviso app/WebUI: [protocollo](docs/PROTOCOLLO.md).
+## Stato del progetto
+
+- Firmware **1.1.0** e app **1.0.1**: build e test software superati sulle tre
+  varianti.
+- App 1.0.0 disponibile sulla traccia di test interno di Google Play.
+- Collaudo fisico su robot reali, test chiuso Play e pubblicazione in
+  produzione **ancora da completare**. Il registro delle prove è in
+  [`docs/COLLAUDO.md`](docs/COLLAUDO.md); attività e prossimi passi sono in
+  [`docs/STATO.md`](docs/STATO.md).
+
+## Sicurezza
+
+ECOBOT-3 è pensato per l'uso in classe sotto la supervisione di un adulto.
+La rete Wi-Fi del robot è aperta per semplicità didattica. Il lock di sessione
+coordina i client ma **non è autenticazione**: chiunque sia collegato alla rete
+può premere STOP. Prima di alimentare i motori, controlla batterie, cablaggi e
+spazio libero intorno al robot. Le
+[condizioni d'uso](https://ecobot3.scuoleaperte.eu/condizioni) contengono le
+indicazioni complete.
+
+## Contribuire
+
+Il progetto è sviluppato dal Team Scuole Aperte insieme ai collaboratori del
+repository. Segnalazioni, idee per il laboratorio e proposte di modifica sono
+benvenute tramite [issue](https://github.com/autonomyecosystem/ecobot3-app/issues)
+e pull request. Prima di proporre modifiche al firmware esegui
+`tools/test-firmware.sh`; per l'app esegui test e lint Gradle. Le prove su robot
+reale vanno annotate in `docs/COLLAUDO.md`.
+
+Assistenza: [bytefullness@gmail.com](mailto:bytefullness@gmail.com).
+
+## Licenza
+
+- Codice (firmware, WebUI, app, script e test): [MIT](LICENSE).
+- Documentazione, manuali, testi del sito e grafica originale:
+  [CC BY-SA 4.0](docs/LICENSE.md).
+- I componenti di terze parti mantengono le proprie licenze, elencate in
+  [`THIRD_PARTY.md`](THIRD_PARTY.md). Il font Barlow usa la licenza OFL.
+
+© 2026 Giuseppe David e Team Scuole Aperte, [scuoleaperte.eu](https://scuoleaperte.eu/).

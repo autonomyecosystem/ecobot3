@@ -16,8 +16,12 @@
 - **AndroidX / Jetpack Compose**, Android Open Source Project, Apache-2.0;
   **Kotlin e kotlinx.coroutines**, JetBrains e contributori, Apache-2.0.
   Le versioni usate sono dichiarate nel progetto Gradle.
-- `assets/virtualjoystick.js` è l’asset già presente nel repository originale;
-  mantenerne la provenienza insieme agli asset originali nel rilascio firmware.
+- `assets/virtualjoystick.js` proviene dal firmware originale del laboratorio e
+  corrisponde nella struttura a **virtualjoystick.js** di Jerome Etienne,
+  [MIT](https://github.com/jeromeetienne/virtualjoystick.js). Conservare
+  questa attribuzione se il file viene ridistribuito.
+- Font **Barlow Condensed**, The Barlow Project Authors, SIL Open Font License 1.1:
+  `landing/assets/barlow-OFL.txt`.
 - Icona robot e banner store sono disegnati geometricamente nel progetto.
   L’esportazione del banner usa il font DejaVu Sans, con la sua licenza
   [DejaVu Fonts](https://dejavu-fonts.github.io/License.html).
@@ -26,7 +30,7 @@ Il flusso USB prende spunto dall’app locale DiylogicInstaller indicata
 dall’utente. Il protocollo del nuovo flasher è specifico per ESP8266 e non
 riusa il flasher ESP32/ESP32-S3 come se fosse compatibile.
 
-Le licenze dei componenti esterni non attribuiscono automaticamente una
-licenza al codice originale ECOBOT. Prima della distribuzione pubblica,
-completare la scelta di licenza del progetto e conservare gli avvisi dei
-componenti effettivamente distribuiti.
+Il codice originale ECOBOT-3 è distribuito con [licenza MIT](LICENSE), la
+documentazione con [CC BY-SA 4.0](docs/LICENSE.md). Le licenze dei componenti
+esterni restano le loro: conservare gli avvisi dei componenti effettivamente
+distribuiti in ogni rilascio.

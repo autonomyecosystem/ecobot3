@@ -23,3 +23,11 @@ android/signing.properties
 *.jks
 *.keystore
 *.p12
+
+# Operational records kept only in the teacher's checkout (accounts, delegations, publication journal)
+docs/PIANO_MIGRAZIONE_E_APP.md
+docs/SCHOOLASSISTANT_PLAY.md
+docs/PRIMO_ACCESSO_PLAY.md
+docs/PUBBLICAZIONE_WEB.md
+store/play-account.json
+store/release-policy.json
