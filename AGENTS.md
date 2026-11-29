@@ -1,6 +1,6 @@
 # ECOBOT-3: continuità del lavoro
 
-Repository pubblico: https://github.com/autonomyecosystem/ecobot3-app (MIT per
+Repository pubblico: https://github.com/autonomyecosystem/ecobot3 (MIT per
 il codice, CC BY-SA 4.0 per la documentazione). Lo sviluppo è condiviso con i
 collaboratori del repository.
 

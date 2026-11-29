@@ -7,7 +7,7 @@ Questo repository raccoglie tutto ciò che serve per far muovere il robot:
 firmware per ESP8266, pagina di guida integrata, app Android e documentazione.
 
 [Sito del progetto](https://ecobot3.scuoleaperte.eu/) ·
-[Scarica l'app Android](https://github.com/autonomyecosystem/ecobot3-app/releases/latest) ·
+[Scarica l'app Android](https://github.com/autonomyecosystem/ecobot3/releases/latest) ·
 [Installazione via USB](https://ecobot3.scuoleaperte.eu/flash) ·
 [Manuale d'uso](docs/MANUALE_USO.md) ·
 [Protocollo](docs/PROTOCOLLO.md)
@@ -77,7 +77,7 @@ Con Android usa l'app ECOBOT-3. Con qualsiasi browser, compreso Safari, apri
 firmware per le tre schede sono incluse nell'app. La procedura completa è sul
 [sito](https://ecobot3.scuoleaperte.eu/flash).
 
-L'APK firmato è nelle [release](https://github.com/autonomyecosystem/ecobot3-app/releases/latest),
+L'APK firmato è nelle [release](https://github.com/autonomyecosystem/ecobot3/releases/latest),
 con checksum in `SHA256SUMS`. La pubblicazione su Google Play è in preparazione.
 
 ### Hardware supportato
@@ -154,7 +154,7 @@ indicazioni complete.
 
 Il progetto è sviluppato dal Team Scuole Aperte insieme ai collaboratori del
 repository. Segnalazioni, idee per il laboratorio e proposte di modifica sono
-benvenute tramite [issue](https://github.com/autonomyecosystem/ecobot3-app/issues)
+benvenute tramite [issue](https://github.com/autonomyecosystem/ecobot3/issues)
 e pull request. Prima di proporre modifiche al firmware esegui
 `tools/test-firmware.sh`; per l'app esegui test e lint Gradle. Le prove su robot
 reale vanno annotate in `docs/COLLAUDO.md`.

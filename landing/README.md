@@ -34,7 +34,10 @@ Il sito non installa cookie, non usa storage, analytics, CDN o font remoti.
 Il collegamento YouTube apre il video solo su azione dell’utente.
 
 La landing presenta il download pubblico dell’APK release nel repository
-`https://github.com/autonomyecosystem/ecobot3-app/releases/latest`. Il link
+`https://github.com/autonomyecosystem/ecobot3-app/releases/latest`. Dal 30
+novembre 2026 il repository si chiama `ecobot3`: GitHub reindirizza il vecchio
+indirizzo. Alla prossima pubblicazione del sito aggiornare i link a
+`https://github.com/autonomyecosystem/ecobot3/releases/latest`. Il link
 Google Play punta al package `it.ecobot.controller` e resta accompagnato da una
 nota di disponibilità finché la scheda non è verificata pubblicamente. Il flash
 iniziale resta un flusso Android via USB OTG: la landing documenta e collega la

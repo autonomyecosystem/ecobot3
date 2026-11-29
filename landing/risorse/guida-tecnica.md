@@ -6,14 +6,14 @@ ECOBOT?»**: **«Sì, vai alla guida»** apre direttamente i comandi;
 **«No, installa via USB»** apre l’installazione. La WebUI resta disponibile
 all’indirizzo `http://192.168.4.1/`, anche su Safari.
 
-Stato delle prove e attività residue: [stato del progetto](https://github.com/autonomyecosystem/ecobot3-app/blob/main/docs/STATO.md)
+Stato delle prove e attività residue: [stato del progetto](https://github.com/autonomyecosystem/ecobot3/blob/main/docs/STATO.md)
 e [collaudo](docs/COLLAUDO.md). La compilazione e i test software non sostituiscono
 la verifica dei motori e del flash su ciascuna scheda fisica.
 
 ## Uso dal telefono
 
 Richiede Android 10 o successivo. Per l’installazione dell’app usa l’APK release
-pubblicato in [ECOBOT-3 su GitHub](https://github.com/autonomyecosystem/ecobot3-app/releases/latest).
+pubblicato in [ECOBOT-3 su GitHub](https://github.com/autonomyecosystem/ecobot3/releases/latest).
 Scarica il file dalla release più recente, verifica il checksum allegato e
 aprilo dal file manager Android. L’AAB serve alla distribuzione Play Store, non
 si installa direttamente.
