@@ -6,6 +6,7 @@
 #include "pulse.h"
 #include "query.h"
 #include "dns.h"
+#include "api.h"
 
 static void sessions(void) {
     control_t c = {0};
@@ -100,7 +101,26 @@ static void dns(void) {
     assert(!ecobot_dns_reply(buf,sizeof(query),sizeof(query)));
 }
 
+static void api(void) {
+    assert(ecobot_name_ok("ECOBOT-3"));
+    assert(ecobot_name_ok("Robot di Giuseppe_2.0"));
+    assert(ecobot_name_ok("12345678901234567890123456789012"));
+    assert(!ecobot_name_ok("123456789012345678901234567890123")); /* SSID limit: 32 bytes. */
+    assert(!ecobot_name_ok(""));
+    assert(!ecobot_name_ok("Robot\"x")); /* Would break the JSON in /getinfo and /getname. */
+    assert(!ecobot_name_ok("Robot\\x"));
+    assert(!ecobot_name_ok("Caff\xc3\xa8"));
+    assert(ecobot_octet_stream("application/octet-stream"));
+    assert(ecobot_octet_stream("Application/Octet-Stream"));
+    assert(ecobot_octet_stream("application/octet-stream; charset=binary"));
+    assert(ecobot_octet_stream("application/octet-stream;"));
+    assert(!ecobot_octet_stream("application/octet-streamx"));
+    assert(!ecobot_octet_stream("application/octet"));
+    assert(!ecobot_octet_stream("multipart/form-data; boundary=x"));
+    assert(!ecobot_octet_stream(""));
+}
+
 int main(void) {
-    sessions();drive();decoding();pulses();dns();
-    puts("PASS: sessions, STOP barrier, wraparound, drive, URL decoding, servo/buzzer timing, malformed DNS");
+    sessions();drive();decoding();pulses();dns();api();
+    puts("PASS: sessions, STOP barrier, wraparound, drive, URL decoding, servo/buzzer timing, malformed DNS, API rules");
 }

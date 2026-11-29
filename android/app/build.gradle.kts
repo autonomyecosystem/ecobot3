@@ -33,7 +33,7 @@ android {
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/firmwareAssets"))
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/privacyAssets"))
     lint { abortOnError = true }

@@ -1,5 +1,10 @@
 # Protocollo locale ECOBOT-3, versione 2
 
+Revisione 1, dal firmware 1.1.0. La revisione aggiunge campi, endpoint e codici
+di errore senza cambiare il formato dei messaggi della versione 2: WebUI e app
+Android 1.0.x continuano a funzionare. I client controllano `protocol == 2` e
+leggono `features` per le funzioni aggiunte. Un campo sconosciuto va ignorato.
+
 HTTP su `192.168.4.1:80`, rete AP aperta, fino a due stazioni. L’app Android usa
 `Network.openConnection` sulla rete Wi-Fi selezionata. Lock e token coordinano
 i client: **non sono autenticazione**. Chi è nella rete può usare lo STOP
@@ -7,9 +12,15 @@ globale. Nessuna password WPA2 introdotta.
 
 ## Sessione e movimento
 
-1. `GET /getinfo`: JSON con `protocol:2`, `board`, `version`, `otaMaxBytes`,
-   `watchdogMs`, `ssid`, `debugSerial`. Firmware precedenti senza protocollo 2
-   richiedono l’aggiornamento iniziale USB.
+1. `GET /getinfo`: capacità statiche, da leggere una volta per collegamento.
+   Campi della versione 2: `protocol`, `board`, `version`, `otaMaxBytes`,
+   `watchdogMs`, `ssid`, `debugSerial`. Dalla revisione 1 anche
+   `protocolRevision`, `id`, `name`, `rampMs`, `lockTimeoutMs`, `maxClients`,
+   `emergencyStop`, `actions` e `features`. `version` è la versione reale del
+   firmware, letta da `version.txt` in compilazione; fino al firmware 1.0.0
+   valeva sempre `"1.0.0"`. `id` contiene i 12 caratteri esadecimali del MAC
+   dell'access point: identifica il robot anche dopo una rinomina. Firmware
+   precedenti senza protocollo 2 richiedono l’aggiornamento iniziale USB.
 2. Il client genera `cid` casuale non zero, 1–8 cifre esadecimali, diverso per
    ogni app/tab. `GET /lock?cid=…` risponde
    `OK;sid=1234abcd;seq=0;protocol=2` oppure HTTP 423 `LOCKED`.
@@ -41,10 +52,11 @@ configurato, impedisce il movimento e richiede una nuova sessione al rilascio.
 
 | Metodo e percorso | Parametri / risultato |
 | --- | --- |
+| `GET /status` | rev. 1; stato dinamico JSON, sola lettura, non rinnova né acquisisce il lock |
 | `GET /lock` | `cid`, opzionali `sid&release=1`; rilascio verificato e arresto |
-| `GET /servo` | protetto; `pan`, `tilt` da 0 a 180 |
+| `GET /servo` | protetto; `pan` e/o `tilt` interi da 0 a 180, risposta `OK;pan=P;tilt=T` |
 | `GET /getservo` | JSON `pan`, `tilt` |
-| `GET /action` | protetto; `type=1` cannone, 2 sirena, 3 luci toggle, 4 infrarossi |
+| `GET /action` | protetto; `type=1` cannone, 2 sirena, 3 luci toggle, 4 infrarossi; tipi in `getinfo.actions` |
 | `GET /getstates` | JSON booleani `f1`…`f4` |
 | `GET /getname` | JSON `name`; SSID completo in `/getinfo` |
 | `GET /rename` | protetto; `name` 1–32 caratteri ASCII alfanumerici, spazio, `-_.`; arresto e riavvio AP |
@@ -71,8 +83,82 @@ un rollback automatico dopo un’immagine formalmente valida ma non avviabile:
 in quel caso è disponibile il ripristino USB.
 
 Il firmware risponde 400 a parametri errati, 403 se OTA non armato, 409 se
-occupato o sequenza vecchia, 413 a dimensione errata, 415 a formato HTTP errato,
-423 a controllo occupato/scaduto o emergenza, 503 a funzione non disponibile.
+occupato o sequenza vecchia, 411 a upload senza `Content-Length`, 413 a
+dimensione errata, 415 a formato HTTP errato, 423 a controllo occupato/scaduto o
+emergenza, 503 a funzione non disponibile. Un 404 indica soltanto un percorso
+inesistente, per esempio `/status` su un firmware 1.0.0.
+
+## Stato dinamico (`/status`, revisione 1)
+
+```json
+{"protocol":2,"control":"self","seq":42,"estop":false,"moving":true,"x":0,"y":80,
+ "ota":"idle","busy":false,"pan":90,"tilt":90,"f1":false,"f2":false,"f3":true,
+ "f4":false,"uptimeMs":123456,"freeHeap":31000}
+```
+
+`control` vale `free`, `self` o `other`. Il valore `self` richiede `cid` e
+`sid` validi; soltanto in quel caso è presente `seq`, l'ultima sequenza
+accettata. `ota` vale `idle`, `armed` o `busy`. `busy` indica un riavvio o un
+riavvio dell'AP in corso. Le chiavi `f3` e `f4` mancano se `debugSerial` è vero.
+Il polling non mantiene la sessione: il keepalive resta `/jsData.html`.
+
+## Codici di risposta testuali
+
+Il corpo è un token ASCII stabile, eventualmente seguito da campi `;chiave=valore`.
+I client confrontano il token e mostrano all'utente un proprio testo localizzato.
+
+| HTTP | Corpo | Significato |
+| --- | --- | --- |
+| 400 | `INVALID` | `x`, `y` o `seq` di `/jsData.html` assenti o fuori intervallo |
+| 400 | `INVALID_SERVO` | nessun angolo o angolo non intero fuori da 0–180 |
+| 400 | `TYPE_REQUIRED`, `ACTION_UNKNOWN` | `type` assente o non previsto |
+| 400 | `NAME_REQUIRED`, `NAME_INVALID` | nome vuoto, oltre 32 caratteri o con caratteri non ammessi |
+| 400 | `INVALID_DRIVE_CONFIG`, `CID_REQUIRED` | parametri di guida o `cid` non validi |
+| 400 | `OTA_FAILED;reason=…` | `NOT_ESP8266_IMAGE`, `WRONG_BOARD`, `IMAGE_INVALID`, `INCOMPLETE`, `TIMEOUT`, `RECEIVE`, `FLASH_BEGIN`, `FLASH_WRITE`, `BOOT_PARTITION` |
+| 403 | `OTA_DISABLED` | OTA non armato, scaduto o armato da un'altra sessione |
+| 409 | `BUSY`, `OTA_ARMED`, `OLD;…` | riavvio/OTA in corso, OTA armato, sequenza superata |
+| 411 | `LENGTH_REQUIRED` | upload `chunked`: serve `Content-Length` |
+| 413 | `INVALID_SIZE` | immagine sotto 32 byte o oltre la partizione |
+| 415 | `OCTET_STREAM_REQUIRED` | `Content-Type` diverso da `application/octet-stream` (parametri ammessi) |
+| 423 | `LOCKED`, `ESTOP;…` | controllo di un altro client o sessione scaduta; emergenza fisica |
+| 500 | `STORAGE_FAILED` | scrittura NVS non riuscita |
+| 503 | `ACTION_UNAVAILABLE`, `WEB_CONTENT_CRC` | luci e infrarossi disattivati da `debugSerial`; WebUI danneggiata |
+
+Fino al firmware 1.0.0 alcuni errori erano frasi italiane e un'azione sconosciuta
+rispondeva 404. I client non devono dipendere da quei testi.
+
+## Indicazioni per client nativi
+
+- **Rete.** Vincolare ogni richiesta alla rete Wi-Fi del robot, che non ha
+  Internet. Android usa `Network.openConnection`; iOS si collega con
+  `NEHotspotConfiguration` e trova il robot sull'interfaccia Wi-Fi. Indirizzo
+  fisso `http://192.168.4.1`, solo HTTP in chiaro: va consentito nella
+  configurazione di sicurezza di rete dell'app (ATS su iOS).
+- **Connessioni.** Le risposte API, escluse pagine e script della WebUI,
+  contengono `Connection: close`. Il server
+  gestisce `CONFIG_LWIP_MAX_SOCKETS - 4` connessioni contemporanee, quattro
+  nella configurazione attuale, e chiude la meno recente quando ne arriva una
+  nuova. Un client non deve tenere connessioni inattive aperte e deve
+  usare timeout brevi: connessione 800 ms, risposta 1–1,2 s, con ACK
+  considerato valido entro 900 ms.
+- **Una richiesta di movimento alla volta.** Le richieste sono servite in
+  ordine da un solo task. Accodare servo e azioni dietro al movimento, senza
+  parallelismo, e dare sempre la precedenza a `/S`.
+- **Ciclo di vita.** All'avvio leggere `/getinfo`, chiamare `/lock`, poi
+  inviare movimento ogni 300 ms o heartbeat ogni 1000 ms. In background o alla
+  perdita della rete: `/S` e nessuna ripresa automatica. Con lo stesso `cid` un
+  nuovo `/lock` restituisce la sessione ancora attiva e la sua sequenza.
+- **Identità.** Usare `id` per riconoscere un robot già visto; `ssid` e `name`
+  cambiano con la rinomina. Dopo `/rename` l'SSID è esattamente il nome scelto,
+  anche quando coincide con `ECOBOT-3`.
+- **Portale captive.** Senza una sessione attiva il firmware reindirizza i
+  controlli di connettività di Android e Apple verso `/launch`, per aprire la
+  WebUI dal browser. iOS può quindi mostrare il foglio di accesso alla rete
+  mentre l'app si collega: il comportamento va verificato su iPhone reale
+  prima di decidere se cambiare questa regola. Con una sessione attiva i
+  controlli ricevono `204` o `Success`.
+- **CORS.** Non è abilitato. Un'app nativa non ne ha bisogno; una pagina web
+  servita da un'altra origine non può pilotare il robot.
 
 ## Installazione USB Android
 

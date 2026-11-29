@@ -6,6 +6,8 @@
 <p id="board">Connessione…</p><input type="file" id="file" accept=".bin,application/octet-stream"><br>
 <button id="upload" disabled>Aggiorna</button><progress id="progress" value="0" max="100"></progress><p id="status" role="status"></p><a href="/">Torna ai controlli</a>
 <script src="/control.js"></script><script>
+var REASONS={WRONG_BOARD:'il file è per un’altra scheda',NOT_ESP8266_IMAGE:'il file non è un firmware ESP8266',IMAGE_INVALID:'immagine danneggiata o incompleta',INCOMPLETE:'invio incompleto',TIMEOUT:'invio troppo lento',RECEIVE:'collegamento interrotto',FLASH_BEGIN:'memoria non preparata',FLASH_WRITE:'scrittura in memoria non riuscita',BOOT_PARTITION:'avvio della nuova versione non impostato'};
+function otaError(text){var r=RobotControl.parse(text).reason;return REASONS[r]||text;}
 var info, busy=false, button=document.getElementById('upload'), statusEl=document.getElementById('status');
 var robot=new RobotControl(function(state){ if(!busy) statusEl.textContent=state==='READY'?'Robot pronto':state==='LOCKED'?'Controllo occupato. Chiudi l’altra app o pagina e riprova.':'Connessione non disponibile'; button.disabled=!robot.sid || busy; });
 fetch('/getinfo').then(function(r){return r.json();}).then(function(data){info=data;document.getElementById('board').textContent='Scheda: '+data.board+' • Massimo '+data.otaMaxBytes+' byte';robot.claim();}).catch(function(){statusEl.textContent='Robot non raggiungibile';});
@@ -20,7 +22,7 @@ button.onclick=async function(){
     if(code!==200){busy=false;statusEl.textContent='Impossibile iniziare: ricollega il robot';return;}
     var xhr=new XMLHttpRequest();xhr.open('POST',robot.url('/update'));xhr.timeout=120000;xhr.setRequestHeader('Content-Type','application/octet-stream');
     xhr.upload.onprogress=function(e){if(e.lengthComputable)document.getElementById('progress').value=100*e.loaded/e.total;};
-    xhr.onload=function(){busy=false;robot.sid='';statusEl.textContent=xhr.status===200?'Aggiornamento completato. Attendi il riavvio e ricollega il Wi-Fi.':'Aggiornamento rifiutato: '+xhr.responseText;};
+    xhr.onload=function(){busy=false;robot.sid='';statusEl.textContent=xhr.status===200?'Aggiornamento completato. Attendi il riavvio e ricollega il Wi-Fi.':'Aggiornamento rifiutato: '+otaError(xhr.responseText)+'. Il robot resta sulla versione precedente.';};
     xhr.onerror=xhr.ontimeout=function(){busy=false;robot.sid='';statusEl.textContent='Collegamento interrotto. Ricollega il robot e verifica la versione prima di riprovare.';};
     xhr.send(file);
   });

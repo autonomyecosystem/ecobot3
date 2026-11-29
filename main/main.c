@@ -28,6 +28,7 @@
 #include "control.h"
 #include "query.h"
 #include "dns.h"
+#include "api.h"
 #include "pulse.h"
 #include "driver/hw_timer.h"
 #include "esp8266/gpio_struct.h"
@@ -98,6 +99,7 @@ static char vehicle_name[ECOBOT_MAX_NAME_LEN + 1] = ECOBOT_DEFAULT_NAME;
 static char default_vehicle_prefix[ECOBOT_MAX_NAME_LEN + 1];
 static char ap_ssid[ECOBOT_MAX_NAME_LEN + 1];
 static bool vehicle_name_auto = true;
+static char robot_id[13];
 
 static bool web_content_ok;
 static bool relay_state[4];
@@ -304,9 +306,12 @@ typedef struct __attribute__((packed)) {
 } drive_blob_t;
 
 static void storage_load(void) {
-    size_t len = sizeof(vehicle_name);
-    if (nvs_get_str(nvs_cfg, "name", vehicle_name, &len) == ESP_OK && vehicle_name[0]) {
-        vehicle_name_auto = strcmp(vehicle_name, ECOBOT_DEFAULT_NAME) == 0;
+    char stored[ECOBOT_MAX_NAME_LEN + 1];
+    size_t len = sizeof(stored);
+    /* A stored name is the SSID chosen with /rename, also when it equals the default. */
+    if (nvs_get_str(nvs_cfg, "name", stored, &len) == ESP_OK && ecobot_name_ok(stored)) {
+        copy_str(vehicle_name, stored, sizeof(vehicle_name));
+        vehicle_name_auto = false;
     }
     drive_blob_t b;
     len = sizeof(b);
@@ -357,6 +362,7 @@ static void http_send(httpd_req_t *req, int status, const char *type, const char
     else if (status == 403) reason = "Forbidden";
     else if (status == 404) reason = "Not Found";
     else if (status == 409) reason = "Conflict";
+    else if (status == 411) reason = "Length Required";
     else if (status == 413) reason = "Payload Too Large";
     else if (status == 415) reason = "Unsupported Media Type";
     else if (status == 423) reason = "Locked";
@@ -384,6 +390,20 @@ static int qstr(httpd_req_t *req, const char *key, char *out, size_t out_len) {
         httpd_query_key_value(buf, key, raw, len) == ESP_OK && ecobot_decode(raw, out, out_len);
     free(buf);
     return ok;
+}
+
+static bool qhas(httpd_req_t *req, const char *key) {
+    size_t len = httpd_req_get_url_query_len(req) + 1;
+    if (len <= 1 || len > 1024) return false;
+    char *buf = malloc(len), probe[2];
+    if (!buf) return false;
+    bool found = false;
+    if (httpd_req_get_url_query_str(req, buf, len) == ESP_OK) {
+        esp_err_t r = httpd_query_key_value(buf, key, probe, sizeof(probe));
+        found = r == ESP_OK || r == ESP_ERR_HTTPD_RESULT_TRUNC;
+    }
+    free(buf);
+    return found;
 }
 
 static int qint(httpd_req_t *req, const char *key, int def, bool *present) {
@@ -453,7 +473,7 @@ static void redirect_launch(httpd_req_t *req) {
 static esp_err_t h_html(httpd_req_t *req) {
     http_unlock();
     if (!web_content_ok) {
-        http_send(req, 503, "text/plain", "Web content CRC error - reflash.");
+        http_send(req, 503, "text/plain", "WEB_CONTENT_CRC");
         return ESP_OK;
     }
     no_cache(req);
@@ -522,12 +542,18 @@ static esp_err_t h_servo(httpd_req_t *req) {
     no_cache(req);
     if (!verify_lock(req)) return ESP_OK;
     if (ota_enabled) { http_send(req, 409, "text/plain", "OTA_ARMED"); return ESP_OK; }
-    bool p;
-    int v = qint(req, "pan", pan_angle, &p);
-    if (p) pan_angle = clamp_int(v, 0, 180);
-    v = qint(req, "tilt", tilt_angle, &p);
-    if (p) tilt_angle = clamp_int(v, 0, 180);
-    http_send(req, 200, "text/plain", "OK");
+    bool has_pan, has_tilt;
+    int pan = qint(req, "pan", INT_MIN, &has_pan), tilt = qint(req, "tilt", INT_MIN, &has_tilt);
+    if ((!has_pan && !has_tilt) || (has_pan && (pan < 0 || pan > 180)) ||
+        (has_tilt && (tilt < 0 || tilt > 180))) {
+        http_send(req, 400, "text/plain", "INVALID_SERVO");
+        return ESP_OK;
+    }
+    if (has_pan) pan_angle = pan;
+    if (has_tilt) tilt_angle = tilt;
+    char response[40];
+    snprintf(response, sizeof(response), "OK;pan=%d;tilt=%d", pan_angle, tilt_angle);
+    http_send(req, 200, "text/plain", response);
     return ESP_OK;
 }
 
@@ -553,18 +579,18 @@ static esp_err_t h_action(httpd_req_t *req) {
     bool present;
     int t = qint(req, "type", 0, &present);
     if (!present) {
-        http_send(req, 400, "text/plain", "No type");
+        http_send(req, 400, "text/plain", "TYPE_REQUIRED");
         return ESP_OK;
     }
 #ifndef LIGHTS_FIREIR_ENABLED
     if (t == 3 || t == 4) {
-        http_send(req, 503, "text/plain", "LIGHTS/FIRE_IR non disponibili: DEBUG_SERIAL attivo");
+        http_send(req, 503, "text/plain", "ACTION_UNAVAILABLE");
         return ESP_OK;
     }
 #endif
     int idx = t - 1;
     if (idx < 0 || idx >= relay_count) {
-        http_send(req, 404, "text/plain", "Action undefined");
+        http_send(req, 400, "text/plain", "ACTION_UNKNOWN");
         return ESP_OK;
     }
     if (t == 1) {
@@ -595,22 +621,19 @@ static esp_err_t h_move(httpd_req_t *req) {
     return ESP_OK;
 }
 
-static bool ssid_char_ok(char c) {
-    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-           (c >= '0' && c <= '9') || c == ' ' || c == '-' || c == '_' || c == '.';
-}
-
 static esp_err_t h_rename(httpd_req_t *req) {
     no_cache(req);
     if (!verify_lock(req)) return ESP_OK;
     stop_drive();
     char n[ECOBOT_MAX_NAME_LEN + 1];
-    if (!qstr(req, "name", n, sizeof(n)) || !n[0]) {
-        http_send(req, 400, "text/plain", "ERR: name mancante");
+    bool present = qhas(req, "name");
+    if (!present || (qstr(req, "name", n, sizeof(n)) && !n[0])) {
+        http_send(req, 400, "text/plain", "NAME_REQUIRED");
         return ESP_OK;
     }
-    for (int i = 0; n[i]; i++) if (!ssid_char_ok(n[i])) {
-        http_send(req, 400, "text/plain", "ERR: carattere non valido nel nome");
+    /* Over-long and malformed percent-encoded values fail qstr. */
+    if (!qstr(req, "name", n, sizeof(n)) || !ecobot_name_ok(n)) {
+        http_send(req, 400, "text/plain", "NAME_INVALID");
         return ESP_OK;
     }
     if (storage_save_name(n) != ESP_OK) { http_send(req, 500, "text/plain", "STORAGE_FAILED"); return ESP_OK; }
@@ -738,8 +761,8 @@ static esp_err_t h_lock(httpd_req_t *req) {
         }
         control.seen_ms = now_ms();
         char response[96];
-        snprintf(response, sizeof(response), "OK;sid=%08lx;seq=%u;protocol=2",
-                 (unsigned long)control.sid, control.seq);
+        snprintf(response, sizeof(response), "OK;sid=%08lx;seq=%u;protocol=%d",
+                 (unsigned long)control.sid, control.seq, ECOBOT_PROTOCOL);
         http_send(req, 200, "text/plain", response);
     }
     return ESP_OK;
@@ -752,22 +775,63 @@ static esp_err_t h_stop(httpd_req_t *req) {
     return ESP_OK;
 }
 
+#if BOARD_L293D
+static const char board_id[] = "esp12e_l293d";
+#elif BOARD_D1MINI
+static const char board_id[] = "d1mini_dual_pwm";
+#else
+static const char board_id[] = "d1mini_mx1919";
+#endif
+#ifdef LIGHTS_FIREIR_ENABLED
+#define ACTION_LIST "1,2,3,4"
+#else
+#define ACTION_LIST "1,2"
+#endif
+
+/* Static capabilities: a client reads them once per connection. Fields are only ever added. */
 static esp_err_t h_info(httpd_req_t *req) {
     const esp_partition_t *part = esp_ota_get_next_update_partition(NULL);
-#if BOARD_L293D
-    const char *board = "esp12e_l293d";
-#elif BOARD_D1MINI
-    const char *board = "d1mini_dual_pwm";
-#else
-    const char *board = "d1mini_mx1919";
-#endif
-    char result[256];
-    snprintf(result, sizeof(result), "{\"protocol\":2,\"board\":\"%s\",\"version\":\"1.0.0\","
-             "\"otaMaxBytes\":%lu,\"watchdogMs\":%u,\"ssid\":\"%s\",\"debugSerial\":%s}",
-             board, (unsigned long)(part ? part->size : 0), MOTOR_WATCHDOG_MS, ap_ssid,
-             CONFIG_ECOBOT_DEBUG_SERIAL ? "true" : "false");
+    char version[sizeof(esp_ota_get_app_description()->version)];
+    copy_str(version, esp_ota_get_app_description()->version, sizeof(version));
+    for (char *c = version; *c; c++) if (*c == '"' || *c == '\\' || (unsigned char)*c < 0x20) *c = '_';
+    char result[640];
+    int n = snprintf(result, sizeof(result),
+             "{\"protocol\":%d,\"protocolRevision\":%d,\"board\":\"%s\",\"version\":\"%s\","
+             "\"id\":\"%s\",\"name\":\"%s\",\"ssid\":\"%s\",\"otaMaxBytes\":%lu,\"watchdogMs\":%u,"
+             "\"rampMs\":%u,\"lockTimeoutMs\":%u,\"maxClients\":%d,\"debugSerial\":%s,"
+             "\"emergencyStop\":%s,\"actions\":[" ACTION_LIST "],"
+             "\"features\":[\"status\",\"servo\",\"actions\",\"drive\",\"rename\",\"reboot\",\"ota\"]}",
+             ECOBOT_PROTOCOL, ECOBOT_PROTOCOL_REVISION, board_id, version, robot_id, vehicle_name, ap_ssid,
+             (unsigned long)(part ? part->size : 0), MOTOR_WATCHDOG_MS, MOTOR_RAMP_MS, LOCK_TIMEOUT_MS,
+             ECOBOT_MAX_STATIONS, CONFIG_ECOBOT_DEBUG_SERIAL ? "true" : "false",
+             CONFIG_ECOBOT_EMERGENCY_STOP_PIN >= 0 ? "true" : "false");
     no_cache(req);
-    http_send(req, 200, "application/json", result);
+    if (n < 0 || n >= (int)sizeof(result)) http_send(req, 500, "text/plain", "INFO_OVERFLOW");
+    else http_send(req, 200, "application/json", result);
+    return ESP_OK;
+}
+
+/* Dynamic state in one read-only request. It never refreshes or takes the lock. */
+static esp_err_t h_status(httpd_req_t *req) {
+    no_cache(req);
+    check_lock_decay();
+    bool self = control_owner(&control, req_hex(req, "cid"), req_hex(req, "sid"));
+    char result[360], seq[16] = "";
+    if (self) snprintf(seq, sizeof(seq), ",\"seq\":%u", control.seq);
+    int n = snprintf(result, sizeof(result),
+             "{\"protocol\":%d,\"control\":\"%s\"%s,\"estop\":%s,\"moving\":%s,\"x\":%d,\"y\":%d,"
+             "\"ota\":\"%s\",\"busy\":%s,\"pan\":%d,\"tilt\":%d,",
+             ECOBOT_PROTOCOL, !control.active ? "free" : self ? "self" : "other", seq,
+             emergency_stop_latched ? "true" : "false", motors_running ? "true" : "false",
+             last_joy_x, last_joy_y, ota_busy ? "busy" : ota_enabled ? "armed" : "idle",
+             pending_reboot || pending_ap_restart ? "true" : "false", pan_angle, tilt_angle);
+    for (int i = 0; i < relay_count && n > 0 && n < (int)sizeof(result); i++)
+        n += snprintf(result + n, sizeof(result) - n, "\"f%d\":%s,", i + 1, relay_state[i] ? "true" : "false");
+    if (n > 0 && n < (int)sizeof(result))
+        n += snprintf(result + n, sizeof(result) - n, "\"uptimeMs\":%lu,\"freeHeap\":%lu}",
+                      (unsigned long)now_ms(), (unsigned long)esp_get_free_heap_size());
+    if (n < 0 || n >= (int)sizeof(result)) http_send(req, 500, "text/plain", "STATUS_OVERFLOW");
+    else http_send(req, 200, "application/json", result);
     return ESP_OK;
 }
 
@@ -833,9 +897,11 @@ static esp_err_t h_ota_post(httpd_req_t *req) {
     const esp_partition_t *part = esp_ota_get_next_update_partition(NULL);
     char type[64];
     if (httpd_req_get_hdr_value_str(req, "Content-Type", type, sizeof(type)) != ESP_OK ||
-        strcmp(type, "application/octet-stream")) {
+        !ecobot_octet_stream(type)) {
         http_send(req, 415, "text/plain", "OCTET_STREAM_REQUIRED"); return ESP_OK;
     }
+    /* Chunked bodies have no length to validate before erasing flash. */
+    if (!req->content_len) { http_send(req, 411, "text/plain", "LENGTH_REQUIRED"); return ESP_OK; }
     if (!part || req->content_len < 32 || req->content_len > part->size) {
         http_send(req, 413, "text/plain", "INVALID_SIZE"); return ESP_OK;
     }
@@ -846,31 +912,36 @@ static esp_err_t h_ota_post(httpd_req_t *req) {
     GPIO.out_w1tc = PULSE_PAN | PULSE_TILT | PULSE_BUZZ;
     http_unlock(); /* Flash/network waits must never block the control task. */
     esp_ota_handle_t ota = 0;
-    bool begun = false, good = true;
+    bool begun = false;
+    const char *reason = NULL;
     char buf[1024];
     size_t remaining = req->content_len;
-    uint32_t started = now_ms();
-    while (remaining && good) {
+    uint32_t started = now_ms(), stalls = 0;
+    while (remaining && !reason) {
+        if (now_ms() - started > OTA_ACTIVE_MS) { reason = "TIMEOUT"; break; }
         int n = httpd_req_recv(req, buf, remaining > sizeof(buf) ? sizeof(buf) : remaining);
-        if (n <= 0 || now_ms() - started > 120000U) { good = false; break; }
+        /* A short Wi-Fi stall is retried; a silent client is dropped after a few receive timeouts. */
+        if (n == HTTPD_SOCK_ERR_TIMEOUT && ++stalls < OTA_MAX_STALLS) continue;
+        if (n <= 0) { reason = n == HTTPD_SOCK_ERR_TIMEOUT ? "TIMEOUT" : "RECEIVE"; break; }
+        stalls = 0;
         if (!begun) {
             /* esp_ota_end validates the complete ESP8266 image/checksum. */
-            if ((uint8_t)buf[0] != 0xe9 || esp_ota_begin(part, req->content_len, &ota) != ESP_OK) {
-                good = false; break;
-            }
+            if ((uint8_t)buf[0] != 0xe9) { reason = "NOT_ESP8266_IMAGE"; break; }
+            if (esp_ota_begin(part, req->content_len, &ota) != ESP_OK) { reason = "FLASH_BEGIN"; break; }
             begun = true;
         }
-        if (esp_ota_write(ota, buf, n) != ESP_OK) good = false;
+        if (esp_ota_write(ota, buf, n) != ESP_OK) { reason = "FLASH_WRITE"; break; }
         remaining -= n;
     }
     /* v3.4 has no esp_ota_abort. end frees its handle even when validation fails. */
-    if (begun && esp_ota_end(ota) != ESP_OK) good = false;
-    good = good && begun && !remaining;
+    if (begun && esp_ota_end(ota) != ESP_OK && !reason) reason = "IMAGE_INVALID";
+    if (!reason && (!begun || remaining)) reason = "INCOMPLETE";
     esp_app_desc_t incoming;
-    if (good && (esp_ota_get_partition_description(part, &incoming) != ESP_OK ||
-        memcmp(incoming.project_name, esp_ota_get_app_description()->project_name,
-               sizeof(incoming.project_name)) != 0)) good = false;
-    if (good && esp_ota_set_boot_partition(part) != ESP_OK) good = false;
+    if (!reason && esp_ota_get_partition_description(part, &incoming) != ESP_OK) reason = "IMAGE_INVALID";
+    if (!reason && memcmp(incoming.project_name, esp_ota_get_app_description()->project_name,
+                          sizeof(incoming.project_name)) != 0) reason = "WRONG_BOARD";
+    if (!reason && esp_ota_set_boot_partition(part) != ESP_OK) reason = "BOOT_PARTITION";
+    bool good = !reason;
     xSemaphoreTake(state_mutex, portMAX_DELAY);
     http_state_locked = true;
     ota_busy = false;
@@ -879,7 +950,9 @@ static esp_err_t h_ota_post(httpd_req_t *req) {
     hw_timer_alarm_us(100, false);
     end_control();
     if (good) { pending_reboot = true; reboot_at_ms = now_ms(); }
-    http_send(req, good ? 200 : 400, "text/plain", good ? "OK:REBOOTING" : "OTA_FAILED");
+    char response[48] = "OK:REBOOTING";
+    if (!good) snprintf(response, sizeof(response), "OTA_FAILED;reason=%s", reason);
+    http_send(req, good ? 200 : 400, "text/plain", response);
     return ESP_OK;
 }
 
@@ -890,6 +963,9 @@ static esp_err_t h_control_js(httpd_req_t *req) {
     httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
     return httpd_resp_send(req, (const char *)control_js, control_js_SIZE);
 }
+
+#define ECOBOT_RESERVED_SOCKETS 4
+_Static_assert(CONFIG_LWIP_MAX_SOCKETS - ECOBOT_RESERVED_SOCKETS >= 3, "Too few lwIP sockets for HTTP clients");
 
 typedef esp_err_t (*handler_t)(httpd_req_t *req);
 static esp_err_t dispatch(httpd_req_t *req) {
@@ -908,6 +984,11 @@ static void route(const char *uri, httpd_method_t method, handler_t handler) {
 static void http_start(void) {
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
     cfg.server_port = ECOBOT_HTTP_PORT;
+    /* lwIP sockets also serve httpd listen/ctrl/msg and captive DNS. Without this bound accept()
+     * fails once clients exceed the real pool and the server spins; LRU purge recycles sockets
+     * left half-open by phones that walked away, so a new client and its STOP always get in. */
+    cfg.max_open_sockets = CONFIG_LWIP_MAX_SOCKETS - ECOBOT_RESERVED_SOCKETS;
+    cfg.lru_purge_enable = true;
     cfg.max_uri_handlers = 40;
     cfg.recv_wait_timeout = 2;
     cfg.send_wait_timeout = 2;
@@ -916,6 +997,7 @@ static void http_start(void) {
     route("/", HTTP_GET, h_html);
     route("/control.js", HTTP_GET, h_control_js);
     route("/getinfo", HTTP_GET, h_info);
+    route("/status", HTTP_GET, h_status);
     route("/joystick.html", HTTP_GET, h_html);
     route("/virtualjoystick.js", HTTP_GET, h_vjoy);
     route("/jsData.html", HTTP_GET, h_jsdata);
@@ -956,6 +1038,7 @@ static void wifi_init_with_ssid(void) {
 
     uint8_t mac[6] = {0};
     esp_wifi_get_mac(ESP_IF_WIFI_AP, mac);
+    snprintf(robot_id, sizeof(robot_id), "%02x%02x%02x%02x%02x%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     build_default_prefix(mac);
     if (vehicle_name_auto) {
         copy_str(vehicle_name, default_vehicle_prefix, sizeof(vehicle_name));
@@ -980,7 +1063,7 @@ static void wifi_start_ap(void) {
     ap.ap.ssid_len = strlen(ap_ssid);
     ap.ap.channel = (uint8_t)wifi_channel;
     ap.ap.authmode = WIFI_AUTH_OPEN;
-    ap.ap.max_connection = 2;
+    ap.ap.max_connection = ECOBOT_MAX_STATIONS;
     esp_wifi_set_config(ESP_IF_WIFI_AP, &ap);
     esp_wifi_set_max_tx_power(56);
     esp_wifi_start();
@@ -995,7 +1078,7 @@ static void wifi_restart_ap(void) {
     ap.ap.ssid_len = strlen(ap_ssid);
     ap.ap.channel = (uint8_t)wifi_channel;
     ap.ap.authmode = WIFI_AUTH_OPEN;
-    ap.ap.max_connection = 2;
+    ap.ap.max_connection = ECOBOT_MAX_STATIONS;
     esp_wifi_set_config(ESP_IF_WIFI_AP, &ap);
     esp_wifi_start();
 }

@@ -24,6 +24,11 @@
 #define ECOBOT_AP_IP "192.168.4.1"
 #define ECOBOT_DNS_PORT 53
 #define ECOBOT_HTTP_PORT 80
+#define ECOBOT_MAX_STATIONS 2
+
+/* Wire protocol 2 is frozen; the revision only adds endpoints, fields and error codes. */
+#define ECOBOT_PROTOCOL 2
+#define ECOBOT_PROTOCOL_REVISION 1
 
 #define DEF_WIFI_CHANNEL 6
 #define MOTOR_WATCHDOG_MS 1800U
@@ -32,6 +37,7 @@
 #define LOCK_TIMEOUT_MS 8000U
 #define AP_RESTART_DELAY_MS 200U
 #define OTA_ACTIVE_MS 120000U
+#define OTA_MAX_STALLS 5U
 
 #define CANNON_MS 2000U
 #define SIREN_CD_MS 8000U

@@ -2249,9 +2249,9 @@ function closeRename(){
   updateVisualViewportVars();
 }
 function saveRename(){
-  var newName = renameInput.value.trim().replace(/[^\x20-\x7E]/g,'');
-  if (!newName){ renameStatus.textContent = '\u26a0 NOME NON VALIDO'; return; }
-  if (newName.length > 32) newName = newName.substring(0, 32);
+  var newName = renameInput.value.trim();
+  /* Same rule as the firmware: the name becomes the open Wi-Fi SSID. */
+  if (!/^[A-Za-z0-9 ._-]{1,32}$/.test(newName)){ renameStatus.textContent = '\u26a0 USA 1-32 TRA LETTERE, NUMERI, SPAZIO, - _ .'; return; }
   blurActiveEditor();
 
   renameStatus.textContent = '\u23f3 SALVATAGGIO...';
@@ -2273,12 +2273,10 @@ function saveRename(){
       document.getElementById('rbtn-save').disabled = false;
     }
   };
+  /* No reply is no evidence: the robot may not have saved the name. */
   xhr.onerror = xhr.ontimeout = function(){
-    currentVehicleName = newName;
-    menuVname.textContent = renameCurrent.textContent = newName;
-    document.querySelector('.logo').textContent = '\u2b21 ' + newName;
-    renameStatus.textContent = '\u2714 APPLICATO \xb7 RICONNETTI A: ' + newName;
-    setTimeout(closeRename, 2200);
+    renameStatus.textContent = '\u2717 NON CONFERMATO \xb7 CERCA ' + newName + ' O IL NOME PRECEDENTE';
+    document.getElementById('rbtn-save').disabled = false;
   };
   xhr.send();
 }

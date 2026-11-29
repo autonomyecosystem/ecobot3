@@ -128,7 +128,7 @@ fun EcobotApp(model: RobotViewModel, connect: (Boolean) -> Unit, wifiSettings: (
                     HorizontalDivider(color=Muted.copy(alpha=.2f))
                     Text("Privacy",fontWeight=FontWeight.Bold)
                     Text("L’app comunica soltanto con il robot via Wi-Fi o USB. Non contiene account, pubblicità o statistiche d’uso. Memorizza sul telefono l’ultimo nome Wi-Fi; il firmware selezionato resta nella cache locale. I permessi Wi-Fi servono alla connessione, non alla geolocalizzazione. Il firmware USB è incluso nell’app.",color=Muted,fontSize=14.sp)
-                    Text("ECOBOT-3 • 1.0.0",color=Muted,fontFamily=FontFamily.Monospace,fontSize=12.sp)
+                    Text("ECOBOT-3 • app ${BuildConfig.VERSION_NAME}",color=Muted,fontFamily=FontFamily.Monospace,fontSize=12.sp)
                 }
             }
         }
