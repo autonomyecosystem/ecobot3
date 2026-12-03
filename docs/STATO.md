@@ -38,6 +38,9 @@ Aggiornato al 29 novembre 2026. Il registro delle prove reali è in
   privacy offline. Test JUnit, lint e prove strumentali su Android 10.
 - Versione 1.0.0 sulla traccia di test interno Google Play; APK 1.0.1 firmato
   nelle release GitHub.
+- Nuova grafica dell'app nei sorgenti, non ancora rilasciata: stessa identità del
+  sito, connessione a schermo intero, azioni con stato visibile, parametri con
+  cursori e profili rapidi, guida orizzontale come un gamepad.
 - Sito del progetto su [ecobot3.scuoleaperte.eu](https://ecobot3.scuoleaperte.eu/).
 
 ## Prossimi passi
@@ -48,7 +51,8 @@ Aggiornato al 29 novembre 2026. Il registro delle prove reali è in
    recenti. Registrare ogni prova in `COLLAUDO.md`.
 2. **iPhone:** verificare come si comporta il foglio di accesso alla rete di
    iOS con il portale captive del robot, prima di un eventuale client iOS.
-3. **Nuova versione dell'app** con le immagini USB del firmware 1.1.0. Può
+3. **Nuova versione dell'app** con la nuova grafica e le immagini USB del
+   firmware 1.1.0; aggiornare insieme landing, screenshot e icona dello store. Può
    adottare `/status` e `features` per mostrare lo stato del robot con una
    sola richiesta e segnalare gli errori con testi propri.
 4. **Google Play:** pubblicare l'URL dell'informativa, completare pubblico

@@ -55,9 +55,13 @@ La prima domanda è **«Il robot ha già il firmware ECOBOT?»**.
 
 | Situazione | Azione |
 | --- | --- |
-| Il robot ha già il firmware compatibile | «Sì, vai alla guida» |
-| Scheda nuova o vecchio firmware incompatibile | «No, installa via USB» |
-| Vuoi leggere l’informativa, senza connettere nulla | «Informativa privacy», dalla 1.0.1 |
+| Il robot ha già il firmware compatibile | «Sì, è pronto» |
+| Scheda nuova o vecchio firmware incompatibile | «No, prima installazione» |
+| Vuoi leggere l’informativa, senza connettere nulla | icona con lo scudo in alto a destra |
+
+Nella 1.0.1 le stesse scelte si chiamano «Sì, vai alla guida», «No, installa
+via USB» e «Informativa privacy»; la scheda «Robot» si chiama «Sistema» e
+«Guida» si chiama «Torretta e guida».
 
 Non occorre installare nuovamente il firmware a ogni avvio. L’app richiede
 il protocollo 2; se il firmware precedente non è compatibile, usare USB.
@@ -66,10 +70,11 @@ il protocollo 2; se il firmware precedente non è compatibile, usare USB.
 
 1. Togliere alimentazione ai motori. Collegare la scheda al telefono con
    adattatore OTG e cavo dati.
-2. Aprire «No, installa via USB» e scegliere la variante hardware corretta.
+2. Aprire «No, prima installazione» e scegliere la variante hardware corretta.
 3. Selezionare la porta rilevata; se necessario usare «Cerca scheda USB».
-4. Per una scheda senza reset automatico: tenere FLASH/BOOT, premere e
-   rilasciare RESET, rilasciare FLASH e selezionare BOOT manuale.
+4. Per una scheda senza reset automatico aprire «Problemi di collegamento?»:
+   tenere FLASH/BOOT, premere e rilasciare RESET, rilasciare FLASH e
+   selezionare «Ho attivato BOOT manualmente».
 5. Premere «Installa firmware», verificare la scheda nella conferma e
    accettare la sostituzione di firmware e impostazioni.
 6. Autorizzare il dispositivo USB nella finestra Android. Attendere scrittura
@@ -87,27 +92,34 @@ disponibili anche nella [pagina flash della landing](../landing/flash.html).
 
 ## 5. Collegare il Wi-Fi
 
-Accendere il robot, scegliere la guida e aprire il pannello di connessione.
-Indicare il nome della rete del robot e confermare la richiesta di Android.
+Accendere il robot e scegliere «Sì, è pronto»: si apre la schermata «Collega il
+robot», raggiungibile anche dal pulsante Wi-Fi in alto nella guida. Indicare il
+nome della rete del robot, premere «Collega il robot» e confermare la richiesta
+di Android. Quando il robot accetta il controllo l’app passa ai comandi; la
+freccia in alto torna ai comandi senza collegarsi.
 La rete è aperta e non offre Internet: accettare di rimanere collegati.
 
 Se la richiesta automatica non riesce, usare «Apri impostazioni Wi-Fi»,
 selezionare la rete del robot e tornare nell’app con «Sono già collegato al
-Wi-Fi del robot». Acquisire o riprendere esplicitamente il controllo.
+suo Wi-Fi». Acquisire o riprendere esplicitamente il controllo.
 
 Su Android 10–12 il sistema può chiedere il permesso di posizione per il
 collegamento Wi-Fi; l’app non legge coordinate geografiche. Nelle versioni
 successive viene usato il permesso per i dispositivi nelle vicinanze.
 
-## 6. Torretta e guida
+## 6. Guida
 
-La schermata **«Torretta e guida»** contiene joystick, torretta, azioni e STOP
+La schermata **«Guida»** contiene joystick, torretta, azioni e STOP
 insieme. Non scorre, sia in verticale sia in orizzontale. Le due aree touch
 sono indipendenti e consentono di guidare e muovere la torretta con due dita.
 
 - Trascinare il joystick per muoversi; rilasciarlo per richiedere l’arresto.
 - Usare il controllo torretta per rotazione e inclinazione, oppure «Centra torretta».
 - Cannone, sirena, luci e infrarossi comandano le uscite previste dal robot.
+  Ogni pulsante mostra il proprio stato: luci ACCESE o SPENTE, le altre azioni
+  IN CORSO finché il robot non le conclude.
+- In orizzontale i due controlli stanno ai lati, azioni e STOP al centro;
+  Parametri e Robot sono le icone in alto.
 - **STOP** arresta e invalida la sessione: riprendere il controllo prima di
   inviare nuovi comandi. Senza connessione i controlli restano disabilitati.
 
@@ -118,9 +130,13 @@ misurati sul robot secondo il [registro collaudo](COLLAUDO.md).
 
 ## 7. Parametri, nome del robot e manutenzione
 
-Le schermate parametri e sistema possono scorrere. Annotare i valori iniziali
-prima di modificarli, cambiare pochi parametri alla volta e provare a bassa
-velocità. La rinomina cambia l’SSID: dopo il riavvio riconnettersi al nuovo
+Le schermate «Parametri» e «Robot» possono scorrere. I parametri si regolano
+con cursori che mostrano valore e intervallo ammesso. I profili rapidi
+Prudente, Standard e Sportivo compilano soltanto i cursori: nulla cambia nel
+robot finché non si preme «Salva nel robot». Standard corrisponde ai valori
+predefiniti; Prudente e Sportivo vanno verificati nel collaudo su robot reale.
+Annotare i valori iniziali prima di modificarli, cambiare pochi parametri alla
+volta e provare a bassa velocità. La rinomina cambia l’SSID: dopo il riavvio riconnettersi al nuovo
 nome. Evitare nomi di persone o altri dati personali nell’SSID.
 
 Per l’aggiornamento OTA scegliere il file applicativo della **stessa variante**,
@@ -145,7 +161,8 @@ Conserva l’ultimo SSID sul telefono e può tenere firmware scelti nella cache.
 Comandi e impostazioni sono inviati al robot. Wi-Fi aperto e HTTP non offrono
 cifratura o autenticazione degli altri utenti della rete.
 
-Dalla 1.0.1, l’informativa completa è consultabile offline dalla prima schermata.
+Dalla 1.0.1, l’informativa completa è consultabile offline dalla prima schermata;
+un riassunto è anche nella scheda «Robot», alla voce «Privacy».
 Per eliminare dati e cache del telefono usare le impostazioni Android; ciò
 non elimina le impostazioni salvate nel robot. Assistenza:
 **bytefullness@gmail.com**. Comunicare versione app, Android, scheda, procedura

@@ -1,11 +1,11 @@
 <resources>
-    <style name="Theme.Ecobot" parent="android:style/Theme.Material.NoActionBar">
+    <style name="Theme.Ecobot" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:colorAccent">#00F5A0</item>
-        <item name="android:windowBackground">#070D12</item>
+        <item name="android:colorAccent">#F6C65B</item>
+        <item name="android:windowBackground">#F7F3E9</item>
     </style>
-    <color name="icon_background">#070D12</color>
+    <color name="icon_background">#101E37</color>
 </resources>

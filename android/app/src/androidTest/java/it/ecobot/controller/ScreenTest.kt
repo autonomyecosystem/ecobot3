@@ -10,10 +10,15 @@ import org.junit.Test
 
 class ScreenTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    private fun openControls() {
+        compose.onNodeWithText("Sì, è pronto").performClick()
+        compose.onNodeWithText("Nome della rete del robot").assertExists()
+        compose.onNodeWithContentDescription("Torna ai comandi").performClick()
+    }
     @Test fun disconnectedControlsStayDisabledAndTabsWork() {
-        compose.onNodeWithText("Il robot ha già il firmware ECOBOT?").assertIsDisplayed()
-        compose.onNodeWithText("Sì, vai alla guida").performClick()
-        compose.onNodeWithText("ECOBOT / CONTROL").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Il robot ha già il firmware ECOBOT?").assertIsDisplayed()
+        openControls()
+        compose.onNodeWithContentDescription("Connessione Wi-Fi").assertIsDisplayed()
         compose.onNodeWithText("STOP").assertIsNotEnabled()
         compose.onNodeWithTag("drive-pad").assertIsDisplayed().assertIsNotEnabled()
         compose.onNodeWithTag("turret-pad").assertIsDisplayed().assertIsNotEnabled()
@@ -21,22 +26,24 @@ class ScreenTest {
         compose.onNodeWithText("Centra torretta").assertIsDisplayed().assertIsNotEnabled()
         listOf("Cannone","Sirena","Luci","Infrarossi").forEach { compose.onNodeWithText(it).assertIsDisplayed().assertIsNotEnabled() }
         compose.onNodeWithContentDescription("Connessione Wi-Fi").performClick()
-        compose.onNodeWithText("Rete Wi-Fi del robot").assertExists()
-        compose.onNodeWithText("Torna ai comandi").performClick()
-        compose.onNodeWithText("Sistema").performClick()
+        compose.onNodeWithText("Nome della rete del robot").assertExists()
+        compose.onNodeWithContentDescription("Torna ai comandi").performClick()
+        compose.onNodeWithText("Parametri").performClick()
+        compose.onNodeWithText("Salva nel robot").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Robot").performClick()
         compose.onNodeWithText("Aggiorna firmware").performScrollTo().assertIsNotEnabled()
     }
     @Test fun installationRequiresExplicitBoardAndUsbDevice() {
-        compose.onNodeWithText("No, installa via USB").performScrollTo().performClick()
-        compose.onNodeWithText("Installa sul robot").assertIsDisplayed()
+        compose.onNodeWithText("No, prima installazione").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Installa sul robot").assertIsDisplayed()
         compose.onNodeWithText("Installa firmware").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("D1 mini · MX1919H").performScrollTo().performClick()
         compose.onNodeWithText("Installa firmware").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Torna alla scelta iniziale").performScrollTo().performClick()
-        compose.onNodeWithText("Sì, vai alla guida").assertIsDisplayed()
+        compose.onNodeWithText("Sì, è pronto").assertIsDisplayed()
     }
     @Test fun combinedControlsAlsoFitLandscapeWithoutScrolling() {
-        compose.onNodeWithText("Sì, vai alla guida").performClick()
+        openControls()
         compose.activity.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         compose.waitUntil(10_000) { compose.activity.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE }
         compose.onNodeWithTag("drive-pad").assertIsDisplayed()

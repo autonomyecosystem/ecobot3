@@ -22,7 +22,14 @@
   questa attribuzione se il file viene ridistribuito.
 - Font **Barlow Condensed**, The Barlow Project Authors, SIL Open Font License 1.1:
   `landing/assets/barlow-OFL.txt`.
-- Icona robot e banner store sono disegnati geometricamente nel progetto.
+- Font dell’app Android: **Barlow** e **Barlow Condensed** (The Barlow Project
+  Authors) e **IBM Plex Mono** (IBM Corp.), SIL Open Font License 1.1, dalla
+  [raccolta Google Fonts](https://github.com/google/fonts/tree/main/ofl).
+  File in `android/app/src/main/res/font/`, testi delle licenze negli asset
+  Android `licenses/Barlow-OFL.txt` e `licenses/IBMPlexMono-OFL.txt`.
+- Mascotte solare dell’app: `res/drawable-nodpi/ecobot_mascot.webp`, resa
+  dell’illustrazione originale `landing/assets/ecobot-solare.svg`.
+- Icona robot (oro su blu notte) e banner store sono disegnati geometricamente nel progetto.
   L’esportazione del banner usa il font DejaVu Sans, con la sua licenza
   [DejaVu Fonts](https://dejavu-fonts.github.io/License.html).
 

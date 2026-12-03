@@ -73,7 +73,7 @@ Con Android usa l'app ECOBOT-3. Con qualsiasi browser, compreso Safari, apri
 `http://192.168.4.1/`.
 
 **Robot nuovo?** Installa l'app su un telefono Android 10 o successivo e scegli
-«No, installa via USB». Servono un adattatore USB OTG e un cavo dati. Le immagini
+«No, prima installazione» («No, installa via USB» nella 1.0.1). Servono un adattatore USB OTG e un cavo dati. Le immagini
 firmware per le tre schede sono incluse nell'app. La procedura completa è sul
 [sito](https://ecobot3.scuoleaperte.eu/flash).
 
