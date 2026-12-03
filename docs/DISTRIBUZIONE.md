@@ -4,6 +4,10 @@ Sono pronti **APK e AAB release firmati** con chiave ECOBOT dedicata.
 Il 25 settembre 2026 è stata verificata la pubblicazione manuale della
 versione **1 (1.0.0)** sul **test interno**: stato API `completed`, AAB con
 SHA-256 identico al candidato locale. La traccia produzione è vuota.
+Il 3 dicembre 2026 la versione **3 (1.1.0)**, con la nuova grafica e il firmware
+1.1.0 nelle immagini USB, è stata pubblicata sul **test interno** con lo stesso
+certificato upload; Google ha accettato il commit. L'evidenza hardware registra
+la dichiarazione di collaudo del titolare e vale solo per la traccia interna.
 Il 403 è risolto: i due publisher hanno ora i permessi corretti sull'app ECOBOT.
 Il docente ha autorizzato
 il flusso come Diylogic, sullo stesso account sviluppatore. Profilo account,
