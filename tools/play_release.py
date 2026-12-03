@@ -249,7 +249,7 @@ class PlayApi:
         return self._request(method, url, body, 'application/octet-stream' if upload is not None else 'application/json', suffix)
 
 
-def release_body(candidate, current, track, fraction=None):
+def release_body(candidate, current, track, fraction=None, draft=False):
     version = str(candidate['artifact']['versionCode'])
     releases = current.get('releases', [])
     same = [r for r in releases if version in r.get('versionCodes', [])]
@@ -259,6 +259,18 @@ def release_body(candidate, current, track, fraction=None):
         raise ValueError('Esiste una versione più recente sul track')
     if same and same[0].get('status') == 'completed':
         return None  # Idempotent: already delivered to this track.
+    if draft:
+        # A draft app (setup not finished in Console) accepts only draft releases
+        # on closed tracks; Console completes declarations and sends it for review.
+        if track != 'alpha' or fraction is not None:
+            raise ValueError('La bozza si crea solo sul test chiuso (alpha)')
+        if same and same[0].get('status') == 'draft':
+            return None
+        if same or any(r.get('status') in ['draft', 'inProgress', 'halted'] for r in releases):
+            raise ValueError('Il track contiene una release non conclusa: riconciliare in Console')
+        return {'track': track, 'releases': [r for r in releases if r.get('status') == 'completed'] + [
+            {'name': candidate['artifact']['versionName'], 'versionCodes': [version], 'status': 'draft',
+             'releaseNotes': [{'language': 'it-IT', 'text': candidate['releaseNotes']}]}]}
     if track == 'production' and fraction is not None:
         if not same or same[0].get('status') != 'inProgress':
             raise ValueError('Nessun rollout attivo da avanzare')
@@ -289,12 +301,12 @@ def release_body(candidate, current, track, fraction=None):
     return {'track': track, 'releases': preserved + [release]}
 
 
-def publish(folder, candidate, api, track, recheck, fraction=None):
+def publish(folder, candidate, api, track, recheck, fraction=None, draft=False):
     journal_path = folder / 'journal.json'
     journal = read_json(journal_path)
     if journal['state'] in ['executing', 'reconcile_required', 'conflict']:
         raise ValueError('Esito precedente incerto: usare reconcile')
-    target = f'{track}:{fraction or "start"}'
+    target = f'{track}:{"draft" if draft else fraction or "start"}'
     if journal['state'] == 'committed' and journal.get('target') == target:
         return journal
     recheck()
@@ -319,7 +331,7 @@ def publish(folder, candidate, api, track, recheck, fraction=None):
         existing = next((b for b in bundles if b.get('versionCode') == version), None)
         if existing and existing.get('sha256') != candidate['artifact']['sha256']:
             raise ValueError('VersionCode Google associato a un bundle diverso')
-        body = release_body(candidate, current, track, fraction)
+        body = release_body(candidate, current, track, fraction, draft)
         if body is None:
             if not existing:
                 raise ValueError('Release esistente senza bundle verificabile')
@@ -387,12 +399,45 @@ def reconcile(folder, candidate, api, track):
         api.request('DELETE', '/' + edit)
 
 
+GROUP_EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@googlegroups\.com')
+
+
+def set_testers(api, track, groups):
+    """Add Google Groups to the testers of a closed track; never removes existing testers."""
+    if track != 'alpha':
+        raise ValueError('I gruppi di tester si impostano solo sul test chiuso (alpha)')
+    if not groups or any(not GROUP_EMAIL.fullmatch(group) for group in groups):
+        raise ValueError('Specificare gruppi Google validi (@googlegroups.com)')
+    edit = api.request('POST', '', {})['id']
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', edit):
+        raise ValueError('ID edit Google non valido')
+    committed = False
+    try:
+        current = api.request('GET', f'/{edit}/testers/{track}')
+        merged = list(dict.fromkeys(current.get('googleGroups', []) + groups))
+        if merged == current.get('googleGroups', []):
+            return {'track': track, 'googleGroups': merged, 'result': 'already_present'}
+        api.request('PUT', f'/{edit}/testers/{track}', {**current, 'googleGroups': merged})
+        api.request('POST', f'/{edit}:validate')
+        api.request('POST', f'/{edit}:commit')
+        committed = True
+        return {'track': track, 'googleGroups': merged, 'result': 'accepted_by_google'}
+    finally:
+        if not committed:
+            try:
+                api.request('DELETE', '/' + edit)
+            except Exception:
+                pass
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['prepare', 'status', 'publish', 'reconcile'])
+    parser.add_argument('action', choices=['prepare', 'status', 'publish', 'reconcile', 'testers'])
     parser.add_argument('--bundle', type=Path)
     parser.add_argument('--candidate')
-    parser.add_argument('--track', choices=['internal', 'production'], default='internal')
+    parser.add_argument('--track', choices=['internal', 'alpha', 'production'], default='internal')
+    parser.add_argument('--draft', action='store_true', help='Solo alpha: crea la release come bozza per un\'app in bozza')
+    parser.add_argument('--group', action='append', default=[], help='Gruppo Google dei tester (solo testers --track alpha)')
     parser.add_argument('--percentage', type=int, choices=[25, 50, 100])
     args = parser.parse_args()
     if args.percentage is not None and args.track != 'production':
@@ -417,6 +462,11 @@ def main():
             candidate['releaseNotes'] = notes
             write_json(folder / 'candidate.json', candidate)
             print(json.dumps({'candidate': folder.name, 'directory': str(folder), 'state': 'prepared'}, indent=2))
+            return
+        if args.action == 'testers':
+            # Tester lists do not depend on a candidate; only the test publisher is used.
+            result = set_testers(PlayApi(profile['publishers']['test']), args.track, args.group)
+            print(json.dumps(result, indent=2))
             return
         if not args.candidate or not re.fullmatch(r'[1-9][0-9]*-[a-f0-9]{16}', args.candidate):
             raise ValueError('Specificare --candidate VERSIONE-SHA16')
@@ -447,7 +497,7 @@ def main():
             inspect_bundle(folder / 'app-release.aab', profile)
         reference = profile['publishers']['production' if args.track == 'production' else 'test']
         api = PlayApi(reference)
-        result = publish(folder, candidate, api, args.track, require_ready, args.percentage) if args.action == 'publish' else reconcile(folder, candidate, api, args.track)
+        result = publish(folder, candidate, api, args.track, require_ready, args.percentage, args.draft) if args.action == 'publish' else reconcile(folder, candidate, api, args.track)
         print(json.dumps({'candidate': args.candidate, 'state': result['state'],
                           'result': result.get('result'), 'publicAvailabilityVerified': False}, indent=2))
 

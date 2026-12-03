@@ -19,11 +19,14 @@ class FakeGoogle:
         self.pending = None
         self.fail_commit = fail_commit
         self.wrong_hash = wrong_hash
+        self.testers = {}
 
     def request(self, method, suffix, value=None, upload=None):
         self.calls.append((method, suffix))
         if method == 'POST' and suffix == '':
             return {'id': 'edit-1'}
+        if method == 'GET' and '/testers/' in suffix:
+            return self.testers
         if method == 'GET' and '/tracks/' in suffix:
             return self.track
         if method == 'GET' and suffix.endswith('/bundles'):
@@ -33,9 +36,15 @@ class FakeGoogle:
                    'sha256': 'wrong' if self.wrong_hash else release.digest(upload)}
             self.bundles.append(row)
             return row
+        if method == 'PUT' and '/testers/' in suffix:
+            self.pending_testers = value
+            return value
         if method == 'PUT':
             self.pending = value
         if suffix.endswith(':commit'):
+            if getattr(self, 'pending_testers', None) is not None:
+                self.testers, self.pending_testers = self.pending_testers, None
+                return {}
             self.track = self.pending
             if self.fail_commit:
                 raise RuntimeError('Connection lost after server commit')
@@ -143,14 +152,45 @@ class PublisherTests(unittest.TestCase):
         with patch.object(release, 'ROOT', self.folder):
             self.assertEqual(release.check_ready(self.candidate, evidence, profile, policy, 'internal'), [])
             self.assertIn('internalPlayTest', release.check_ready(self.candidate, evidence, profile, policy, 'production'))
-            evidence['developerAccountId'] = '1234567890123456789'
+            evidence['developerAccountId'] = '9876543210987654321'
             self.assertIn('evidenze_account_diverso', release.check_ready(self.candidate, evidence, profile, policy, 'internal'))
             (self.folder / 'report.txt').write_text('Modificato dopo il controllo')
             self.assertIn('hardware', release.check_ready(self.candidate, evidence, profile, policy, 'internal'))
             policy['enabled'] = 'true'
             self.assertIn('delega_disabilitata', release.check_ready(self.candidate, evidence, profile, policy, 'internal'))
-            policy['developerAccountId'] = '1234567890123456789'
+            evidence['developerAccountId'] = '1234567890123456789'
+            policy['developerAccountId'] = '1111111111111111111'
             self.assertIn('account_diverso_dalla_delega', release.check_ready(self.candidate, evidence, profile, policy, 'internal'))
+
+    def test_closed_track_testers_are_merged_and_validated(self):
+        api = FakeGoogle(self.candidate)
+        api.testers = {'googleGroups': ['scuola@googlegroups.com']}
+        result = release.set_testers(api, 'alpha', ['testers-community@googlegroups.com'])
+        self.assertEqual(result['result'], 'accepted_by_google')
+        self.assertEqual(api.testers['googleGroups'], ['scuola@googlegroups.com', 'testers-community@googlegroups.com'])
+        calls = len(api.calls)
+        self.assertEqual(release.set_testers(api, 'alpha', ['testers-community@googlegroups.com'])['result'], 'already_present')
+        self.assertFalse(any(m == 'PUT' or ':commit' in s for m, s in api.calls[calls:]))
+        for track, groups in [('internal', ['a@googlegroups.com']), ('alpha', ['persona@gmail.com']), ('alpha', [])]:
+            with self.assertRaises(ValueError):
+                release.set_testers(api, track, groups)
+
+    def test_closed_track_release_is_complete_like_internal(self):
+        body = release.release_body(self.candidate, {'releases': []}, 'alpha')
+        self.assertEqual(body['track'], 'alpha')
+        self.assertEqual(body['releases'][0]['status'], 'completed')
+        self.assertNotIn('userFraction', body['releases'][0])
+
+
+    def test_draft_release_only_on_closed_track_and_is_idempotent(self):
+        body = release.release_body(self.candidate, {'releases': []}, 'alpha', draft=True)
+        self.assertEqual(body['releases'][-1]['status'], 'draft')
+        self.assertIsNone(release.release_body(self.candidate, body, 'alpha', draft=True))
+        finished = release.release_body(self.candidate, body, 'alpha')
+        self.assertEqual(finished['releases'][-1]['status'], 'completed')
+        for track in ['internal', 'production']:
+            with self.assertRaises(ValueError):
+                release.release_body(self.candidate, {'releases': []}, track, draft=True)
 
 
 if __name__ == '__main__':

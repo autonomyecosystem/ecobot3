@@ -6,8 +6,14 @@ versione **1 (1.0.0)** sul **test interno**: stato API `completed`, AAB con
 SHA-256 identico al candidato locale. La traccia produzione è vuota.
 Il 3 dicembre 2026 la versione **3 (1.1.0)**, con la nuova grafica e il firmware
 1.1.0 nelle immagini USB, è stata pubblicata sul **test interno** con lo stesso
-certificato upload; Google ha accettato il commit. L'evidenza hardware registra
-la dichiarazione di collaudo del titolare e vale solo per la traccia interna.
+certificato upload e creata come **bozza sul test chiuso (`alpha`)**
+(`tools/play_release.py publish --track alpha --draft`); Google ha accettato e
+riconciliato entrambi i commit. Finché l'app resta in stato bozza (dichiarazioni
+e paesi non completati in Console), le API Play accettano su `alpha` solo
+release in stato `draft` e non consentono al publisher test di modificare
+l'elenco tester (HTTP 403). L'evidenza hardware registra la dichiarazione di
+collaudo del titolare; per la produzione restano necessari il collaudo
+dettagliato in `docs/COLLAUDO.md` e il test chiuso completato.
 Il 403 è risolto: i due publisher hanno ora i permessi corretti sull'app ECOBOT.
 Il docente ha autorizzato
 il flusso come Diylogic, sullo stesso account sviluppatore. Profilo account,
@@ -123,9 +129,15 @@ l’app già presente senza una copia dei dati: il telefono può continuare il
 collaudo con quella versione o essere sostituito seguendo la procedura del
 referente.
 
-Testers Community è un canale facoltativo di reclutamento e richiede a sua volta
-un dispositivo con Google Play. Se il Play Store è bloccato, usare il telefono
-da banco solo per il collaudo e raccogliere i 12 account tester su altri
-dispositivi compatibili, inviando loro il link di opt-in della traccia chiusa.
-Non distribuire APK ECOBOT da mirror non verificati e non considerare un
-sideload come prova di adesione Play.
+Testers Community (`com.testerscommunity`) è un canale facoltativo di
+reclutamento e richiede un dispositivo Android fisico con Google Play (gli
+emulatori non soddisfano i segnali di integrità e coinvolgimento richiesti da
+Google). Per usarlo sulla traccia chiusa `alpha`: impostare **Tutti i paesi**
+in Console (i tester sono internazionali), aggiungere il gruppo Google della
+community (`testers-community@googlegroups.com`, o l'eventuale gruppo indicato
+nella dashboard del servizio), inviare in revisione la bozza `1.1.0` e, dopo
+l'approvazione, condividere il link di opt-in del test chiuso. Se il Play Store
+è bloccato sul telefono da banco, usare quel telefono solo per il collaudo
+fisico e usare uno smartphone Android personale con Play Store per Testers
+Community o per raccogliere i 12 account tester. Non distribuire APK ECOBOT da
+mirror non verificati e non considerare un sideload come prova di adesione Play.

@@ -1,6 +1,6 @@
 # Stato del progetto e prossimi passi
 
-Aggiornato al 29 novembre 2026. Il registro delle prove reali è in
+Aggiornato al 3 dicembre 2026. Il registro delle prove reali è in
 [`COLLAUDO.md`](COLLAUDO.md); il protocollo condiviso è in
 [`PROTOCOLLO.md`](PROTOCOLLO.md).
 
@@ -36,10 +36,11 @@ Aggiornato al 29 novembre 2026. Il registro delle prove reali è in
 - App 1.0.1: connessione Wi-Fi locale, guida, torretta, quattro azioni,
   parametri, rinomina, riavvio, OTA, flash USB ESP8266 con verifica, informativa
   privacy offline. Test JUnit, lint e prove strumentali su Android 10.
-- App 1.1.0 (versionCode 3) sulla traccia di test interno Google Play dal
-  3 dicembre 2026: nuova grafica con l'identità del sito, connessione a schermo
-  intero, azioni con stato visibile, parametri con cursori e profili rapidi,
-  guida orizzontale come un gamepad, firmware 1.1.0 nelle immagini USB.
+- App 1.1.0 (versionCode 3) sulla traccia di test interno Google Play e come
+  bozza sulla traccia di test chiuso (`alpha`) dal 3 dicembre 2026: nuova grafica
+  con l'identità del sito, connessione a schermo intero, azioni con stato
+  visibile, parametri con cursori e profili rapidi, guida orizzontale come un
+  gamepad, firmware 1.1.0 nelle immagini USB.
   APK 1.0.1 firmato nelle release GitHub.
 - Sito del progetto su [ecobot3.scuoleaperte.eu](https://ecobot3.scuoleaperte.eu/).
 
@@ -56,6 +57,8 @@ Aggiornato al 29 novembre 2026. Il registro delle prove reali è in
    landing, screenshot e icona dello store e l'APK nelle release GitHub. Può
    adottare `/status` e `features` per mostrare lo stato del robot con una
    sola richiesta e segnalare gli errori con testi propri.
-4. **Google Play:** pubblicare l'URL dell'informativa, completare pubblico
-   8+ e Families, Sicurezza dei dati, video del servizio USB e paesi. La
-   produzione richiede un test chiuso con almeno 12 tester per 14 giorni.
+4. **Google Play:** registrare in Console l'URL dell'informativa già online
+   (`https://ecobot3.scuoleaperte.eu/privacy`), completare pubblico 8+ e
+   Families, Sicurezza dei dati, video del servizio USB, paesi e gruppo tester
+   sul test chiuso (`alpha`), poi inviare in revisione la bozza 1.1.0 già
+   creata. La produzione richiede almeno 12 tester attivi per 14 giorni.
