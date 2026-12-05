@@ -266,6 +266,8 @@ def release_body(candidate, current, track, fraction=None, draft=False):
             raise ValueError('La bozza si crea solo sul test chiuso (alpha)')
         if same and same[0].get('status') == 'draft':
             return None
+        # An older draft never reached testers: the newer candidate replaces it.
+        releases = [r for r in releases if r.get('status') != 'draft']
         if same or any(r.get('status') in ['draft', 'inProgress', 'halted'] for r in releases):
             raise ValueError('Il track contiene una release non conclusa: riconciliare in Console')
         return {'track': track, 'releases': [r for r in releases if r.get('status') == 'completed'] + [

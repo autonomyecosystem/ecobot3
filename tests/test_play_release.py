@@ -191,6 +191,11 @@ class PublisherTests(unittest.TestCase):
         for track in ['internal', 'production']:
             with self.assertRaises(ValueError):
                 release.release_body(self.candidate, {'releases': []}, track, draft=True)
+        older = {'releases': [{'status': 'draft', 'versionCodes': ['0'], 'name': 'vecchia'}]}
+        replaced = release.release_body(self.candidate, older, 'alpha', draft=True)
+        self.assertEqual([r['versionCodes'] for r in replaced['releases']], [['1']])
+        with self.assertRaises(ValueError):
+            release.release_body(self.candidate, {'releases': [{'status': 'inProgress', 'versionCodes': ['0']}]}, 'alpha', draft=True)
 
 
 if __name__ == '__main__':
