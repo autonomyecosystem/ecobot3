@@ -73,13 +73,13 @@ dell’utente. Compilare Data safety coerentemente con questi flussi e la
 senza dichiarare cifrato il traffico HTTP locale. Qualunque futura aggiunta
 di SDK o servizi richiede un nuovo esame della dichiarazione.
 
-Il servizio `connectedDevice` è usato solo per la scrittura USB avviata
-dall’utente. Preparare una dimostrazione video: scelta «No, installa via USB»,
-selezione scheda, consenso, notifica/progresso e completamento. Interrompere
-quel trasferimento può lasciare il firmware incompleto, recuperabile
-ripetendo il flash. La [dichiarazione FGS di Google Play](https://support.google.com/googleplay/android-developer/answer/13392821?hl=it)
-richiede la descrizione dell’uso e una dimostrazione. Non sono usati intent a
-schermo intero né servizi di posizione.
+Dalla 1.1.1 (versionCode 4) l’app non dichiara servizi in primo piano: la
+scrittura USB avviene con l’app aperta e lo schermo acceso, come in DiyLogic
+Installer. Non serve quindi la [dichiarazione FGS di Google Play](https://support.google.com/googleplay/android-developer/answer/13392821?hl=it)
+né il relativo video, purché nessuna traccia attiva contenga ancora la
+versione 3, che dichiarava `connectedDevice`. Interrompere il trasferimento
+può lasciare il firmware incompleto, recuperabile ripetendo il flash. Non sono
+usati intent a schermo intero né servizi di posizione.
 
 ## Scheda compilata il 25 settembre 2026
 
@@ -108,7 +108,7 @@ prima della dichiarazione finale, compresi i flussi Wi-Fi e la rinomina del robo
 
 Il titolare pubblicherà personalmente l’HTML; acquisire e verificare il suo
 URL, poi completare privacy, pubblico e Sicurezza dei dati. La scheda è salvata,
-ma non inviata alla revisione complessiva. Video FGS e prove hardware restano
+ma non inviata alla revisione complessiva. Le prove hardware restano
 da eseguire; una simulazione non sostituisce la dimostrazione del flash USB.
 
 La Console richiede per l’accesso alla produzione un **test chiuso con almeno

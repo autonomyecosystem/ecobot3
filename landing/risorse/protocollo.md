@@ -83,11 +83,11 @@ sequenziata SLIP con checksum XOR, verifica MD5 dell’intera immagine scritta,
 riavvio solo dopo digest corrispondente. Il catalogo delle immagini incluse
 ha SHA-256; anche lo stub incluso viene verificato per SHA-256.
 
-Il servizio Android `connectedDevice` mantiene connessione e wake lock durante
-il flash iniziato dall’utente. Nessuna installazione automatica al collegamento
+Dalla 1.1.1 il flash iniziato dall’utente avviene con l’app aperta: lo schermo
+resta acceso e un wake lock parziale mantiene attivo il processore, senza
+servizio in primo piano. Nessuna installazione automatica al collegamento
 USB e nessun download runtime. Un processo terminato o un cavo scollegato
 richiedono di ripetere la scrittura: non viene mostrato un successo presunto.
 
 Riferimenti: [protocollo Espressif](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/serial-protocol.html),
-[USB host Android](https://developer.android.com/develop/connectivity/usb/host),
-[servizio connectedDevice](https://developer.android.com/develop/background-work/services/fgs/service-types#connected-device).
+[USB host Android](https://developer.android.com/develop/connectivity/usb/host).

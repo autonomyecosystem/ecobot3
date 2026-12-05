@@ -38,7 +38,7 @@ import it.ecobot.controller.usb.*
 
 @Composable
 fun EcobotRoot(robot: RobotViewModel, usb: UsbInstallViewModel, connect: (Boolean)->Unit, wifiSettings: ()->Unit) {
-    val installation by UsbInstallService.state.collectAsStateWithLifecycle()
+    val installation by UsbInstaller.state.collectAsStateWithLifecycle()
     var route by rememberSaveable { mutableStateOf(if(installation.busy) "install" else "start") }
     val back = { robot.disconnect(); route = "start" }
     BackHandler(enabled = route != "start") { if (!installation.busy) back() }
@@ -238,7 +238,7 @@ private fun UsbInstaller(model: UsbInstallViewModel, state: InstallState, onGuid
             if (state.busy) {
                 LinearProgressIndicator(progress = { state.progress / 100f }, modifier = Modifier.fillMaxWidth().height(12.dp),
                     color = Armor, trackColor = PaperShade, strokeCap = StrokeCap.Round, gapSize = 0.dp, drawStopIndicator = {})
-                Text("Non scollegare il cavo. Puoi lasciare l’app: la scrittura continua.", color = MutedPaper, fontSize = 13.sp)
+                Text("Non scollegare il cavo e tieni l’app aperta fino al termine.", color = MutedPaper, fontSize = 13.sp)
             }
             if (message.isNotEmpty()) Text(message, color = AlertDark, fontWeight = FontWeight.SemiBold)
         }
@@ -256,12 +256,12 @@ private fun UsbInstaller(model: UsbInstallViewModel, state: InstallState, onGuid
         }
     }
     if(confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Installare il firmware?", fontFamily = Condensed, fontWeight = FontWeight.ExtraBold) },
-        text = { Text("Scheda: ${robotBoards.first { it.id == selectedBoard }.title}. Firmware e impostazioni del robot saranno sostituiti. Tieni i motori senza alimentazione e non scollegare il cavo USB.") },
+        text = { Text("Scheda: ${robotBoards.first { it.id == selectedBoard }.title}. Firmware e impostazioni del robot saranno sostituiti. Tieni i motori senza alimentazione, l’app aperta e il cavo USB collegato fino al termine.") },
         confirmButton = { TextButton(onClick = { confirm = false; model.install(selectedDevice, selectedBoard, manual) }) { Text("Installa") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Annulla") } })
     if(cancelConfirm) AlertDialog(onDismissRequest = { cancelConfirm = false }, title = { Text("Interrompere la scrittura?", fontFamily = Condensed, fontWeight = FontWeight.ExtraBold) },
         text = { Text("Il robot potrebbe non avviarsi finché non ripeti l’installazione via USB.") },
-        confirmButton = { TextButton(onClick = { cancelConfirm = false; UsbInstallService.cancel() }) { Text("Interrompi") } },
+        confirmButton = { TextButton(onClick = { cancelConfirm = false; UsbInstaller.cancel() }) { Text("Interrompi") } },
         dismissButton = { TextButton(onClick = { cancelConfirm = false }) { Text("Continua installazione") } })
 }
 

@@ -51,7 +51,7 @@ class UsbInstallViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
     fun install(deviceId: Int, board: String, manual: Boolean) {
-        if (UsbInstallService.state.value.busy || pending != null) return
+        if (UsbInstaller.state.value.busy || pending != null) return
         mutableMessage.value = ""
         runCatching {
             require(robotBoards.any { it.id == board }) { "Seleziona la scheda" }
@@ -67,10 +67,7 @@ class UsbInstallViewModel(application: Application) : AndroidViewModel(applicati
         }.onFailure { pending = null; mutableWaiting.value = false; mutableMessage.value = it.message.orEmpty() }
     }
     private fun start(request: Request) {
-        runCatching {
-            ContextCompat.startForegroundService(getApplication(), Intent(getApplication(), UsbInstallService::class.java)
-                .putExtra("board", request.board).putExtra("device", request.device).putExtra("manual", request.manual))
-        }.onFailure { mutableMessage.value = "Riapri l’app e riprova: ${it.message}" }
+        UsbInstaller.start(getApplication(), request.board, request.device, request.manual)
     }
     override fun onCleared() { getApplication<Application>().unregisterReceiver(receiver); super.onCleared() }
 }

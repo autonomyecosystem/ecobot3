@@ -1,0 +1,1 @@
+Nuova veste grafica con i colori e la mascotte di ECOBOT-3: collegamento al robot a schermo intero, azioni con stato visibile, STOP più grande, parametri con cursori e profili rapidi, guida in orizzontale. Firmware 1.1.0 incluso. L’installazione USB ora avviene con l’app aperta, senza servizio in background.

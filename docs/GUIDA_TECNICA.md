@@ -101,7 +101,8 @@ al rilascio, STOP, background, perdita rete e risposte ritardate.
 
 Il flasher USB implementa il protocollo ESP8266 con SLIP e stub Espressif,
 reset automatico DTR/RTS o BOOT manuale, verifica chip/memoria e digest della
-flash. Il servizio Android è `connectedDevice`; preservare il consenso USB
+flash. La scrittura avviene nell’app aperta (`usb/UsbInstaller.kt`), senza
+servizio in primo piano; preservare il consenso USB
 e la conferma della variante. OTA usa invece il solo binario applicativo
 della variante e aggiorna una partizione senza sostituire l’intera flash.
 

@@ -83,7 +83,7 @@ il protocollo 2; se il firmware precedente non è compatibile, usare USB.
 
 Il firmware delle tre varianti è incluso nell’app. La prima installazione
 USB sostituisce anche le impostazioni: non migra la vecchia EEPROM Arduino.
-La notifica di installazione mantiene visibile il lavoro del servizio Android.
+Tenere l’app aperta durante la scrittura: lo schermo resta acceso da solo.
 Se la scrittura viene interrotta, ripetere l’installazione USB prima di usare
 il robot; un trasferimento incompleto non è un esito riuscito.
 
