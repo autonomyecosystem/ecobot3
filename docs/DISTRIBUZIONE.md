@@ -4,6 +4,9 @@ Sono pronti **APK e AAB release firmati** con chiave ECOBOT dedicata.
 Il 25 settembre 2026 è stata verificata la pubblicazione manuale della
 versione **1 (1.0.0)** sul **test interno**: stato API `completed`, AAB con
 SHA-256 identico al candidato locale. La traccia produzione è vuota.
+Il 5 dicembre 2026 la versione **4 (1.1.1)**, senza servizio in primo piano, ha
+sostituito la 3 sul test interno e come bozza sul test chiuso: nessuna traccia
+contiene più la versione che dichiarava `connectedDevice`.
 Il 3 dicembre 2026 la versione **3 (1.1.0)**, con la nuova grafica e il firmware
 1.1.0 nelle immagini USB, è stata pubblicata sul **test interno** con lo stesso
 certificato upload e creata come **bozza sul test chiuso (`alpha`)**
